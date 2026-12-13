@@ -128,6 +128,8 @@ module.exports = function mountCRR(deps) {
     // Un rallye en BROUILLON n'est jamais ouvert aux joueurs : il reste "attente"
     // (visible et modifiable seulement dans la page admin) jusqu'à ce que tu le publies.
     if (r.brouillon) return 'attente';
+    // Clôture MANUELLE : case « Rallye terminé » cochée dans la page admin.
+    if (r.termine) return 'termine';
     const e = E.etat(r, now, completeDepuis(r));
     // Clôture automatique : un rallye "en cours" est considéré terminé dès qu'un
     // rallye PLUS RÉCENT a démarré (ouvert à la composition ou déjà parti).
@@ -556,7 +558,7 @@ module.exports = function mountCRR(deps) {
           id: r.id, nom: r.nom, dates: r.dates, surface: r.surface,
           joueurs: cl.length,
           courues: nbCourues, speciales: r.speciales.length,
-          termine: nbCourues === r.speciales.length,
+          termine: !!r.termine || nbCourues === r.speciales.length,
           classement: lignes,
         });
       }
@@ -777,6 +779,7 @@ module.exports = function mountCRR(deps) {
     res.json({ ok: true, rallyes: baseRallyes().map(r => ({
       id: r.id, nom: r.nom, dates: r.dates, debut: r.debut, surface: r.surface,
       championnat: r.championnat, cloture: r.cloture, brouillon: !!r.brouillon,
+      termine: !!r.termine,
       origine: store.rallyes[r.id] ? (dansFichier.has(r.id) ? 'admin (remplace le fichier)' : 'admin')
                                    : 'fichier',
       modifiable: !!store.rallyes[r.id] || !dansFichier.has(r.id),
@@ -814,6 +817,7 @@ module.exports = function mountCRR(deps) {
       championnat: String(b.championnat || '').trim(),
       cloture: String(b.cloture || '').trim() || undefined,
       brouillon: !!b.brouillon,
+      termine: !!b.termine,             // clôture manuelle (case « Rallye terminé »)
     });
     // structures obligatoires
     r.speciales = existant && existant.speciales ? existant.speciales : [];
