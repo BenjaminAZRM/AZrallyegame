@@ -279,6 +279,9 @@
             <div class="fld">
               <label><input type="checkbox" id="f_brouillon" style="width:auto;margin-right:8px">Brouillon (ne pas montrer aux joueurs)</label>
             </div>
+            <div class="fld">
+              <label><input type="checkbox" id="f_termine" style="width:auto;margin-right:8px">Rallye terminé (forcer la clôture)</label>
+            </div>
           </div>
           <div class="btns">
             <button class="btn" id="saveRallye">Enregistrer le rallye</button>
@@ -637,6 +640,7 @@ function ouvrir(id){
   el('f_id').value=r.id;
   el('f_id').disabled=true;
   el('f_brouillon').checked=!!r.brouillon;
+  el('f_termine').checked=!!r.termine;
   // spéciales existantes -> pré-remplir le champ pour édition
   el('f_speciales').value=(r.speciales||[]).map(function(s){
     var h=s.depart?frDate(s.depart):'';
@@ -670,6 +674,7 @@ el('nouveau').onclick=function(){
   ['f_nom','f_dates','f_debut','f_champ','f_id','f_speciales'].forEach(function(k){el(k).value='';});
   el('f_surface').value='Asphalte';
   el('f_brouillon').checked=true;
+  el('f_termine').checked=false;
   el('f_id').disabled=false;
   el('delRallye').style.display='none';
   el('edit').classList.remove('hide');
@@ -688,6 +693,7 @@ el('saveRallye').onclick=function(){
     surface:el('f_surface').value,
     championnat:el('f_champ').value.trim(),
     brouillon:el('f_brouillon').checked,
+    termine:el('f_termine').checked,
   };
   if(!body.nom){el('retCal').innerHTML='<div class="msg warn">Le nom est obligatoire.</div>';return;}
   H('/api/crr/admin/rallye',{method:'POST',body:body}).then(function(d){
