@@ -44,6 +44,14 @@
   .hero-actions{position:relative;z-index:2;display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:24px}
   .rules-link{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-titre,'Chakra Petch');text-transform:uppercase;letter-spacing:.08em;font-weight:600;font-size:12px;color:var(--accent-soft,#fdba74);background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.4);border-radius:8px;padding:11px 20px;text-decoration:none;transition:background .18s,border-color .18s,color .18s,transform .12s}
   .rules-link:hover{background:rgba(249,115,22,.16);border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+  .minis-label{margin:30px 0 12px;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+  .minis{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+  .card-hero.card-mini{display:flex;flex-direction:column;padding:24px 22px 22px}
+  .card-mini h2{font-size:clamp(22px,4vw,28px);margin:0 0 10px}
+  .card-mini p{font-size:13px;line-height:1.6;flex:1}
+  .card-mini .hero-actions{margin-top:18px}
+  .card-mini .rules-link{font-size:11px;padding:9px 16px}
+  @media(max-width:700px){.minis{grid-template-columns:1fr}}
   .wip.wip-wide .note{max-width:none}
   .card.wip{background:rgba(18,21,26,.6);border:1px dashed var(--line);cursor:default;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:190px;padding:28px 22px;box-shadow:none}
   .card.wip:hover{transform:none;border-color:var(--line)}
@@ -96,6 +104,18 @@
 
     <div class="featured">
       <div class="card card-hero">
+        <h2>Chrono Rallye Race</h2>
+        <p>Le jeu fantasy qui se joue pendant les vrais rallyes. Avec 100 crédits, compose ton écurie&nbsp;: trois équipages de classes différentes et un modèle de voiture. À chaque spéciale, leurs vrais résultats te font gagner ou perdre du temps. Pose tes jokers au bon moment&nbsp;: finiras-tu en tête du championnat&nbsp;?</p>
+        <a href="/connexion.html?next=/crr.html" class="card-link" id="crrLink" aria-label="Jouer à Chrono Rallye Race"></a>
+        <div class="hero-actions">
+          <a class="rules-link" href="/regles-chrono-rallye-race.html">📖 Règles du jeu</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="eyebrow minis-label">Mini-jeux</div>
+    <div class="minis">
+      <div class="card card-hero card-mini">
         <h2>Course au Titre</h2>
         <p>Choisis un pilote, un copilote et une voiture selon leur performance sur la saison proposée. Lance-toi sur les rallyes et choisis ta stratégie. Arriveras-tu à être champion&nbsp;?</p>
         <a href="/connexion.html?next=/championnat.html" class="card-link" id="playLink" aria-label="Jouer à Course au Titre"></a>
@@ -103,10 +123,8 @@
           <a class="rules-link" href="/regles-championnat.html">📖 Règles du jeu</a>
         </div>
       </div>
-    </div>
 
-    <div class="featured">
-      <div class="card card-hero">
+      <div class="card card-hero card-mini">
         <h2>Temps Scratch</h2>
         <p>Dispute un rallye composé de plusieurs spéciales. Avant chaque spéciale, choisis ton équipage, ta voiture, tes pneus, ton rythme et tes réglages&nbsp;: chaque équipage et chaque voiture ne servent qu'une seule fois. Signeras-tu des temps scratch&nbsp;?</p>
         <a href="/connexion.html?next=/record.html" class="card-link" id="recordLink" aria-label="Jouer à Temps Scratch"></a>
@@ -115,14 +133,13 @@
         </div>
       </div>
     </div>
-
-    <div class="card wip wip-wide"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div class="badge">Work in progress</div><div class="note">Nouveau jeu disponible bientôt</div></div>
   </main>
 
   <footer>
     CHRONORALLYERACE — Simulation amateur, non officielle<br>
     <span id="footerLinks" style="text-transform:none;letter-spacing:normal;font-size:11px">
       <a href="/connexion.html" style="color:var(--accent)">Se connecter</a> ·
+      <a href="/regles-chrono-rallye-race.html" style="color:var(--accent)">Règles Chrono Rallye Race</a> ·
       <a href="/regles-championnat.html" style="color:var(--accent)">Règles Course au Titre</a> ·
       <a href="/regles-temps-scratch.html" style="color:var(--accent)">Règles Temps Scratch</a> ·
       <a href="/confidentialite.html" style="color:var(--accent)">Confidentialité</a>
@@ -134,21 +151,25 @@
     var u,t; try{ u=localStorage.getItem('azr_user'); t=localStorage.getItem('azr_token'); }catch(e){}
     var playLink=document.getElementById('playLink');
     var recordLink=document.getElementById('recordLink');
+    var crrLink=document.getElementById('crrLink');
     if(!u){
       // Non connecté : jouer passe par la connexion (retour au jeu ensuite)
       if(playLink) playLink.setAttribute('href','/connexion.html?next=/championnat.html');
       if(recordLink) recordLink.setAttribute('href','/connexion.html?next=/record.html');
+      if(crrLink) crrLink.setAttribute('href','/connexion.html?next=/crr.html');
       return;
     }
     // Connecté : header + accès direct au jeu + options RGPD
     if(playLink) playLink.setAttribute('href','/championnat.html');
     if(recordLink) recordLink.setAttribute('href','/record.html');
+    if(crrLink) crrLink.setAttribute('href','/crr.html');
     document.getElementById('authArea').innerHTML=
       '<span style="font-size:12px;color:var(--fog);letter-spacing:.06em;text-transform:uppercase">Connecté : '+u+
       ' <b id="logout" style="color:var(--accent);cursor:pointer;margin-left:10px">Déconnexion</b></span>';
     document.getElementById('footerLinks').innerHTML=
       '<b id="export" style="color:var(--accent);cursor:pointer">Télécharger mes données</b> · '+
       '<b id="delete" style="color:var(--accent);cursor:pointer">Supprimer mon compte</b> · '+
+      '<a href="/regles-chrono-rallye-race.html" style="color:var(--accent)">Règles Chrono Rallye Race</a> · '+
       '<a href="/regles-championnat.html" style="color:var(--accent)">Règles Course au Titre</a> · '+
       '<a href="/regles-temps-scratch.html" style="color:var(--accent)">Règles Temps Scratch</a> · '+
       '<a href="/confidentialite.html" style="color:var(--accent)">Confidentialité</a>';
