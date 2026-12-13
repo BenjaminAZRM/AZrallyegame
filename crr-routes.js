@@ -297,8 +297,8 @@ module.exports = function mountCRR(deps) {
       }
       return attente[0];
     }
-    // 4) sinon le dernier couru
-    return RALLYES[RALLYES.length - 1];
+    // 4) sinon le dernier couru (null si le calendrier est vide)
+    return RALLYES[RALLYES.length - 1] || null;
   }
   function trouverRallye(id) {
     const r = baseRallyes().find(x => x.id === id);
@@ -337,6 +337,8 @@ module.exports = function mountCRR(deps) {
   app.get('/api/crr/rallye', (req, res) => {
     const now = Date.now();
     const r = req.query.rallye ? trouverRallye(req.query.rallye) : rallyeCourant();
+    // Calendrier vide : aucun rallye à montrer (la page affiche un message d'attente)
+    if (!r) return res.json({ ok: true, rallye: null, calendrier: [] });
     const calendrier = tousRallyes().map(x => ({
       id: x.id, nom: x.nom, dates: x.dates, lieu: x.lieu, surface: x.surface,
       championnat: x.championnat, etat: etatDe(x, now),
@@ -353,6 +355,7 @@ module.exports = function mountCRR(deps) {
     if (!user) return res.status(401).json({ ok: false, error: 'Session expirée — reconnecte-toi.' });
     try {
       const r = trouverRallye(req.query.rallye);
+      if (!r) return res.json({ ok: true, ecurie: null, jokers: [], course: null });
       const ec = await getEcurie(r.id, user);
       const jk = await getJokers(r.id, user);
       let course = null;
@@ -373,6 +376,7 @@ module.exports = function mountCRR(deps) {
 
     const b = req.body || {};
     const r = trouverRallye(b.rallye);
+    if (!r) return res.status(404).json({ ok: false, error: 'Aucun rallye au calendrier.' });
     if (!E.pret(r))
       return res.status(403).json({ ok: false, error: 'Les engagés de ce rallye ne sont pas encore publiés.' });
     if (!E.ecurieOuverte(r, Date.now()))
@@ -420,6 +424,7 @@ module.exports = function mountCRR(deps) {
 
     const b = req.body || {};
     const r = trouverRallye(b.rallye);
+    if (!r) return res.status(404).json({ ok: false, error: 'Aucun rallye au calendrier.' });
     try {
       const ec = await getEcurie(r.id, user);
       if (!ec) return res.status(400).json({ ok: false, error: 'Compose d\'abord ton écurie.' });
@@ -455,6 +460,7 @@ module.exports = function mountCRR(deps) {
 
     const b = req.body || {};
     const r = trouverRallye(b.rallye);
+    if (!r) return res.status(404).json({ ok: false, error: 'Aucun rallye au calendrier.' });
     try {
       const ec = await getEcurie(r.id, user);
       if (!ec) return res.status(400).json({ ok: false, error: 'Compose d\'abord ton écurie.' });
@@ -474,7 +480,7 @@ module.exports = function mountCRR(deps) {
   app.get('/api/crr/classement', async (req, res) => {
     try {
       const r = trouverRallye(req.query.rallye);
-      if (!E.pret(r)) return res.json({ ok: true, general: [], parSpeciale: {}, generalParSS: {}, joueurs: 0 });
+      if (!r || !E.pret(r)) return res.json({ ok: true, general: [], parSpeciale: {}, generalParSS: {}, joueurs: 0 });
       const ecuries = await getEcuries(r.id);
       const jokers = await getTousJokers(r.id);
       if (!ecuries.length) return res.json({ ok: true, general: [], parSpeciale: {}, generalParSS: {}, joueurs: 0 });
