@@ -79,55 +79,13 @@
     letter-spacing:.02em;line-height:1.1}
   .hero .meta{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--fog);font-size:12px;margin-top:10px}
   .hero .meta b{color:var(--paper)}
-  .stats{display:flex;flex-wrap:wrap;gap:26px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
-  .ecu{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-  .ecuh{font-family:var(--font-titre);font-size:10px;letter-spacing:.2em;text-transform:uppercase;
-    color:var(--fog);margin-bottom:10px}
-  .eq{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #23272e;font-size:13px}
-  .eq:last-child{border-bottom:none}
-  .eqn{font-family:var(--font-titre);font-weight:700;font-size:12px;color:var(--amber);
-    width:64px;flex-shrink:0}
-  .eqp{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .eqi{font-size:11px;color:var(--fog);flex-shrink:0;white-space:nowrap}
-  .st .k{font-family:var(--font-titre);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--fog)}
-  .st .v{font-family:var(--font-titre);font-weight:700;font-size:24px;margin-top:3px}
-  .st .v.amber{color:var(--amber)}
-  .st .s{font-size:11px;color:var(--fog);margin-top:2px}
 
   .btn{font-family:var(--font-titre);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:14px;
-    padding:13px 26px;border:2px solid var(--red-hi);background:var(--red);color:#fff;cursor:pointer;transition:.15s}
-  .btn:hover:not(:disabled){background:var(--red-hi)}
+    padding:13px 26px;border:none;background:var(--amber);color:#141414;cursor:pointer;transition:.15s}
+  .btn:hover:not(:disabled){transform:translateY(-1px)}
   .btn:disabled{opacity:.4;cursor:default}
   .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fog);padding:9px 16px;font-size:12px}
   .btn.ghost:hover{border-color:var(--amber);color:var(--amber);background:transparent}
-
-  /* budget */
-  .bud{display:flex;align-items:center;gap:18px;flex-wrap:wrap;position:sticky;top:58px;z-index:40;
-    background:var(--card);border:1px solid var(--line);padding:13px 18px;margin:14px 0}
-  .bud .k{font-family:var(--font-titre);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--fog)}
-  .bud .v{font-family:var(--font-titre);font-weight:700;font-size:23px}
-  .bud .v .u{color:var(--amber)} .bud .v .m{color:var(--fog);font-size:14px}
-  .bar{flex:1;min-width:150px;height:8px;background:#0c0e12;border:1px solid var(--line)}
-  .bar>span{display:block;height:100%;width:0;background:var(--amber);transition:width .25s}
-
-  /* slots */
-  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  @media(max-width:760px){.slots{grid-template-columns:repeat(2,1fr)}}
-  .slot{border:1px dashed var(--line);background:var(--card);padding:12px;min-height:96px;
-    display:flex;flex-direction:column;position:relative}
-  .slot.on{border-style:solid;background:var(--card2)}
-  .slot.on.car{border-color:var(--amber)}
-  .slot .r{font-family:var(--font-titre);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--fog)}
-  .slot .h{font-size:11px;color:#5b616b;margin-top:auto}
-  .slot .n{font-size:13px;font-weight:700;margin-top:7px;line-height:1.25;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .slot .s{font-size:11px;color:var(--fog);margin-top:2px}
-  .slot .b{display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;padding-top:6px}
-  .slot .c{font-family:var(--font-titre);font-weight:700;font-size:15px;color:var(--amber)}
-  .slot .x{position:absolute;top:7px;right:7px;width:20px;height:20px;border:1px solid var(--line);
-    background:transparent;color:var(--fog);cursor:pointer;font-size:12px;line-height:1}
-  .slot .x:hover{color:var(--red-hi);border-color:var(--red-hi)}
-
   .chip{display:inline-block;font-family:var(--font-titre);font-weight:600;font-size:10px;letter-spacing:.08em;
     padding:2px 7px;text-transform:uppercase;border:1px solid var(--line);color:var(--fog)}
   .chip.cl{border-color:var(--amber);color:var(--amber)}
@@ -143,168 +101,12 @@
   .g.low i.on{background:#5b616b}
   .lvl{font-family:var(--font-titre);font-size:10px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
   .lvl.hi{color:var(--amber)}
-
-  /* cards */
-  .grp{margin-bottom:4px}
-  .gh{display:flex;align-items:center;gap:10px;margin:16px 0 9px;flex-wrap:wrap}
-  .gh .n{font-family:var(--font-titre);font-size:11px;letter-spacing:.12em;color:var(--fog)}
-  .gh .lk{margin-left:auto;font-family:var(--font-titre);font-size:10px;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--err);display:none}
-  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(226px,1fr));gap:8px}
-  .card-i{background:var(--card);border:1px solid var(--line);padding:11px 13px;cursor:pointer;
-    display:flex;justify-content:space-between;align-items:center;gap:10px;transition:.14s}
-  .card-i:hover{border-color:var(--amber-soft)}
-  .card-i .n{font-size:13px;font-weight:700;line-height:1.25}
-  .card-i .n small{display:block;color:var(--fog);font-weight:400;font-size:11px;margin-top:2px}
-  .card-i .c{font-family:var(--font-titre);font-weight:700;font-size:17px;color:var(--amber)}
-  .card-i.sel{border-color:var(--amber);background:#1d1a12}
-  .card-i.lock{opacity:.3;cursor:not-allowed}
-  .card-i.lock:hover{border-color:var(--line)}
-
-  .vbar{position:fixed;bottom:0;left:0;right:0;background:rgba(14,16,19,.97);border-top:1px solid var(--line);
-    padding:13px 20px;z-index:60}
-  .vin{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
-  .vst{font-size:12px;color:var(--fog)}.vst b{color:var(--paper)}
-
-  /* jokers */
-  .jks{display:flex;gap:11px;flex-wrap:wrap}
-  .jk{position:relative;width:62px;height:62px;border:1px solid var(--line);background:var(--card2);
-    cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
-  .jk:hover{border-color:var(--amber)}
-  .jk svg{width:27px;height:27px;stroke:var(--fog);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  .jk:hover svg,.jk.sel svg{stroke:var(--amber)}
-  .jk.sel{border-color:var(--amber);background:#1d1a12}
-  .jk.used{opacity:.28;cursor:not-allowed;filter:grayscale(1)}
-  .jk.used:hover{border-color:var(--line)}
-  .jk .bd{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font-family:var(--font-titre);
-    font-size:8px;letter-spacing:.08em;background:var(--asphalt);border:1px solid var(--line);color:var(--fog);
-    padding:1px 5px;white-space:nowrap}
-  .tip{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:205px;
-    background:#0a0c0f;border:1px solid var(--line);padding:10px 12px;opacity:0;visibility:hidden;
-    transition:.15s;z-index:70;pointer-events:none}
-  .jk:hover .tip,.jk.show .tip{opacity:1;visibility:visible}
-  .tip .t{font-family:var(--font-titre);font-weight:700;font-size:12px;color:var(--amber);text-transform:uppercase;letter-spacing:.06em}
-  .tip .d{font-size:11px;color:var(--fog);line-height:1.4;margin-top:4px}
-
-  .pick{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-  .pick .l{font-family:var(--font-titre);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--fog);margin-bottom:9px}
-  .row{display:flex;gap:7px;flex-wrap:wrap}
-  .sc{min-width:56px;padding:8px 10px;border:1px solid var(--line);background:var(--card2);cursor:pointer;text-align:center}
-  .sc:hover{border-color:var(--amber-soft)}
-  .sc .c{font-family:var(--font-titre);font-weight:700;font-size:12px}
-  .sc .k{font-size:9px;color:var(--fog);margin-top:1px}
-  .sc.sel{border-color:var(--amber);background:#1d1a12}.sc.sel .c{color:var(--amber)}
-  .sc.off{opacity:.25;cursor:not-allowed}.sc.off:hover{border-color:var(--line)}
-  .sc .j{display:block;font-size:8px;color:var(--amber);margin-top:2px;font-family:var(--font-titre)}
-  /* une case par ligne, sur toute la largeur : les noms respirent */
-  #tgs{flex-direction:column;gap:7px}
-  .tg{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);
-    background:var(--card2);cursor:pointer;font-size:12.5px;width:100%}
-  .tg .p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-  .tg .why{margin-left:auto;flex-shrink:0}
-  .tg:hover{border-color:var(--amber-soft)}
-  .tg.sel{border-color:var(--amber);background:#1d1a12}.tg.sel .p{color:var(--amber)}
-  .tg.off{opacity:.3;cursor:not-allowed}.tg.off:hover{border-color:var(--line)}
-  .tg .p{font-weight:700}
-  .why{font-family:var(--font-titre);font-size:9px;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--err);border:1px solid var(--red);padding:1px 5px}
-
-  /* spéciales */
-  /* carrousel de spéciales : une seule ligne de nav + le classement dessous */
-  .carou{border:1px solid var(--line);background:var(--card2)}
-  .cnav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-bottom:1px solid var(--line)}
-  .arr{width:40px;height:40px;flex-shrink:0;border:1px solid var(--line);background:var(--card);
-    color:var(--paper);cursor:pointer;font-size:20px;line-height:1;display:flex;align-items:center;
-    justify-content:center;transition:.14s;font-family:var(--font-titre);padding:0}
-  .arr:hover:not(:disabled){border-color:var(--amber);color:var(--amber)}
-  .arr:disabled{opacity:.25;cursor:default}
-  .cinfo{flex:1;min-width:0;text-align:center;cursor:pointer;position:relative}
-  .cinfo .c{font-family:var(--font-titre);font-weight:700;font-size:15px;letter-spacing:.03em;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cinfo .c b{color:var(--amber)}
-  .cinfo .c .sep{color:var(--fog);font-weight:400}
-  .cinfo .c .jk{color:var(--amber);font-size:11px;margin-left:6px}
-  .cinfo .hintline{font-size:10px;color:#5b616b;margin-top:1px}
-  /* menu déroulant pour sauter à une spéciale */
-  .cmenu{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:80;
-    background:#0a0c0f;border:1px solid var(--line);padding:8px;display:none;
-    grid-template-columns:repeat(5,1fr);gap:5px;width:270px;max-width:86vw;
-    box-shadow:0 16px 40px -14px #000}
-  .cmenu.open{display:grid}
-  .cmenu .mi{padding:7px 4px;border:1px solid var(--line);background:var(--card);color:var(--fog);
-    font-family:var(--font-titre);font-size:11px;font-weight:600;cursor:pointer;text-align:center;
-    position:relative}
-  .cmenu .mi:hover{border-color:var(--amber-soft);color:var(--paper)}
-  .cmenu .mi.on{border-color:var(--amber);background:#1d1a12;color:var(--amber)}
-  .cmenu .mi.mav{border-color:#3a4048;color:#6f7681}      /* à venir  */
-  .cmenu .mi.men{border-color:#7dd3fc;color:#7dd3fc;background:#12202b}  /* en cours */
-  .cmenu .mi.mtm{border-color:var(--green);color:var(--green)}          /* terminée */
-  .cmenu .mi.on{outline:2px solid var(--amber);outline-offset:-2px}
-  .cbody{padding:6px 14px 14px}
-  .sh2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 10px;
-    border-bottom:1px solid var(--line);margin-bottom:6px}
-  .sh2 .montemps{font-family:"Space Mono",monospace;font-weight:700;font-size:18px;color:var(--paper)}
-  .sh2 .dl{font-family:var(--font-titre);font-weight:700;font-size:16px}
-  .sh2 .dl.g{color:var(--green)}.sh2 .dl.r{color:var(--err)}.sh2 .dl.n{color:var(--fog)}
-  @media(hover:none){}
-
-  .ss{border:1px solid var(--line);background:var(--card2);margin-bottom:8px}
-  .sh{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
-  .sh:hover{background:#1e232a}
-  .sh .n{font-family:var(--font-titre);font-weight:700;font-size:13px;color:var(--fog);width:38px;flex-shrink:0}
-  .sh .m{flex:1;font-size:13px;line-height:1.3}
-  .sh .m small{display:block;color:var(--fog);font-size:11px;margin-top:2px}
-  .sh .d{display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right;flex-shrink:0}
-  .sh .d .tp{font-family:"Space Mono",monospace;font-size:12px;color:var(--paper);font-weight:700}
-  .sh .d .dl{font-family:var(--font-titre);font-weight:700;font-size:14px}
-  .sh .d .dl.g{color:var(--green)}.sh .d .dl.r{color:var(--err)}.sh .d .dl.n{color:var(--fog)}
-  .sb{display:none;padding:0 14px 12px;border-top:1px solid var(--line)}
-  .ss.open .sb{display:block}
-  .lg{display:flex;justify-content:space-between;align-items:center;padding:9px 0;
-    border-bottom:1px solid #23272e;font-size:12px;gap:10px}
-  .lg:last-child{border-bottom:none}
-  .lg .w{display:flex;align-items:center;gap:9px;min-width:0;flex:1;flex-wrap:nowrap}
-  .lg .w .p{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-  /* la position dans la classe ne doit plus chevaucher le nom */
-  .lg .pos{color:var(--fog);font-size:11px;white-space:nowrap;flex-shrink:0}
-  /* colonne droite : la position est AU-DESSUS du bonus/malus */
-  .lg .rt{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;min-width:74px}
-  .lg .rt .pos{margin:0;padding:0;text-align:right}
-  .lg .jkb{margin-bottom:2px}
-
-  /* infobulle générique (survol) */
-  .hint{position:relative;cursor:help;border-bottom:1px dotted var(--fog)}
-  .hint .hb{position:absolute;bottom:calc(100% + 9px);left:0;width:250px;max-width:78vw;
-    background:#0a0c0f;border:1px solid var(--line);padding:11px 12px;text-align:left;
-    opacity:0;visibility:hidden;transition:.15s;z-index:75;pointer-events:none;
-    box-shadow:0 14px 34px -12px #000;font-size:11.5px;line-height:1.5;color:var(--fog);
-    white-space:normal}
-  .hint:hover .hb,.hint.show .hb{opacity:1;visibility:visible}
-  .hb .ht{font-family:var(--font-titre);font-weight:700;font-size:11.5px;color:var(--amber);
-    text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;
-    padding-bottom:6px;border-bottom:1px solid var(--line)}
-  .hb .hr{display:flex;justify-content:space-between;gap:10px;padding:4px 0;line-height:1.35}
-  .hb .hr+.hr{border-top:1px solid #1e232a}
-  .hb .hr b{color:var(--paper);font-weight:700}
-  .hb .hs{margin-top:8px;padding-top:7px;border-top:1px solid var(--line);color:var(--paper)}
-  .hb .g2{color:var(--green)}.hb .r2{color:var(--err)}
-  .nm-h{cursor:help;position:relative}
-  .nm-h:hover{color:var(--amber)}
-  /* la fenêtre part vers la DROITE du nom (sur mobile, ne sort pas de l'écran) */
-  .nm-h .hb{left:0;right:auto}
   .auto{font-size:10.5px;color:#5b616b;text-align:right;margin-top:8px;display:flex;
     align-items:center;justify-content:flex-end;gap:6px}
   .auto b{color:var(--fog)}
   .pulse{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;
     animation:pulse 2s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
-  .bm{font-family:var(--font-titre);font-weight:700;white-space:nowrap;font-size:15px}
-  .bm.sm{font-size:12.5px}                       /* pilotes & voiture : plus petit */
-  .bm.g{color:var(--green)}.bm.r{color:var(--err)}.bm.n{color:var(--fog)}
-  .clab{color:var(--fog);font-weight:400}
-  .voit .p{color:var(--fog)}
-  .old{color:var(--fog);text-decoration:line-through;font-size:11px;margin-right:6px}
-
   table{width:100%;border-collapse:collapse;font-size:13px}
   th{font-family:var(--font-titre);font-weight:500;text-transform:uppercase;letter-spacing:.12em;font-size:10px;
     color:var(--fog);text-align:left;padding:0 6px 9px;border-bottom:1px solid var(--line)}
@@ -315,17 +117,8 @@
   .t{text-align:right;font-family:var(--font-titre);font-weight:700}
   .e{text-align:right;font-size:11px;color:var(--fog)}
   .lead .t{color:var(--paper)}
-
-  .tabs{display:flex;gap:0;margin:14px 0 0;border-bottom:1px solid var(--line)}
-  .tb{font-family:var(--font-titre);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
-    padding:9px 14px;cursor:pointer;color:var(--fog);border-bottom:2px solid transparent;margin-bottom:-1px}
-  .tb:hover{color:var(--paper)}
-  .tb.on{color:var(--amber);border-bottom-color:var(--amber)}
-  .tv{display:none;padding-top:10px}.tv.on{display:block}
   .ev{font-family:var(--font-titre);font-weight:700;font-size:11px;text-align:right;white-space:nowrap}
   .ev.up{color:var(--green)}.ev.dn{color:var(--err)}.ev.eq{color:#4a5058}
-  .win{font-family:var(--font-titre);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
-    border:1px solid var(--amber);color:var(--amber);padding:1px 5px;margin-left:6px}
   .cal{display:flex;flex-direction:column}
   .cr{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #23272e;font-size:13px}
   .cr:last-child{border-bottom:none}
@@ -339,24 +132,6 @@
   .tg2.ouv{border-color:var(--green);color:var(--green)}
   .tg2.enc{border-color:var(--amber);color:var(--amber);background:#1d1a12}
   .tg2.fin{border-color:var(--line);color:#5b616b}
-  /* programme des spéciales */
-  .prg{display:flex;flex-direction:column}
-  .pr{display:flex;align-items:center;gap:11px;padding:10px 4px;border-bottom:1px solid #23272e;font-size:12.5px}
-  .pr:last-child{border-bottom:none}
-  .pr.next{background:#12202b;padding-left:9px;border-left:3px solid #7dd3fc}
-  .pr .c{font-family:var(--font-titre);font-weight:700;font-size:12px;color:var(--fog);width:36px;flex-shrink:0}
-  .pr .n{flex:1;line-height:1.35;min-width:0}
-  .pr .n small{display:block;color:var(--fog);font-size:11px;margin-top:1px}
-  .pr .h{font-family:var(--font-titre);font-size:12px;color:var(--paper);
-    font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}
-  .pr .h small{display:block;color:var(--fog);font-size:10px;font-family:"Space Mono",monospace}
-  .et{font-family:var(--font-titre);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
-    padding:3px 7px;border:1px solid var(--line);flex-shrink:0;white-space:nowrap}
-  .et.av{border-color:#4a5058;color:#6f7681}
-  .et.en{border-color:#7dd3fc;color:#7dd3fc;background:#12202b}
-  .et.tm{border-color:var(--green);color:var(--green)}
-  .jkp{font-size:9px;color:var(--amber);font-family:var(--font-titre);letter-spacing:.06em}
-
   .cd{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--fog);white-space:nowrap}
   .cd .t{font-family:var(--font-titre);font-weight:700;font-size:16px;color:var(--amber);
     font-variant-numeric:tabular-nums;letter-spacing:.04em}
@@ -384,46 +159,192 @@
   .wait h3{font-family:var(--font-titre);font-weight:700;text-transform:uppercase;letter-spacing:.08em;
     font-size:17px;color:var(--amber);margin-bottom:8px}
   .wait p{color:var(--fog);font-size:13px;line-height:1.6;max-width:44ch;margin:0 auto}
-  .cols{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
-  @media(max-width:880px){.cols{grid-template-columns:1fr}}
   .hide{display:none}
   .load{text-align:center;color:var(--fog);padding:50px 20px;font-size:13px}
   .chtab th.rnom{min-width:88px;font-size:10px;line-height:1.25;white-space:normal;vertical-align:bottom;padding-bottom:10px}
-  .eqp .copi{display:block;font-size:10px;color:var(--fog);font-weight:400;margin-top:1px}
-  .card-i .n .copi{display:block;font-size:10px;color:var(--fog);margin-top:1px}
-  .slot .copi2{font-size:10px;color:var(--fog);margin-top:2px}
-  .acc{border:1px solid var(--line);background:var(--card);margin:14px 0}
-  .acc-h{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none;transition:.14s}
-  .acc-h:hover{background:var(--card2)}
-  .acc-ic{font-family:var(--font-titre);font-weight:700;color:var(--amber);font-size:18px;transition:transform .2s;width:14px;text-align:center}
-  .acc.open .acc-ic{transform:rotate(90deg)}
-  .acc-ti{flex:1;font-family:var(--font-titre);font-weight:600;font-size:13px;letter-spacing:.2em;text-transform:uppercase}
-  .acc-ct{font-size:11px;color:var(--fog)}
-  .acc-b{max-height:0;overflow:hidden;transition:max-height .3s ease}
-  .acc.open .acc-b{max-height:2200px}
-  .acc-b .panel{margin:0}
-  .card-car{position:relative}
-  .pil-pop{position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:var(--card2);
-    border:1px solid var(--amber);padding:10px 12px;z-index:30;
-    opacity:0;visibility:hidden;transition:.14s;box-shadow:0 8px 24px -8px rgba(0,0,0,.7)}
-  .card-car:hover .pil-pop,.card-car.show .pil-pop{opacity:1;visibility:visible}
-  .pil-pop .pp-t{font-family:var(--font-titre);font-size:10px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--fog);margin-bottom:7px}
-  .pil-pop .pil-l{display:block;font-size:12px;padding:3px 0;color:var(--paper)}
-  .pil-pop .pil-l i{color:var(--amber);font-style:normal;font-size:10px;
-    border:1px solid var(--amber);padding:1px 5px;margin-left:4px}
-  @media(hover:none){.card-car.show{outline:1px solid var(--amber)}}
-  .acc.jr .acc-ti{color:var(--amber)}
-  .jr-row{display:flex;align-items:center;gap:12px;margin:10px 0}
-  .jr-row label{font-family:var(--font-titre);font-size:11px;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--fog);width:60px;flex-shrink:0}
-  .jr-row select{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--paper);
-    font-family:"Space Mono",monospace;font-size:13px;padding:9px 11px}
-  .jr-row select:focus{outline:none;border-color:var(--amber)}
-  .jr-desc{margin:2px 0 6px}
-  .jr-d{font-size:12px;color:var(--amber-soft);line-height:1.5;padding:8px 11px;
-    background:#1d1a12;border-left:2px solid var(--amber)}
-  .jr-btns{display:flex;gap:10px;margin-top:12px}
+
+  /* téléphone : l'en-tête et les onglets tenaient sur 463 px → toute la page était dézoomée */
+  @media(max-width:600px){
+    header{padding:12px 16px}
+    header .tag,#who{display:none}
+    .og{padding:12px 12px;font-size:12px;letter-spacing:.08em}
+    .wrap{padding:0 16px}
+  }
+  /* ══ ÉTAPES ÉCURIE / STRATÉGIE / COURSE (refonte déc. 2026) ══ */
+  :root{--sel-ink:#141414;--card-hi:#1b1f25}
+  .ask{font-family:var(--font-titre);font-weight:700;text-transform:uppercase;font-size:22px;letter-spacing:.03em;margin-top:22px;line-height:1.15}
+  .ask em{font-style:normal;color:var(--amber)}
+  .asks{font-size:12px;color:var(--fog);margin-top:5px;line-height:1.5}
+  .hero .cd{margin-top:12px}
+  .mini{display:flex;align-items:center;gap:10px;margin-top:20px;font-family:var(--font-titre);font-weight:700;
+    font-size:17px;text-transform:uppercase;letter-spacing:.05em}
+  .mini .live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-family:"Space Mono",monospace;
+    font-weight:400;font-size:10px;color:var(--fog);text-transform:none;letter-spacing:0}
+
+  .stps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 4px}
+  .stp{border:1px solid var(--line);background:var(--card-hi);padding:13px 8px;text-align:center;cursor:pointer;transition:.14s;opacity:.6}
+  .stp:hover{transform:translateY(-1px)}
+  .stp .sl{font-family:var(--font-titre);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+  .stp.ok{opacity:1;border-color:var(--green)} .stp.ok .sl{color:var(--green)} .stp.ok .sl::after{content:" ✓"}
+  .stp.on{opacity:1;border-color:var(--amber);background:var(--amber)} .stp.on .sl{color:var(--sel-ink)} .stp.on .sl::after{content:""}
+  .stp.off{opacity:.25;cursor:default} .stp.off:hover{transform:none}
+  @media(max-width:420px){.stp .sl{font-size:12px;letter-spacing:.05em}}
+
+  /* écurie : onglets de classe + liste */
+  .ctabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-top:16px}
+  .ct{flex:1 0 auto;min-width:64px;border:1px solid var(--line);background:var(--card-hi);padding:9px 6px;text-align:center;cursor:pointer;
+    font-family:var(--font-titre);font-weight:600;font-size:13px;letter-spacing:.08em;color:var(--fog);transition:.14s}
+  .ct:hover{transform:translateY(-1px)}
+  .ct small{display:block;font-family:"Space Mono",monospace;font-weight:400;font-size:10px;letter-spacing:0;margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ct.done{border-color:var(--green);color:var(--green)}
+  .ct.on,.ct.done.on{border-color:var(--amber);background:var(--amber);color:var(--sel-ink)}
+  .ct.off{opacity:.35}
+  @media(min-width:601px){.ctabs{flex-wrap:wrap;overflow:visible}.ct{flex:0 0 auto;min-width:84px;padding:8px 10px}}
+  .clin{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--fog);margin:12px 0 10px}
+  .ilist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  @media(max-width:600px){.ilist{grid-template-columns:1fr}}
+  .it{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card-hi);padding:11px 13px;cursor:pointer;transition:.14s}
+  .it:hover{transform:translateY(-1px);border-color:#3a414c}
+  .it .nm{flex:1;min-width:0}
+  .it .nm b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .it .nm small{display:block;font-size:11px;color:var(--fog);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .it .cc{font-family:var(--font-titre);font-weight:700;font-size:17px;color:var(--paper);white-space:nowrap}
+  .it .cc i{font-style:normal;font-size:10px;color:var(--fog);font-weight:500;margin-left:2px}
+  .it.sel{border-color:var(--amber);background:var(--amber);color:var(--sel-ink)}
+  .it.sel .nm small,.it.sel .cc,.it.sel .cc i{color:var(--sel-ink)}
+  .it.sel .nm b::before{content:"✓ "}
+  .it.lock{opacity:.22;cursor:default}.it.lock:hover{transform:none;border-color:var(--line)}
+  .it.ro{cursor:default}.it.ro:hover{transform:none;border-color:var(--line)}
+  .lockm{font-size:12px;color:var(--fog);padding:16px;border:1px dashed var(--line);text-align:center}
+
+  /* barre fixe du bas (écurie) */
+  .pbar{position:fixed;left:0;right:0;bottom:0;background:rgba(18,21,26,.96);backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:60}
+  .pbin{max-width:1040px;margin:0 auto;padding:10px 20px 12px}
+  .picks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .pk{border:1px dashed var(--line);padding:6px 8px;min-width:0}
+  .pk .l{font-family:var(--font-titre);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--fog)}
+  .pk .v{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#5b616b}
+  .pk.on{border-style:solid;border-color:var(--green);cursor:pointer}.pk.on .l{color:var(--green)}.pk.on .v{color:var(--paper)}
+  .pk.now{border-style:solid;border-color:var(--amber)}.pk.now .l{color:var(--amber)}
+  .brow{display:flex;align-items:center;gap:12px;margin-top:9px}
+  .budv{font-family:var(--font-titre);font-weight:700;font-size:18px;white-space:nowrap}
+  .budv span{color:var(--fog);font-size:12px;font-weight:500}
+  .bbar{flex:1;height:6px;background:#0c0e12;border:1px solid var(--line)}
+  .bbar>i{display:block;height:100%;background:var(--amber);transition:width .25s}
+  .pbar .msg{margin:0 0 8px}
+  body.hasbar{padding-bottom:150px}
+
+  /* stratégie : cases jokers + assistant */
+  .slj{border:1px dashed #3a414c;padding:13px 15px;margin-top:10px;cursor:pointer;transition:.14s}
+  .slj:hover{transform:translateY(-1px);border-color:var(--amber)}
+  .slj.full{border:1px solid var(--line);border-left:4px solid var(--green);background:var(--card-hi);cursor:default}
+  .slj.full:hover{transform:none;border-color:var(--line);border-left-color:var(--green)}
+  .slj.na{cursor:default;opacity:.5}.slj.na:hover{transform:none;border-color:#3a414c}
+  .slj .sh3{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .slj .ty{font-family:var(--font-titre);font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fog)}
+  .slj.full .ty{color:var(--green)}
+  .slj .sc2{font-size:10px;color:#5b616b}
+  .slj .add{font-family:var(--font-titre);font-weight:700;font-size:16px;color:var(--amber);margin-top:6px}
+  .slj.na .add{color:var(--fog)}
+  .slj .what{font-size:14px;margin-top:6px}
+  .slj .what b{font-family:var(--font-titre);font-size:16px;letter-spacing:.03em}
+  .slj .ef{font-size:11.5px;color:var(--fog);margin-top:3px;line-height:1.45}
+  .slj .st2{font-size:10.5px;color:#5b616b;margin-top:7px}
+  .slj .st2 u{color:var(--paper);cursor:pointer;text-decoration-color:var(--fog)}
+  .wz-top{display:flex;align-items:center;gap:12px;margin-top:18px}
+  .back2{font-size:12px;color:var(--fog);cursor:pointer;border:1px solid var(--line);padding:6px 11px}
+  .back2:hover{color:var(--paper)}
+  .wz-t{font-family:var(--font-titre);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--fog)}
+  .dots{margin-left:auto;display:flex;gap:4px}.dots i{width:18px;height:4px;background:var(--line)}.dots i.on{background:var(--amber)}
+  .wlist{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+  .wc{border:1px solid var(--line);background:var(--card-hi);padding:12px 14px;cursor:pointer;transition:.14s}
+  .wc:hover{transform:translateY(-1px);border-color:var(--amber)}
+  .wc .wt{font-family:var(--font-titre);font-weight:700;font-size:16px;letter-spacing:.03em}
+  .wc .k{font-family:"Space Mono",monospace;font-weight:400;font-size:9.5px;color:var(--fog);text-transform:uppercase;letter-spacing:.12em;margin-left:8px}
+  .wc .d,.recap .d{font-size:12px;color:var(--paper);opacity:.8;margin-top:3px;line-height:1.45}
+  .wc.used{opacity:.25;cursor:default}.wc.used:hover{transform:none;border-color:var(--line)}
+  .wss{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:14px}
+  .wsc{border:1px solid var(--line);background:var(--card-hi);padding:9px 11px;cursor:pointer;transition:.14s}
+  .wsc:hover{transform:translateY(-1px);border-color:var(--amber)}
+  .wsc b{font-family:var(--font-titre);font-size:15px}
+  .wsc small{display:block;font-size:11px;color:var(--fog);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wsc.off{opacity:.22;cursor:default}.wsc.off:hover{transform:none;border-color:var(--line)}
+  .recap{border:1px solid var(--amber);background:var(--card-hi);padding:15px;margin-top:14px}
+  .recap .rs{font-size:15px;line-height:1.5}.recap .rs b{color:var(--amber)}
+  .recap .warn{font-size:11.5px;color:var(--fog);margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+  .act{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+
+  /* course : bande des spéciales */
+  .ssbar{position:sticky;top:80px;z-index:40;background:rgba(14,16,19,.97);padding:10px 0 8px;margin-top:12px;border-bottom:1px solid var(--line)}
+  .ssrow{display:flex;align-items:center;gap:6px}
+  .ssstrip{flex:1;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+  .ssstrip::-webkit-scrollbar{display:none}
+  .ssc{flex:0 0 auto;min-width:48px;padding:8px 6px;text-align:center;border:1px solid var(--line);background:var(--card-hi);
+    font-family:var(--font-titre);font-weight:600;font-size:13px;cursor:pointer}
+  .ssc.on{background:var(--amber);border-color:var(--amber);color:var(--sel-ink)}
+  .ssc.fut{opacity:.3;cursor:help}
+  .arw{width:36px;height:36px;flex-shrink:0;border:1px solid var(--line);background:transparent;color:var(--paper);
+    font-size:18px;cursor:pointer;font-family:var(--font-titre);padding:0}
+  .arw:disabled{opacity:.25;cursor:default}
+  .ssname{font-size:12px;color:var(--fog);margin-top:7px;text-align:center}
+  .ssname b{color:var(--paper);font-family:var(--font-titre);font-size:14px;letter-spacing:.05em}
+  .ssname .avn{color:var(--amber);font-style:normal}
+  .sstip{display:none;position:fixed;z-index:85;background:#0f1216;border:1px solid var(--line);border-top:2px solid var(--amber);
+    padding:7px 10px;font-size:11.5px;line-height:1.5;white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .sstip b{font-family:var(--font-titre);color:var(--amber)}.sstip i{color:var(--fog);font-style:normal}
+
+  /* course : mes résultats */
+  .mec{border:1px solid var(--amber);background:var(--card-hi);padding:13px 15px;margin-top:16px}
+  .mec-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+  .mec-h .k{font-family:var(--font-titre);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+  .mec-h .tt{font-family:var(--font-titre);font-weight:700;font-size:22px}
+  .mec-h .dl{font-family:var(--font-titre);font-weight:700;font-size:15px}
+  .mec-h .rk{margin-left:auto;font-size:12px;color:var(--fog)}
+  .mec-h .rk b{color:var(--paper);font-family:var(--font-titre);font-size:15px}
+  .ln{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #23272e;font-size:13px}
+  .ln .w,.dj-l .w{flex:1;min-width:0;display:flex;align-items:center}
+  .nx2{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .jkb{flex-shrink:0;white-space:nowrap}
+  .ln .ps{font-size:11px;color:var(--fog);white-space:nowrap}
+  .ln .bmv{font-family:var(--font-titre);font-weight:700;width:52px;text-align:right}
+  .ln.voit .w{color:var(--fog)}
+  .jkb{font-family:var(--font-titre);font-size:9px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--amber);
+    color:var(--amber);padding:1px 5px;margin-left:6px}
+  .gn{color:var(--green)}.rd2{color:var(--err)}
+  .abd{color:var(--err)}
+  .lgd{display:flex;gap:14px;font-size:11px;color:var(--fog);margin-top:10px}
+  .lgd b{font-family:var(--font-titre)}
+
+  /* course : classements */
+  .seg{display:grid;grid-template-columns:1fr 1fr;margin-top:20px;border:1px solid var(--line)}
+  .seg div{padding:11px 6px;text-align:center;font-family:var(--font-titre);font-weight:600;font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;cursor:pointer;color:var(--fog);background:var(--card-hi)}
+  .seg div.on{background:var(--paper);color:var(--sel-ink)}
+  .tblp{border:1px solid var(--line);border-top:none;background:var(--card-hi);padding:0 10px 10px}
+  .tscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .tscroll thead th{position:sticky;top:0;background:var(--card-hi);z-index:2;padding-top:9px}
+  .tblp td{padding:8px 6px}
+  .tblp td.tm{font-family:var(--font-titre);font-weight:700;text-align:right;white-space:nowrap}
+  .tblp td.ek{text-align:right;color:var(--fog);white-space:nowrap;font-size:12px}
+  .tblp td.rg{font-family:var(--font-titre);font-weight:700;color:var(--fog);width:30px}
+  .tblp tr.mine td{background:var(--amber);color:var(--sel-ink);font-weight:700}
+  .tblp tr.mine td.ek,.tblp tr.mine td.rg,.tblp tr.mine .ev{color:var(--sel-ink)}
+  .tblp tr.op:not(.mine) td{background:#232830}
+  .tblp tr.djr td{padding:0 0 8px}
+  .un{border-bottom:1px dotted #5b616b;cursor:pointer}
+  .un:hover{color:var(--amber);border-bottom-color:var(--amber)}
+  tr.mine .un{border-bottom-color:var(--sel-ink)} tr.mine .un:hover{color:var(--sel-ink)}
+  .tcount{font-size:11px;color:var(--fog);margin-top:8px;text-align:center}
+  .dj,.pop{background:#0f1216;border:1px solid var(--line);border-left:3px solid var(--amber);padding:9px 11px;font-size:12px;color:var(--paper);font-weight:400}
+  .pop{display:none;position:fixed;z-index:85;width:300px;max-width:calc(100vw - 16px);box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none}
+  .dj-h{font-family:var(--font-titre);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:4px}
+  .dj-l{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid #1e232a}
+  .dj-l .ps{font-size:10.5px;color:var(--fog);white-space:nowrap}
+  .dj-l b{font-family:var(--font-titre);width:44px;text-align:right}
+  .dj-t{text-align:right;font-size:11px;color:var(--fog);margin-top:5px}
+  .dj-t b{font-family:var(--font-titre);font-size:13px}
 </style>
 </head>
 <body>
@@ -439,6 +360,9 @@
   <div id="app" class="hide"></div>
 </div>
 
+<div id="pop" class="pop"></div>
+<div id="sstip" class="sstip"></div>
+
 <script>
 'use strict';
 var U=null,T=null;
@@ -448,25 +372,38 @@ document.getElementById('who').innerHTML='Écurie <b>'+U+'</b>';
 
 var R=null, MOI=null, CL=null, CAL=[], CHP={classement:[],rallyes:[]};
 var _rallyeVu=null;   // id du rallye affiché ; null = le rallye courant
-var S={crews:[null,null,null],car:null};           // composition en cours
-var J={joker:null,ss:null,tg:null};
-var _jokerOuvert=false;   // le bloc joker est replié par défaut                // joker en cours
 var canHover=matchMedia('(hover:hover)').matches;
 
-var ICON={
- flat:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>',
- cold:'<svg viewBox="0 0 24 24"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11"/><circle cx="12" cy="12" r="3"/></svg>',
- forf:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><circle cx="8.5" cy="8.5" r="1.3" fill="#8b929c" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="#8b929c" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="#8b929c" stroke="none"/></svg>',
- pwr:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>',
- regl:'<svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-6"/><circle cx="5" cy="7" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="10" r="2"/></svg>'
-};
+// état de l'interface (conservé entre deux actualisations automatiques)
+var _etape=null;      // 'ecurie' | 'strategie' | 'course'
+var S={crews:[],car:null};   // écurie en cours de sélection
+var _tab=null;        // onglet de classe ouvert (ou 'Voiture')
+var _wiz=null;        // assistant de pose d'un joker en cours
+var _ssSel=null;      // spéciale affichée dans la course (code)
+var _ssAuto=true;     // true = suivre automatiquement la dernière spéciale courue
+var _cla='gen';       // 'sp' = classement de la spéciale, 'gen' = général à l'issue
+var _openU=null;      // pseudo dont le détail est déplié (téléphone)
+
+// Jokers de spéciale
 var JK=[
- {id:'flat',t:'Flat Out',d:"Double le bonus ou le malus de l'équipage visé sur cette spéciale."},
- {id:'cold',t:'Tête froide',d:"Annule le bonus/malus de l'équipage visé sur cette spéciale."},
- {id:'forf',t:'Temps forfaitaire',d:"Applique un classement aléatoire dans sa classe à l'équipage visé."},
- {id:'pwr',t:'Power stage',d:"Bonus supplémentaire selon le rang dans la classe : -5s au 1er, -4s au 2e, -3s au 3e, -2s au 4e, -1s au 5e."},
- {id:'regl',t:'Bons réglages',d:"Fait gagner une place à l'équipage visé dans le classement de sa classe."}
+ {id:'flat',t:'Flat Out',d:"Double le bonus ou le malus de l'équipage."},
+ {id:'cold',t:'Tête froide',d:"Annule le bonus ou le malus de l'équipage."},
+ {id:'forf',t:'Temps forfaitaire',d:"Son classement dans sa classe est tiré au hasard."},
+ {id:'pwr',t:'Power stage',d:"Bonus en plus s'il finit dans le top 5 de sa classe : 5 s au 1er, jusqu'à 1 s au 5e."},
+ {id:'regl',t:'Bons réglages',d:"Il remonte d'une place dans sa classe."}
 ];
+// Jokers rallye (0 ou 1, posé avant l'ES1, actif sur tout le rallye)
+var JR=[
+ {id:'risque',t:'Pilote à risque',k:'Quitte ou double',d:'Bonus et malus augmentés de 2 s sur chaque spéciale.'},
+ {id:'securite',t:'Pilote sécuritaire',k:'Quitte ou double',d:'Bonus et malus réduits de 2 s sur chaque spéciale.'},
+ {id:'fiabilite',t:'Fiabilité',k:'Défensif',d:'Chaque malus réduit de 1 s. Les bonus ne changent pas.'},
+ {id:'mecano',t:'Mécanicien',k:'Défensif',d:"En cas d'abandon, le malus passe de 15 s à 10 s."},
+ {id:'talent',t:'Talent caché',k:'Offensif',d:'Chaque bonus augmenté de 3 s. Seulement sur une cible à 10 crédits.',only10:true},
+ {id:'domicile',t:'À domicile',k:'Offensif',d:'Chaque bonus augmenté de 1 s. Les malus ne changent pas.'}
+];
+function jkInfo(id){for(var i=0;i<JK.length;i++)if(JK[i].id===id)return JK[i];return {id:id,t:id,d:''};}
+function jrInfo(id){for(var i=0;i<JR.length;i++)if(JR[i].id===id)return JR[i];return {id:id,t:id,d:''};}
+function nomJk(id){return jkInfo(id).t;}
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmt(s){var m=Math.floor(s/60),r=(s%60).toFixed(1);if(r<10)r='0'+r;return m+':'+r;}
@@ -519,23 +456,6 @@ function charger(){
 
 function eng(id){for(var i=0;i<R.engages.length;i++)if(R.engages[i].id===id)return R.engages[i];return null;}
 
-// Bloc "mon écurie" affiché en HAUT (dans le hero) et en course.
-function blocEcurieHero(){
-  if(!MOI.ecurie)return '';
-  var lignes=MOI.ecurie.equipages.map(function(id){
-    var e=eng(id);if(!e)return '';
-    return '<div class="eq"><span class="eqn">#'+esc(e.id)+'</span>'
-      +'<span class="eqp">'+esc(e.pilote)
-      +(e.copilote?'<small class="copi">'+esc(e.copilote)+'</small>':'')+'</span>'
-      +'<span class="eqi">'+esc(e.classe)+' · '+(R.classes[e.classe]||'?')+' engagés</span></div>';
-  }).join('');
-  var v=MOI.ecurie.voiture, nv=nbEquipagesVoiture(v);
-  lignes+='<div class="eq"><span class="eqn"></span>'
-    +'<span class="eqp">'+esc(v)+'</span>'
-    +'<span class="eqi">'+nv+' équipage'+(nv>1?'s':'')+'</span></div>';
-  return '<div class="ecu"><div class="ecuh">Mon écurie · '+MOI.ecurie.cout+' crédits · '
-    +MOI.jokers.length+'/'+R.maxJokers+' jokers</div>'+lignes+'</div>';
-}
 function nbEquipagesVoiture(m){
   var n=0;for(var i=0;i<R.engages.length;i++)if(R.engages[i].modele===m)n++;return n;
 }
@@ -551,32 +471,6 @@ function jour(iso){
   var d=new Date(iso);
   if(isNaN(d))return '';
   return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
-}
-
-// Programme du rallye : spéciales, horaires, état (à venir / en cours / terminée).
-function blocProgramme(){
-  if(!R.speciales||!R.speciales.length)return '';
-  var prochaine=null;
-  for(var i=0;i<R.speciales.length;i++){
-    if(!R.speciales[i].courue&&!R.speciales[i].partie){prochaine=R.speciales[i].code;break;}
-  }
-  return '<h2 class="sec">Programme du rallye</h2><div class="panel"><div class="prg">'
-   + R.speciales.map(function(s){
-      // À venir : horaire pas encore atteint. En cours : horaire dépassé mais
-      // classement pas encore saisi. Terminée : classement intégré.
-      var et,cl;
-      if(s.courue){et='Terminée';cl='tm';}
-      else if(s.partie){et='En cours';cl='en';}
-      else {et='À venir';cl='av';}
-      var jk=MOI.jokers?MOI.jokers.filter(function(j){return j.ss===s.code;}).length:0;
-      return '<div class="pr'+(s.code===prochaine?' next':'')+'">'
-       +'<span class="c">'+esc(s.code)+'</span>'
-       +'<div class="n">'+esc(s.nom)+'<small>'+s.km+' km'
-         +(jk?' · <span class="jkp">'+jk+' joker'+(jk>1?'s':'')+'</span>':'')+'</small></div>'
-       +'<span class="h">'+heure(s.depart)+'<small>'+jour(s.depart)+'</small></span>'
-       +'<span class="et '+cl+'">'+et+'</span></div>';
-     }).join('')
-   + '</div></div>';
 }
 function courues(){return R.speciales.filter(function(s){return s.courue;});}
 
@@ -599,113 +493,77 @@ function rendre(){
   else rendreRallye(document.getElementById('vue'));
 }
 
-function rendreRallye(a){
-  // bandeau de retour si on consulte un rallye choisi (pas le courant)
-  var retour='';
-  if(_rallyeVu){
-    retour='<div class="retour" id="retour">‹ Revenir au rallye courant · '
-      +'<b>vous consultez '+esc(R.nom)+'</b></div>';
-  }
-  var nbC=courues().length;
-  var moi=CL.general.filter(function(l){return l.user===U;})[0];
-  var lead=CL.general.length?CL.general[0].total:0;
+// ── ONGLET RALLYE ────────────────────────────────────────────────────────────
+// Trois étapes : Écurie → Stratégie → Course. Une seule affichée à la fois.
+function etapeParDefaut(){
+  if(!MOI.ecurie)return 'ecurie';
+  return R.ouvert?'strategie':'course';
+}
+function etapeDispo(e){ return e==='ecurie' || !!MOI.ecurie; }
 
+function heroComplet(){
   var kick={attente:'Prochain rallye',ouvert:'Rallye du week-end',
             encours:'Rallye en cours',termine:'Rallye terminé'}[R.etat]||'Rallye';
-
-  var stats='';
-  if(R.etat!=='attente'){
-    stats='<div class="stats">'
-     + '<div class="st"><div class="k">Mon chrono</div><div class="v amber">'
-        +(MOI.course&&MOI.course.courues?fmtLong(MOI.course.total):'—')
-        +'</div><div class="s">'+Math.min(nbC,nbVraiesSpeciales())+' / '+nbVraiesSpeciales()+' spéciales</div></div>'
-     + '<div class="st"><div class="k">Provisoire</div><div class="v">'+(moi?moi.rang+'ᵉ':'—')
-        +'</div><div class="s">'+(moi&&moi.rang>1?ec(moi.total-lead)+' du leader':(moi?'leader':'pas classé'))+'</div></div>'
-     + '<div class="st"><div class="k">Jokers posés</div><div class="v">'+MOI.jokers.length
-        +'</div><div class="s">sur '+R.maxJokers+' max</div></div>'
-     + '</div>';
-    if(MOI.ecurie) stats += blocEcurieHero();
-  }
-
-  a.innerHTML=
-   retour
-   + '<div class="hero">'
-   + '<div class="kick">'+kick+'</div>'
-   + '<h1>'+esc(R.nom)+'</h1>'
-   + '<div class="meta"><span><b>'+esc(R.dates)+'</b></span><span>'+esc(R.surface)+'</span>'
-     +(R.etat==='attente'?''
-       :'<span><b>'+R.engages.length+'</b> engagés · '+Object.keys(R.classes).length+' classes</span>')
-     +'<span>'+esc(R.championnat||'')+'</span>'
-     +'<span><b>'+(CL&&CL.joueurs?CL.joueurs:0)+'</b> joueur'+((CL&&CL.joueurs>1)?'s':'')+' engagé'+((CL&&CL.joueurs>1)?'s':'')+'</span></div>'
-   + stats
-   + (R.etat!=='attente'?'<div class="auto" id="maj"></div>':'')
-   + '</div>'
-   + '<div id="body"></div>';
-
-  var rb=document.getElementById('retour');
-  if(rb)rb.onclick=function(){ _rallyeVu=null; _ssIdx=null; charger(); };
-
-  var b=document.getElementById('body');
-  if(_rallyeVu)                     vueConsultation(b);   // on consulte un rallye choisi : juste les classements
-  else if(R.etat==='attente')       vueAttente(b);
-  else if(!MOI.ecurie && R.ouvert)  vueCompo(b);
-  else if(!MOI.ecurie && !R.ouvert) vueTropTard(b);
-  else                              vueCourse(b);
+  return '<div class="hero"><div class="kick">'+kick+'</div><h1>'+esc(R.nom)+'</h1>'
+    +'<div class="meta"><span><b>'+esc(R.dates)+'</b></span><span>'+esc(R.surface)+'</span></div>'
+    +(R.ouvert&&R.etat!=='attente'?'<div class="cd" id="cd"></div>':'')
+    +'</div>';
+}
+function heroMini(sansMaj){
+  return '<div class="mini"><span>'+esc(R.nom)+'</span>'+(sansMaj?'':'<span class="live" id="maj"></span>')+'</div>';
 }
 
-// VUE CONSULTATION : classements des joueurs, spéciale par spéciale.
-// Pas de "ma course", pas de jokers, pas de liste de spéciales, pas de programme.
-function vueConsultation(b){
+function rendreRallye(a){
   document.body.classList.remove('hasbar');
-  var courues=R.speciales.filter(function(x){return x.courue;});
-  if(!courues.length){
-    b.innerHTML='<div class="msg">Aucun résultat pour ce rallye.</div>';
+  var retour='';
+  if(_rallyeVu){
+    retour='<div class="retour" id="retour" style="margin-top:16px">‹ Revenir au rallye courant · '
+      +'<b>vous consultez '+esc(R.nom)+'</b></div>';
+  }
+
+  // rallye consulté depuis le calendrier : juste les classements
+  if(_rallyeVu){
+    a.innerHTML=retour+heroMini(true)+'<div id="body"></div>';
+    document.getElementById('retour').onclick=function(){ _rallyeVu=null; _ssSel=null; _ssAuto=true; charger(); };
+    blocCourse(document.getElementById('body'), !!(MOI.course));
+    majEtat(false);
     return;
   }
-  if(_ssIdx==null || _ssIdx>=courues.length) _ssIdx=courues.length-1;
-  b.innerHTML='<h2 class="sec">Classements spéciale par spéciale</h2><div id="cslist"></div>';
-  renderConsult(document.getElementById('cslist'),courues);
-}
-
-function renderConsult(L,ss){
-  var i=_ssIdx, s=ss[i];
-  L.innerHTML='<div class="carou">'
-   + '<div class="cnav">'
-     + '<button class="arr" id="cprev" '+(i<=0?'disabled':'')+'>‹</button>'
-     + '<div class="cinfo" id="ccinfo">'
-       + '<div class="c"><b>'+esc(libelleSpeciale(s.code).code)+'</b>'
-         + (libelleSpeciale(s.code).total?'<span class="sep">'+libelleSpeciale(s.code).total+'</span>':'')
-         + ' <span class="sep">—</span> '+esc(s.nom)+'</div>'
-       + '<div class="hintline">▾ cliquer pour choisir une spéciale</div>'
-       + '<div class="cmenu" id="ccmenu">'
-         + ss.map(function(x,k){
-             var lb=estFinale(x.code)?'CF':x.code;
-             return '<div class="mi '+etatSSclass(x.code)+(k===i?' on':'')+(estFinale(x.code)?' finale':'')+'" data-k="'+k+'">'+esc(lb)+'</div>';
-           }).join('')
-       + '</div>'
-     + '</div>'
-     + '<button class="arr" id="cnext" '+(i>=ss.length-1?'disabled':'')+'>›</button>'
-   + '</div>'
-   + '<div class="cbody">'
-     + '<div class="tabs" data-tabs>'
-       + '<div class="tb on" data-tb="s">Classement de la spéciale</div>'
-       + '<div class="tb" data-tb="g">Général à l\'issue</div></div>'
-     + '<div class="tv on" data-tv="s">'+tblSpe((CL.parSpeciale||{})[s.code]||[],s.code)+'</div>'
-     + '<div class="tv" data-tv="g">'+tblGen((CL.generalParSS||{})[s.code]||[])+'</div>'
-   + '</div>'
-   + '</div>';
-
-  var prev=document.getElementById('cprev'), next=document.getElementById('cnext');
-  if(prev)prev.onclick=function(){if(_ssIdx>0){_ssIdx--;renderConsult(L,ss);}};
-  if(next)next.onclick=function(){if(_ssIdx<ss.length-1){_ssIdx++;renderConsult(L,ss);}};
-  var ci=document.getElementById('ccinfo'), cm=document.getElementById('ccmenu');
-  if(ci&&cm){
-    ci.onclick=function(e){if(e.target.classList.contains('mi'))return;e.stopPropagation();cm.classList.toggle('open');};
-    Array.prototype.forEach.call(cm.querySelectorAll('.mi'),function(d){
-      d.onclick=function(ev){ev.stopPropagation();_ssIdx=+d.getAttribute('data-k');renderConsult(L,ss);};
-    });
+  if(R.etat==='attente'){
+    a.innerHTML=heroComplet()+'<div id="body"></div>';
+    vueAttente(document.getElementById('body'));
+    return;
   }
-  brancherTabs(L);
+  if(!MOI.ecurie && !R.ouvert){
+    a.innerHTML=heroMini()+'<div id="body"></div>';
+    vueTropTard(document.getElementById('body'));
+    majEtat(false);
+    return;
+  }
+
+  if(!_etape||!etapeDispo(_etape))_etape=etapeParDefaut();
+  var L=[['ecurie','Écurie'],['strategie','Stratégie'],['course','Course']];
+  var steps='<div class="stps">'+L.map(function(s){
+    var ok=(s[0]==='ecurie'&&!!MOI.ecurie)
+         ||(s[0]==='strategie'&&!!MOI.ecurie&&(MOI.jokers.length>0||!!MOI.ecurie.jokerRallye));
+    var cl='stp'+(_etape===s[0]?' on':'')+(ok?' ok':'')+(etapeDispo(s[0])?'':' off');
+    return '<div class="'+cl+'" data-e="'+s[0]+'"><div class="sl">'+s[1]+'</div></div>';
+  }).join('')+'</div>';
+
+  a.innerHTML=(_etape==='course'?heroMini():heroComplet())+steps+'<div id="body"></div>';
+  Array.prototype.forEach.call(a.querySelectorAll('.stp'),function(el){
+    el.onclick=function(){
+      var e=el.getAttribute('data-e');
+      if(!etapeDispo(e)||e===_etape)return;
+      _etape=e; _wiz=null; rendre(); window.scrollTo(0,0);
+    };
+  });
+
+  var b=document.getElementById('body');
+  if(_etape==='ecurie'){ if(MOI.ecurie)vueEcurieValidee(b); else vueCompo(b); }
+  else if(_etape==='strategie') vueStrategie(b);
+  else { blocCourse(b,true); majEtat(false); }
+  lancerCompte();
 }
 
 // ── PAGE DE LA SAISON : championnat + calendrier (rallye en cours cliquable) ──
@@ -740,7 +598,7 @@ function brancherCalendrier(root){
       el.onclick=function(){
         _rallyeVu=id;            // afficher CE rallye (même terminé)
         _vue='rallye';
-        _ssIdx=null;             // repartir sur la dernière spéciale
+        _ssSel=null; _ssAuto=true; _openU=null;   // repartir sur la dernière spéciale
         charger();               // recharge les données du rallye choisi
       };
     }
@@ -865,143 +723,298 @@ function blocDetailRallyes(){
   return h;
 }
 
-// ── composition ──────────────────────────────────────────────────────────────
+// ── ÉTAPE ÉCURIE : sélection de l'équipe ─────────────────────────────────────
+function cout(){var s=0;S.crews.forEach(function(c){s+=c.cout;});if(S.car)s+=S.car.cout;return s;}
+function prises(){return S.crews.map(function(c){return c.classe;});}
+function nomCourt(p){var t=String(p||'').split(' ');return t[t.length-1];}
+
 function vueCompo(b){
-  var cls=Object.keys(R.classes);
-  var h='<h2 class="sec">Compose ton écurie — 3 équipages de classes différentes + 1 voiture</h2>'
-   +'<div class="bud"><div><div class="k">Budget</div><div class="v"><span class="u" id="sp">0</span>'
-   +'<span class="m"> / '+R.budget+' crédits</span></div></div><div class="bar" id="bar"><span></span></div></div>'
-   +'<div class="cbar">'+cls.map(function(c){
-      return '<div class="ci"><span class="chip cl">'+esc(c)+'</span><b style="color:var(--paper)">'+R.classes[c]+'</b> engagés '+gauge(R.classes[c])+'</div>';
-    }).join('')+'</div>'
-   +'<div class="slots">'
-     +'<div class="slot" data-c="0"><span class="r">Équipage 1</span><span class="h">Choisis ci-dessous</span></div>'
-     +'<div class="slot" data-c="1"><span class="r">Équipage 2</span><span class="h">Autre classe</span></div>'
-     +'<div class="slot" data-c="2"><span class="r">Équipage 3</span><span class="h">Autre classe</span></div>'
-     +'<div class="slot car" data-car="1"><span class="r">Voiture</span><span class="h">1 modèle</span></div>'
-   +'</div>'
-   +'<h2 class="sec">Engagés — '+R.engages.length+' partants</h2><div id="pool"></div>'
-   +'<h2 class="sec">Modèles de voiture</h2><div class="cards" id="cars"></div>'
-   + blocProgramme()
-   +'<div id="err"></div>'
-   + blocCalendrier()
-   +'<div class="vbar"><div class="vin">'
-   +'<div><div class="vst" id="st">Sélectionne 3 équipages + 1 voiture.</div>'
-   +'<div class="cd" id="cd" style="margin-top:6px"></div></div>'
-   +'<button class="btn" id="ok" disabled>Valider mon écurie</button></div></div>';
+  var CLS=Object.keys(R.classes);
+  if(!_tab)_tab=CLS[0];
+  var tabs=CLS.concat(['Voiture']);
+  var tk=prises(), full=S.crews.length>=3;
+
+  var h='<div class="ask">Sélection de l\'<em>équipe</em></div>'
+    +'<div class="asks">3 équipages de classes différentes + 1 voiture · '+(R.budget-cout())+' crédits restants</div>';
+  h+='<div class="ctabs">'+tabs.map(function(t){
+    var pick=(t==='Voiture')?S.car:S.crews.filter(function(c){return c.classe===t;})[0];
+    var off=t!=='Voiture'&&full&&!pick;
+    var sub=pick?(t==='Voiture'?pick.modele.split(' ')[0]:nomCourt(pick.pilote))
+               :(off?'—':(t==='Voiture'?R.voitures.length+' modèles':R.classes[t]+' eng.'));
+    return '<div class="ct'+(_tab===t?' on':'')+(pick?' done':'')+(off?' off':'')+'" data-t="'+esc(t)+'">'
+      +esc(t)+'<small>'+esc(sub)+'</small></div>';
+  }).join('')+'</div>';
+
+  if(_tab==='Voiture'){
+    h+='<div class="clin">'+R.voitures.length+' modèles · la voiture compte pour tous tes équipages</div><div class="ilist">';
+    R.voitures.slice().sort(function(a,z){return z.cout-a.cout;}).forEach(function(v){
+      var pil=R.engages.filter(function(e){return e.modele===v.modele;});
+      var sel=S.car&&S.car.modele===v.modele;
+      var lock=!sel&&(cout()-(S.car?S.car.cout:0)+v.cout>R.budget);
+      var noms=pil.slice(0,3).map(function(e){return nomCourt(e.pilote);}).join(', ')+(pil.length>3?' +'+(pil.length-3):'');
+      h+='<div class="it'+(sel?' sel':'')+(lock?' lock':'')+'" data-car="'+esc(v.modele)+'"><div class="nm"><b>'+esc(v.modele)+'</b>'
+        +'<small>'+pil.length+' équipage'+(pil.length>1?'s':'')+' · '+esc(noms)+'</small></div>'
+        +'<div class="cc">'+v.cout+'<i>cr</i></div></div>';
+    });
+    h+='</div>';
+  }else{
+    var n=R.classes[_tab], done=tk.indexOf(_tab)>=0;
+    h+='<div class="clin">'+n+' engagés · '+gauge(n)+'</div>';
+    if(full&&!done){
+      h+='<div class="lockm">Tu as déjà tes 3 équipages. Retire-en un dans la barre du bas pour choisir en '+esc(_tab)+'.</div>';
+    }else{
+      var selId=(S.crews.filter(function(c){return c.classe===_tab;})[0]||{}).id;
+      h+='<div class="ilist">';
+      R.engages.filter(function(e){return e.classe===_tab;})
+        .sort(function(a,z){return (z.id===selId)-(a.id===selId)||z.cout-a.cout;})
+        .forEach(function(e){
+          var sel=e.id===selId;
+          var lock=!sel&&(done||cout()+e.cout>R.budget);
+          h+='<div class="it'+(sel?' sel':'')+(lock?' lock':'')+'" data-id="'+esc(e.id)+'"><div class="nm"><b>'+esc(e.pilote)+'</b>'
+            +'<small>'+esc(e.modele)+'</small></div>'
+            +'<div class="cc">'+e.cout+(e.estim?'?':'')+'<i>cr</i></div></div>';
+        });
+      h+='</div>';
+    }
+  }
+  b.innerHTML=h;
+  Array.prototype.forEach.call(b.querySelectorAll('.ct'),function(el){
+    el.onclick=function(){_tab=el.getAttribute('data-t');vueCompo(b);};
+  });
+  Array.prototype.forEach.call(b.querySelectorAll('[data-id]'),function(el){
+    el.onclick=function(){choisirEquipage(el.getAttribute('data-id'),b);};
+  });
+  Array.prototype.forEach.call(b.querySelectorAll('[data-car]'),function(el){
+    el.onclick=function(){choisirVoiture(el.getAttribute('data-car'),b);};
+  });
+  barreEcurie(b);
+}
+function choisirEquipage(id,b){
+  var e=eng(id), i=-1;
+  S.crews.forEach(function(c,k){if(c.id===id)i=k;});
+  if(i>=0){S.crews.splice(i,1);return vueCompo(b);}
+  if(prises().indexOf(e.classe)>=0||S.crews.length>=3||cout()+e.cout>R.budget)return;
+  S.crews.push(e);
+  // on passe tout seul à la suite : la classe libre suivante, ou la voiture
+  var CLS=Object.keys(R.classes);
+  if(S.crews.length>=3){ if(!S.car)_tab='Voiture'; }
+  else{
+    var tk=prises(), libres=CLS.filter(function(c){return tk.indexOf(c)<0;});
+    var apres=libres.filter(function(c){return CLS.indexOf(c)>CLS.indexOf(e.classe);});
+    _tab=apres[0]||libres[0];
+  }
+  vueCompo(b);
+}
+function choisirVoiture(m,b){
+  var v=R.voitures.filter(function(x){return x.modele===m;})[0];
+  if(S.car&&S.car.modele===m){S.car=null;return vueCompo(b);}
+  if(cout()-(S.car?S.car.cout:0)+v.cout>R.budget)return;
+  S.car=v; vueCompo(b);
+}
+function barreEcurie(b){
+  var s=cout(), ready=S.crews.length===3&&!!S.car;
+  var old=document.getElementById('pbar'); if(old)old.parentNode.removeChild(old);
+  var slots=[0,1,2].map(function(i){var c=S.crews[i];
+      var now=!c&&i===S.crews.length&&_tab!=='Voiture';
+      return '<div class="pk'+(c?' on':(now?' now':''))+'" data-x="'+i+'"><div class="l">'+(c?esc(c.classe)+' · '+c.cout:'Équipage '+(i+1))+'</div>'
+        +'<div class="v">'+(c?esc(nomCourt(c.pilote)):'—')+'</div></div>';}).join('')
+    +'<div class="pk'+(S.car?' on':(_tab==='Voiture'?' now':''))+'" data-x="car"><div class="l">'+(S.car?'Voiture · '+S.car.cout:'Voiture')+'</div>'
+    +'<div class="v">'+(S.car?esc(S.car.modele):'—')+'</div></div>';
+  var d=document.createElement('div');
+  d.className='pbar'; d.id='pbar';
+  d.innerHTML='<div class="pbin"><div id="err"></div><div class="picks">'+slots+'</div>'
+    +'<div class="brow"><div class="budv">'+s+'<span> / '+R.budget+'</span></div>'
+    +'<div class="bbar"><i style="width:'+Math.min(100,s/R.budget*100)+'%"></i></div>'
+    +'<button class="btn" id="ok"'+(ready?'':' disabled')+'>Valider</button></div></div>';
+  b.appendChild(d);
+  document.body.classList.add('hasbar');
+  // toucher un choix dans la barre le retire et rouvre sa classe
+  Array.prototype.forEach.call(d.querySelectorAll('.pk.on'),function(el){
+    el.onclick=function(){var x=el.getAttribute('data-x');
+      if(x==='car'){S.car=null;_tab='Voiture';}
+      else{_tab=S.crews[+x].classe;S.crews.splice(+x,1);}
+      vueCompo(b);};
+  });
+  document.getElementById('ok').onclick=valider;
+}
+function valider(){
+  var btn=document.getElementById('ok');btn.disabled=true;
+  H('/api/crr/ecurie',{method:'POST',body:{rallye:R.id,
+    equipages:S.crews.map(function(c){return c.id;}),voiture:S.car.modele}})
+  .then(function(d){
+    if(!d.ok){document.getElementById('err').innerHTML='<div class="msg err">'+esc(d.error)+'</div>';btn.disabled=false;return;}
+    S={crews:[],car:null}; _tab=null; _etape='strategie';
+    window.scrollTo(0,0);
+    return charger();
+  }).catch(function(){document.getElementById('err').innerHTML='<div class="msg err">Serveur injoignable.</div>';btn.disabled=false;});
+}
+
+// Écurie déjà validée : récapitulatif (les écuries ne se modifient pas)
+function vueEcurieValidee(b){
+  var ec=MOI.ecurie;
+  var h='<div class="ask">Sélection de l\'<em>équipe</em></div>'
+    +'<div class="asks">Écurie validée · '+ec.cout+' crédits sur '+R.budget+'</div><div class="ilist" style="margin-top:16px">';
+  ec.equipages.forEach(function(id){
+    var e=eng(id); if(!e)return;
+    h+='<div class="it ro"><div class="nm"><b>'+esc(e.pilote)+'</b><small>'+esc(e.classe)+' · '+esc(e.modele)+'</small></div>'
+      +'<div class="cc">'+e.cout+'<i>cr</i></div></div>';
+  });
+  var v=R.voitures.filter(function(x){return x.modele===ec.voiture;})[0], nv=nbEquipagesVoiture(ec.voiture);
+  h+='<div class="it ro"><div class="nm"><b>'+esc(ec.voiture)+'</b><small>Voiture · '+nv+' équipage'+(nv>1?'s':'')+'</small></div>'
+    +'<div class="cc">'+(v?v.cout:'')+'<i>cr</i></div></div></div>';
+  b.innerHTML=h;
+}
+
+// Rallye déjà parti et pas d'écurie : message clair + les classements
+function vueTropTard(b){
+  var suivant=null;
+  for(var i=0;i<CAL.length;i++){
+    if(CAL[i].id===R.id){ suivant=CAL[i+1]||null; break; }
+  }
+  b.innerHTML='<div class="panel" style="margin-top:16px"><div class="late"><div class="ic">🏁</div>'
+   +'<h3>Trop tard, le rallye a commencé</h3>'
+   +'<p>Les écuries ont été closes au départ de la première spéciale. '
+   +'Tu n\'as pas composé d\'écurie : tu ne marques pas de points sur ce rallye.</p>'
+   +(suivant?'<div class="nx">On t\'attend pour le <b>'+esc(suivant.nom)+'</b> — '+esc(suivant.dates)+' !</div>'
+            :'<div class="nx">On t\'attend la semaine prochaine !</div>')
+   +'</div></div><div id="cls"></div>';
+  blocCourse(document.getElementById('cls'),false);
+}
+
+// ── ÉTAPE STRATÉGIE : choix des jokers ───────────────────────────────────────
+function jkCouple(ss,eq){return MOI.jokers.some(function(j){return j.ss===ss&&j.equipage===eq;});}
+function abandonne(id){
+  // hors course = "Fo" quelque part, ou "Ab" sans classement ultérieur
+  var ss=(MOI.course&&MOI.course.speciales)||[], last=null;
+  for(var i=0;i<ss.length;i++){
+    var d=ss[i].detail.filter(function(x){return x.id===id;})[0];
+    if(d)last=d.res;
+  }
+  return last==='Ab'||last==='Fo';
+}
+function cibleNom(c){if(c==='voiture')return MOI.ecurie.voiture;var e=eng(c);return e?e.pilote:c;}
+function cibleCout(c){
+  if(c==='voiture'){var v=R.voitures.filter(function(x){return x.modele===MOI.ecurie.voiture;})[0];return v?v.cout:null;}
+  var e=eng(c);return e?e.cout:null;
+}
+function ssAVenir(){return R.speciales.filter(function(s){return !s.partie&&!s.courue;});}
+
+function vueStrategie(b){
+  if(_wiz)return assistant(b);
+  var jr=MOI.ecurie.jokerRallye, max=R.maxJokers;
+  var h='<div class="ask">Choix des <em>jokers</em></div>'
+    +'<div class="asks">1 joker rallye + '+max+' jokers spéciale. Tous facultatifs.'
+    +(R.ouvert||ssAVenir().length?' Touche une case pour poser un joker.':'')+'</div>';
+
+  // case joker rallye
+  if(jr){
+    var J=jrInfo(jr.joker);
+    h+='<div class="slj full"><div class="sh3"><span class="ty">Joker rallye</span><span class="sc2">agit sur toutes les spéciales</span></div>'
+      +'<div class="what"><b>'+esc(J.t)+'</b> → '+esc(cibleNom(jr.cible))+'</div><div class="ef">'+esc(J.d)+'</div>'
+      +(R.ouvert?'<div class="st2">Modifiable jusqu\'au départ de l\'ES1 · <u id="jrmod">Changer</u> · <u id="jrdel">Retirer</u></div>'
+                :'<div class="st2">Actif sur tout le rallye</div>')
+      +'</div>';
+  }else{
+    h+='<div class="slj'+(R.ouvert?'':' na')+'" id="sjr"><div class="sh3"><span class="ty">Joker rallye</span><span class="sc2">agit sur toutes les spéciales</span></div>'
+      +'<div class="add">'+(R.ouvert?'+ Poser mon joker rallye':'Aucun joker rallye')+'</div>'
+      +'<div class="st2">'+(R.ouvert?'Avant le départ de l\'ES1':'Il se pose avant le départ de l\'ES1')+'</div></div>';
+  }
+  // cases jokers spéciale
+  var dispo=ssAVenir().length>0;
+  for(var i=0;i<max;i++){
+    var j=MOI.jokers[i];
+    h+='<div class="slj'+(j?' full':(dispo?'':' na'))+'"'+(j?'':' data-slot="'+i+'"')+'>'
+      +'<div class="sh3"><span class="ty">Joker spéciale '+(i+1)+'/'+max+'</span><span class="sc2">1 spéciale · 1 équipage</span></div>';
+    if(j){var K=jkInfo(j.joker);
+      h+='<div class="what"><b>'+esc(K.t)+'</b> → '+esc(cibleNom(j.equipage))+' · '+esc(j.ss)+'</div>'
+        +'<div class="ef">'+esc(K.d)+'</div><div class="st2">Posé · définitif</div>';
+    }else h+='<div class="add">'+(dispo?'+ Poser un joker spéciale':'Plus de spéciale à venir')+'</div>';
+    h+='</div>';
+  }
+  h+='<div id="jerr"></div>';
   b.innerHTML=h;
 
-  var pool=document.getElementById('pool');
-  cls.forEach(function(c){
-    var g=document.createElement('div');g.className='grp';
-    g.innerHTML='<div class="gh"><span class="chip cl">'+esc(c)+'</span><span class="n">'+R.classes[c]+' engagés</span>'
-      +gauge(R.classes[c])+'<span class="lk" data-lk="'+esc(c)+'">classe déjà prise</span></div>'
-      +'<div class="cards" data-cd="'+esc(c)+'"></div>';
-    pool.appendChild(g);
-    var cc=g.querySelector('[data-cd]');
-    R.engages.filter(function(e){return e.classe===c;})
-      .sort(function(a,z){return z.cout-a.cout;})
-      .forEach(function(e){
-        var el=document.createElement('div');el.className='card-i';el.setAttribute('data-crew',e.id);
-        el.innerHTML='<div class="n"><span title="'+esc(e.pilote)+'">'+esc(e.pilote)+'</span>'
-          +(e.copilote?'<small class="copi">'+esc(e.copilote)+'</small>':'')
-          +'<small>#'+esc(e.id)+' · '+esc(e.modele)+'</small></div>'
-          +'<div class="c">'+e.cout+(e.estim?'<span style="color:#5b616b;font-size:11px">?</span>':'')+'</div>';
-        el.onclick=function(){togC(e);};
-        cc.appendChild(el);
-      });
+  var s=document.getElementById('sjr');
+  if(s&&R.ouvert)s.onclick=function(){_wiz={type:'jr',step:1};vueStrategie(b);window.scrollTo(0,0);};
+  var m=document.getElementById('jrmod');
+  if(m)m.onclick=function(){_wiz={type:'jr',step:1};vueStrategie(b);window.scrollTo(0,0);};
+  var d=document.getElementById('jrdel');
+  if(d)d.onclick=function(){
+    H('/api/crr/joker-rallye',{method:'POST',body:{rallye:R.id,joker:'aucun'}})
+    .then(function(r){ if(r.ok)charger(); else document.getElementById('jerr').innerHTML='<div class="msg err">'+esc(r.error)+'</div>'; });
+  };
+  if(dispo)Array.prototype.forEach.call(b.querySelectorAll('[data-slot]'),function(el){
+    el.onclick=function(){_wiz={type:'ss',step:1};vueStrategie(b);window.scrollTo(0,0);};
   });
-  var cars=document.getElementById('cars');
-  R.voitures.slice().sort(function(a,z){return z.cout-a.cout;}).forEach(function(v){
-    var el=document.createElement('div');el.className='card-i card-car';el.setAttribute('data-car',v.modele);
-    // liste des pilotes réels qui roulent sur ce modèle
-    var pilotes=R.engages.filter(function(e){return e.modele===v.modele;})
-      .map(function(e){return '<span class="pil-l"><b>'+esc(e.pilote)+'</b> <i>'+esc(e.classe)+'</i></span>';}).join('');
-    el.innerHTML='<div class="n"><span title="'+esc(v.modele)+'">'+esc(v.modele)+'</span><small>'
-      +(v.classes||[]).map(function(c){return esc(c);}).join(' / ')
-      +' · '+v.n+' équipage'+(v.n>1?'s':'')+'</small></div><div class="c">'+v.cout+'</div>'
-      +'<div class="pil-pop"><div class="pp-t">Pilotes de cette voiture</div>'+pilotes+'</div>';
-    // clic : sur mobile, 1er appui montre les pilotes, 2e appui sélectionne ; sur ordi, sélectionne direct
-    el.onclick=function(ev){
-      if(!canHover && !el.classList.contains('show')){
-        Array.prototype.forEach.call(cars.querySelectorAll('.card-car'),function(o){o.classList.remove('show');});
-        el.classList.add('show'); return;
-      }
-      togV(v);
-    };
-    cars.appendChild(el);
-  });
-  document.body.classList.add('hasbar');
-  document.getElementById('ok').onclick=valider;
-  majCompo();
-  lancerCompte();
 }
-function cout(){var s=0;S.crews.forEach(function(c){if(c)s+=c.cout;});if(S.car)s+=S.car.cout;return s;}
-function prises(){return S.crews.filter(Boolean).map(function(c){return c.classe;});}
-function togC(e){
-  var i=-1;S.crews.forEach(function(c,k){if(c&&c.id===e.id)i=k;});
-  if(i>=0){S.crews[i]=null;return majCompo();}
-  if(prises().indexOf(e.classe)>=0)return;
-  var f=S.crews.indexOf(null);if(f<0)return;
-  if(cout()+e.cout>R.budget)return;
-  S.crews[f]=e;majCompo();
-}
-function togV(v){
-  if(S.car&&S.car.modele===v.modele){S.car=null;return majCompo();}
-  if(cout()-(S.car?S.car.cout:0)+v.cout>R.budget)return;
-  S.car=v;majCompo();
-}
-function majCompo(){
-  var s=cout();
-  document.getElementById('sp').textContent=s;
-  document.getElementById('bar').firstChild.style.width=Math.min(100,s/R.budget*100)+'%';
 
-  [0,1,2].forEach(function(i){
-    var sl=document.querySelector('[data-c="'+i+'"]'),c=S.crews[i];
-    if(c){sl.className='slot on';
-      sl.innerHTML='<button class="x">×</button><div><span class="chip cl">'+esc(c.classe)+'</span></div>'
-        +'<div class="n">'+esc(c.pilote)+'</div>'
-        +(c.copilote?'<div class="copi2">'+esc(c.copilote)+'</div>':'')
-        +'<div class="s">#'+esc(c.id)+'</div>'
-        +'<div class="b"><span class="s">'+R.classes[c.classe]+' engagés</span><span class="c">'+c.cout+'</span></div>';
-      sl.querySelector('.x').onclick=function(ev){ev.stopPropagation();S.crews[i]=null;majCompo();};
-    }else{sl.className='slot';
-      sl.innerHTML='<span class="r">Équipage '+(i+1)+'</span><span class="h">'+(i===0?'Choisis ci-dessous':'Autre classe')+'</span>';}
-  });
-  var cs=document.querySelector('[data-car="1"]');
-  if(S.car){cs.className='slot on car';
-    cs.innerHTML='<button class="x">×</button><div><span class="chip cl">Voiture</span></div>'
-      +'<div class="n" title="'+esc(S.car.modele)+'">'+esc(S.car.modele)+'</div>'
-      +'<div class="s">'+(S.car.classes||[]).join(' / ')+'</div>'
-      +'<div class="b"><span class="s">'+S.car.n+' équipage'+(S.car.n>1?'s':'')+'</span>'
-      +'<span class="c">'+S.car.cout+'</span></div>';
-    cs.querySelector('.x').onclick=function(ev){ev.stopPropagation();S.car=null;majCompo();};
-  }else{cs.className='slot car';cs.innerHTML='<span class="r">Voiture</span><span class="h">1 modèle</span>';}
+// Assistant : une seule question à la fois, puis un récapitulatif
+function assistant(b){
+  var W=_wiz, isJr=W.type==='jr', n=isJr?2:3;
+  var h='<div class="wz-top"><span class="back2" id="wback">‹ '+(W.step>1?'Retour':'Annuler')+'</span>'
+    +'<span class="wz-t">'+(isJr?'Joker rallye':'Joker spéciale')+'</span>'
+    +'<span class="dots">'+[1,2,3,4].slice(0,n+1).map(function(k){return '<i class="'+(k<=W.step?'on':'')+'"></i>';}).join('')+'</span></div>';
 
-  var u=prises(),full=S.crews.filter(Boolean).length>=3;
-  R.engages.forEach(function(e){
-    var el=document.querySelector('[data-crew="'+e.id+'"]');if(!el)return;
-    var sel=S.crews.some(function(c){return c&&c.id===e.id;});
-    var lock=!sel&&(u.indexOf(e.classe)>=0||full||s+e.cout>R.budget);
-    el.classList.toggle('sel',sel);el.classList.toggle('lock',lock);
-  });
-  Object.keys(R.classes).forEach(function(c){
-    var t=document.querySelector('[data-lk="'+c+'"]');if(t)t.style.display=u.indexOf(c)>=0?'inline':'none';
-  });
-  R.voitures.forEach(function(v){
-    var el=document.querySelector('[data-car="'+v.modele+'"]');if(!el)return;
-    var sel=S.car&&S.car.modele===v.modele;
-    var lock=!sel&&(s-(S.car?S.car.cout:0)+v.cout>R.budget);
-    el.classList.toggle('sel',!!sel);el.classList.toggle('lock',lock);
-  });
+  if(W.step===1){
+    h+='<div class="ask">Quel joker ?</div><div class="wlist">'+(isJr?JR:JK).map(function(J){
+      var u=!isJr&&MOI.jokers.some(function(x){return x.joker===J.id;});
+      return '<div class="wc'+(u?' used':'')+'" data-j="'+J.id+'"><div class="wt">'+esc(J.t)
+        +(J.k?'<span class="k">'+esc(J.k)+'</span>':'')+(u?'<span class="k">déjà utilisé</span>':'')+'</div>'
+        +'<div class="d">'+esc(J.d)+'</div></div>';
+    }).join('')+'</div>';
+  }else if(!isJr&&W.step===2){
+    h+='<div class="ask">Sur quelle spéciale ?</div><div class="asks">Seulement les spéciales pas encore parties.</div><div class="wss">'
+      +R.speciales.map(function(s){var off=s.partie||s.courue;
+        return '<div class="wsc'+(off?' off':'')+'" data-s="'+esc(s.code)+'"><b>'+esc(s.code)+'</b>'
+          +'<small>'+esc(s.nom)+' · '+jour(s.depart)+' '+heure(s.depart)+'</small></div>';}).join('')+'</div>';
+  }else if((isJr&&W.step===2)||(!isJr&&W.step===3)){
+    var J1=isJr?jrInfo(W.joker):jkInfo(W.joker);
+    var list=MOI.ecurie.equipages.map(function(id){var e=eng(id)||{};
+      return {v:id,t:e.pilote||id,s:(e.classe||'')+' · '+(e.cout||'?')+' crédits',cout:e.cout};});
+    if(isJr)list.push({v:'voiture',t:MOI.ecurie.voiture,s:'Voiture · '+(cibleCout('voiture')||'?')+' crédits',cout:cibleCout('voiture')});
+    h+='<div class="ask">Sur qui ?</div><div class="asks">'+esc(J1.t)+(isJr?'':' · '+esc(W.ss))+'</div><div class="wlist">';
+    list.forEach(function(c){
+      var why='';
+      if(isJr&&J1.only10&&c.cout!==10)why='Réservé aux cibles à 10 crédits';
+      if(!isJr&&c.v!=='voiture'&&abandonne(c.v))why='Hors course';
+      if(!isJr&&jkCouple(W.ss,c.v))why='Déjà un joker sur '+W.ss;
+      h+='<div class="wc'+(why?' used':'')+'" data-c="'+esc(c.v)+'"><div class="wt">'+esc(c.t)+'</div><div class="d">'+esc(why||c.s)+'</div></div>';
+    });
+    h+='</div>';
+  }else{
+    var J2=isJr?jrInfo(W.joker):jkInfo(W.joker);
+    h+='<div class="ask">On récapitule</div><div class="recap"><div class="rs">'
+      +(isJr?'<b>'+esc(J2.t)+'</b> sur <b>'+esc(cibleNom(W.cible))+'</b>, pendant <b>tout le rallye</b>.'
+            :'<b>'+esc(J2.t)+'</b> sur <b>'+esc(cibleNom(W.cible))+'</b>, dans l\'<b>'+esc(W.ss)+'</b>.')
+      +'</div><div class="d">'+esc(J2.d)+'</div>'
+      +'<div class="warn">'+(isJr?'Tu pourras le changer jusqu\'au départ de l\'ES1.':'Attention : une fois posé, ce joker est définitif.')+'</div></div>'
+      +'<div id="werr"></div><div class="act"><button class="btn" id="wok">Poser le joker</button></div>';
+  }
+  b.innerHTML=h;
 
-  var n=S.crews.filter(Boolean).length,ready=n===3&&S.car;
-  document.getElementById('ok').disabled=!ready;
-  var st=document.getElementById('st');
-  if(ready)st.innerHTML='Écurie complète — <b>'+s+' crédits</b> utilisés, <b>'+(R.budget-s)+'</b> restants.';
-  else{var nd=[];if(n<3)nd.push((3-n)+' équipage(s)');if(!S.car)nd.push('1 voiture');
-    st.innerHTML='Il te manque : <b>'+nd.join(' + ')+'</b> · '+(R.budget-s)+' crédits restants.';}
+  function suite(){W.step++;assistant(b);window.scrollTo(0,0);}
+  document.getElementById('wback').onclick=function(){if(W.step>1)W.step--;else _wiz=null;vueStrategie(b);};
+  Array.prototype.forEach.call(b.querySelectorAll('[data-j]'),function(el){
+    el.onclick=function(){if(el.classList.contains('used'))return;W.joker=el.getAttribute('data-j');suite();};
+  });
+  Array.prototype.forEach.call(b.querySelectorAll('[data-s]'),function(el){
+    el.onclick=function(){if(el.classList.contains('off'))return;W.ss=el.getAttribute('data-s');suite();};
+  });
+  Array.prototype.forEach.call(b.querySelectorAll('[data-c]'),function(el){
+    el.onclick=function(){if(el.classList.contains('used'))return;W.cible=el.getAttribute('data-c');suite();};
+  });
+  var ok=document.getElementById('wok');
+  if(ok)ok.onclick=function(){
+    ok.disabled=true;
+    var req=isJr?H('/api/crr/joker-rallye',{method:'POST',body:{rallye:R.id,joker:W.joker,cible:W.cible}})
+                :H('/api/crr/joker',{method:'POST',body:{rallye:R.id,joker:W.joker,ss:W.ss,equipage:W.cible}});
+    req.then(function(d){
+      if(!d.ok){document.getElementById('werr').innerHTML='<div class="msg err">'+esc(d.error)+'</div>';ok.disabled=false;return;}
+      _wiz=null; window.scrollTo(0,0); return charger();
+    }).catch(function(){document.getElementById('werr').innerHTML='<div class="msg err">Serveur injoignable.</div>';ok.disabled=false;});
+  };
 }
+
 // Compte à rebours avant la clôture des écuries (départ de l'ES1).
 var _tick=null;
 function lancerCompte(){
@@ -1028,538 +1041,203 @@ function lancerCompte(){
   maj(); _tick=setInterval(maj,1000);
 }
 
-// Rallye déjà parti et pas d'écurie : message clair, pas une erreur.
-function vueTropTard(b){
-  document.body.classList.remove('hasbar');
-  var suivant=null;
-  for(var i=0;i<CAL.length;i++){
-    if(CAL[i].id===R.id){ suivant=CAL[i+1]||null; break; }
-  }
-  b.innerHTML='<h2 class="sec">Écuries closes</h2>'
-   +'<div class="panel"><div class="late"><div class="ic">🏁</div>'
-   +'<h3>Trop tard, le rallye a commencé</h3>'
-   +'<p>Les écuries ont été closes au départ de la première spéciale. '
-   +'Tu n\'as pas composé d\'écurie : tu ne marques pas de points sur ce rallye.</p>'
-   +(suivant?'<div class="nx">On t\'attend pour le <b>'+esc(suivant.nom)+'</b> — '+esc(suivant.dates)+' !</div>'
-            :'<div class="nx">On t\'attend la semaine prochaine !</div>')
-   +'</div></div>'
-   + blocClassement() + blocCalendrier();
-}
-
-function valider(){
-  var btn=document.getElementById('ok');btn.disabled=true;
-  H('/api/crr/ecurie',{method:'POST',body:{rallye:R.id,
-    equipages:S.crews.map(function(c){return c.id;}),voiture:S.car.modele}})
-  .then(function(d){
-    if(!d.ok){document.getElementById('err').innerHTML='<div class="msg err">'+esc(d.error)+'</div>';btn.disabled=false;return;}
-    return charger();
-  }).catch(function(){document.getElementById('err').innerHTML='<div class="msg err">Serveur injoignable.</div>';btn.disabled=false;});
-}
-
-// ── course ───────────────────────────────────────────────────────────────────
-function vueCourse(b){
-  document.body.classList.remove('hasbar');
-  var h='<div class="cols"><div>';
-  // joker rallye : posable tant que le rallye n'est pas parti (écurie ouverte)
-  if(R.ouvert) h+=blocJokerRallye();
-  if(R.speciales.some(function(s){return !s.partie;})) h+=blocJokers();
-  h+='<h2 class="sec">Spéciales disputées</h2><div id="sslist"></div></div><div>'
-   + blocProgramme()
-   + '</div></div>'
-   + blocCalendrier();
-  b.innerHTML=h;
-
-  brancherJokerRallye();   // sélecteur du joker rallye (si présent)
-
-  // (le rappel d'écurie et le classement général sont retirés de la colonne :
-  //  la compo est déjà dans le bandeau du haut)
-
-  // spéciales : carrousel (une à la fois, flèches + swipe + clavier)
-  var L=document.getElementById('sslist');
-  var ss=(MOI.course&&MOI.course.speciales)||[];
-  if(!ss.length){L.innerHTML='<div class="msg">Aucune spéciale courue pour l\'instant. Ton chrono apparaîtra dès les premiers résultats.</div>';return;}
-  if(_ssIdx==null || _ssIdx>=ss.length) _ssIdx=ss.length-1;   // démarre sur la dernière disputée
-  renderCarou(L,ss);
-}
-
-var _ssIdx=null;
-
-// ── Spéciale bonus "Classement final" : code CF (ou tout code sans numéro ES+chiffre) ──
+// ── ÉTAPE COURSE : mes résultats + classements, spéciale par spéciale ────────
 function estFinale(code){ return !/^ES\s*\d+$/i.test(String(code||'').trim()); }
-// Nombre de VRAIES spéciales du rallye (hors finale) — le total affiché aux joueurs.
-function nbVraiesSpeciales(){
-  if(!R.speciales)return 0;
-  return R.speciales.filter(function(sp){return !estFinale(sp.code);}).length;
+function libSS(code){return estFinale(code)?'CF':code;}
+function ssLigne(s){
+  return '<b>'+esc(estFinale(s.code)?'Classement final':s.code)+'</b> · '+esc(s.nom)
+    +(s.km?' · '+s.km+' km':'')+(s.depart?' · '+jour(s.depart)+' · '+heure(s.depart):'');
 }
-// Position d'une spéciale dans la série numérotée (1..N) ; null si c'est la finale.
-function numSpeciale(code){
-  if(estFinale(code))return null;
-  var n=0;
-  for(var i=0;i<R.speciales.length;i++){
-    if(estFinale(R.speciales[i].code))continue;
-    n++;
-    if(R.speciales[i].code===code)return n;
+function clsBm(v){return v<0?'gn':(v>0?'rd2':'');}
+function posTxt(d){
+  if(d.res==='Ab')return '<span class="abd">'+esc(d.classe||'')+' · Abandon</span>';
+  if(d.res==='Fo')return '<span class="abd">'+esc(d.classe||'')+' · Forfait</span>';
+  if(d.res==='Tf')return esc(d.classe||'')+' · Temps forf.';
+  if(d.res==null)return esc(d.classe||'')+' · —';
+  return esc(d.classe||'')+' · '+d.res+'ᵉ/'+d.engages;
+}
+
+// root : conteneur ; avecMoi : afficher « Mes résultats » si j'ai une écurie
+function blocCourse(root,avecMoi){
+  var sps=R.speciales||[];
+  var cour=sps.filter(function(s){return s.courue;});
+  if(!cour.length){
+    root.innerHTML=barreSpeciales(null)+'<div class="msg">Aucune spéciale courue pour l\'instant. Les résultats apparaîtront dès les premiers temps.</div>';
+    brancherBarre(root,avecMoi);
+    return;
   }
-  return null;
-}
-// Libellé d'une spéciale pour le carrousel : "ES3 / 20" ou "Classement final".
-function libelleSpeciale(code){
-  if(estFinale(code))return {code:'Classement final',total:'',finale:true};
-  return {code:code,total:'/'+nbVraiesSpeciales(),finale:false};
-}
-// État d'une spéciale d'après R.speciales : mav (à venir) / men (en cours) / mtm (terminée)
-function etatSSclass(code){
-  for(var i=0;i<R.speciales.length;i++){
-    if(R.speciales[i].code!==code)continue;
-    var sp=R.speciales[i];
-    if(sp.courue)return 'mtm';
-    if(sp.partie)return 'men';
-    return 'mav';
+  var codes=cour.map(function(s){return s.code;});
+  if(_ssAuto||codes.indexOf(_ssSel)<0)_ssSel=codes[codes.length-1];
+  var s=sps.filter(function(x){return x.code===_ssSel;})[0];
+  var sp=(CL.parSpeciale||{})[_ssSel]||[], gn=(CL.generalParSS||{})[_ssSel]||[];
+
+  var h=barreSpeciales(s);
+
+  // mes résultats sur la spéciale
+  var mine=avecMoi&&MOI.course?((MOI.course.speciales||[]).filter(function(x){return x.code===_ssSel;})[0]):null;
+  if(mine){
+    var rs=sp.filter(function(x){return x.user===U;})[0], rg=gn.filter(function(x){return x.user===U;})[0];
+    h+='<div class="mec"><div class="mec-h"><span class="k">Mes résultats</span><span class="tt">'+fmt(mine.temps)+'</span>'
+      +'<span class="dl '+clsBm(mine.delta)+'">'+sg(mine.delta)+' s</span>'
+      +'<span class="rk">Spéciale <b>'+(rs?rs.rang+'ᵉ':'—')+'</b> · Général <b>'+(rg?rg.rang+'ᵉ':'—')+'</b></span></div>'
+      +mine.detail.map(function(d){
+        var jk=(d.joker?'<span class="jkb">'+esc(nomJk(d.joker))+'</span>':'')
+              +(d.jokerRallye?'<span class="jkb">'+esc(jrInfo(d.jokerRallye).t)+'</span>':'');
+        return '<div class="ln"><span class="w"><span class="nx2">'+esc(d.pilote||d.id)+'</span>'+jk+'</span><span class="ps">'+posTxt(d)+'</span>'
+          +'<span class="bmv '+clsBm(d.bm)+'">'+sg(d.bm)+'</span></div>';
+      }).join('')
+      +(mine.voiture?'<div class="ln voit"><span class="w"><span class="nx2">'+esc(mine.voiture.modele)+'</span>'
+          +(mine.voiture.jokerRallye?'<span class="jkb">'+esc(jrInfo(mine.voiture.jokerRallye).t)+'</span>':'')
+          +'</span><span class="ps">moyenne</span><span class="bmv '+clsBm(mine.voiture.bm)+'">'+sg(mine.voiture.bm)+'</span></div>':'')
+      +'<div class="lgd"><span><b class="gn">−</b> bonus</span><span><b class="rd2">+</b> malus</span></div></div>';
   }
-  return 'mav';
-}
-function renderCarou(L,ss){
-  var i=_ssIdx, s=ss[i];
-  var cls=s.delta<0?'g':(s.delta>0?'r':'');
-  var jkOnSS=MOI.jokers.filter(function(j){return j.ss===s.code;});
 
-  L.innerHTML='<div class="carou">'
-   + '<div class="cnav">'
-     + '<button class="arr" id="prev" '+(i<=0?'disabled':'')+'>‹</button>'
-     + '<div class="cinfo" id="cinfo">'
-       + '<div class="c"><b>'+esc(libelleSpeciale(s.code).code)+'</b>'
-         + (libelleSpeciale(s.code).total?'<span class="sep">'+libelleSpeciale(s.code).total+'</span>':'')
-         + ' <span class="sep">—</span> '+esc(s.nom)+'</div>'
-       + '<div class="hintline">▾ cliquer pour choisir une spéciale</div>'
-       + '<div class="cmenu" id="cmenu">'
-         + ss.map(function(x,k){
-             var cl=etatSSclass(x.code);
-             var lb=estFinale(x.code)?'CF':x.code;
-             return '<div class="mi '+cl+(k===i?' on':'')+(estFinale(x.code)?' finale':'')+'" data-k="'+k+'">'+esc(lb)+'</div>';
-           }).join('')
-       + '</div>'
-     + '</div>'
-     + '<button class="arr" id="next" '+(i>=ss.length-1?'disabled':'')+'>›</button>'
-   + '</div>'
-   + '<div class="cbody">'
-     + '<div class="sh2"><span class="montemps">'+fmt(s.temps)+'</span>'
-       + '<span class="dl '+(cls||'n')+'">'+sg(s.delta)+'</span></div>'
-     + '<div class="sb" style="display:block;border:none;padding:0">'
-       + s.detail.map(function(x){return ligneEquipage(x);}).join('')
-       + ligneVoiture(s.voiture)
-       + '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">'+tablesSS(s.code)+'</div>'
-     + '</div>'
-   + '</div>'
-   + '</div>';
+  // classements complets
+  h+='<div class="seg"><div data-c="sp"'+(_cla==='sp'?' class="on"':'')+'>Classement '+esc(libSS(_ssSel))+'</div>'
+    +'<div data-c="gen"'+(_cla==='gen'?' class="on"':'')+'>Général après '+esc(libSS(_ssSel))+'</div></div>'
+    +'<div class="tblp"><div class="tscroll" id="tsc"><table>';
+  var liste=_cla==='sp'?sp:gn, nc=_cla==='sp'?4:5;
+  if(_cla==='sp')h+='<thead><tr><th></th><th>Joueur</th><th style="text-align:right">Temps</th><th style="text-align:right">Écart</th></tr></thead><tbody>';
+  else h+='<thead><tr><th></th><th>Joueur</th><th style="text-align:right">Chrono</th><th style="text-align:right">Écart</th><th style="text-align:right">Évol.</th></tr></thead><tbody>';
+  h+=liste.map(function(x,k){
+    var cells=_cla==='sp'
+      ?'<td class="tm">'+fmt(x.temps)+'</td><td class="ek">'+(k?ec(x.ecart):'—')+'</td>'
+      :'<td class="tm">'+fmtLong(x.total)+'</td><td class="ek">'+(k?ec(x.ecart):'—')+'</td><td style="text-align:right">'+evol(x.evol)+'</td>';
+    var nom=detailDispo(x.user)?'<span class="un">'+esc(x.user)+'</span>':esc(x.user);
+    return '<tr class="pl'+(x.user===U?' mine':'')+(_openU===x.user?' op':'')+'" data-u="'+esc(x.user)+'"><td class="rg">'+x.rang+'</td><td>'+nom+'</td>'+cells+'</tr>'
+      +(_openU===x.user?'<tr class="djr"><td colspan="'+nc+'"><div class="dj">'+detailJoueur(x.user)+'</div></td></tr>':'');
+  }).join('');
+  if(!liste.length)h+='<tr><td colspan="'+nc+'" style="color:var(--fog)">Aucune écurie classée.</td></tr>';
+  h+='</tbody></table></div>'
+    +(CL.revele?'<div class="tcount">'+(canHover?'Survole':'Touche')+' un pseudo pour voir son écurie et ses bonus/malus'
+       +(liste.length>10?' · '+liste.length+' joueurs, glisse pour voir la suite':'')+'</div>'
+     :(liste.length>10?'<div class="tcount">'+liste.length+' joueurs · glisse pour voir la suite</div>':''))
+    +'</div>';
+  root.innerHTML=h;
 
-  var prev=document.getElementById('prev'), next=document.getElementById('next');
-  if(prev)prev.onclick=function(){if(_ssIdx>0){_ssIdx--;renderCarou(L,ss);}};
-  if(next)next.onclick=function(){if(_ssIdx<ss.length-1){_ssIdx++;renderCarou(L,ss);}};
-
-  // menu déroulant pour sauter directement à une spéciale
-  var cinfo=document.getElementById('cinfo'), cmenu=document.getElementById('cmenu');
-  if(cinfo&&cmenu){
-    cinfo.onclick=function(e){
-      if(e.target.classList.contains('mi'))return;
-      e.stopPropagation();
-      cmenu.classList.toggle('open');
+  brancherBarre(root,avecMoi);
+  Array.prototype.forEach.call(root.querySelectorAll('.seg div'),function(el){
+    el.onclick=function(){_cla=el.getAttribute('data-c');_openU=null;blocCourse(root,avecMoi);};
+  });
+  // pseudo : survol (ordinateur) = bulle ; appui = détail déplié sous la ligne
+  var pop=document.getElementById('pop');
+  Array.prototype.forEach.call(root.querySelectorAll('tr.pl .un'),function(el){
+    var u=el.parentNode.parentNode.getAttribute('data-u');
+    el.onclick=function(){
+      var sc=document.getElementById('tsc'), keep=sc?sc.scrollTop:0;
+      _openU=(_openU===u)?null:u; pop.style.display='none';
+      blocCourse(root,avecMoi);
+      var sc2=document.getElementById('tsc'); if(sc2)sc2.scrollTop=keep;
     };
-    Array.prototype.forEach.call(cmenu.querySelectorAll('.mi'),function(d){
-      d.onclick=function(ev){ev.stopPropagation();_ssIdx=+d.getAttribute('data-k');renderCarou(L,ss);};
-    });
-  }
-  brancherTabs(L);
-
-}
-document.addEventListener('keydown',function(e){
-  var L=document.getElementById('sslist'); if(!L||!L.querySelector('.carou'))return;
-  if(/input|textarea/i.test((e.target.tagName||'')))return;
-  var ss=(MOI.course&&MOI.course.speciales)||[];
-  if(e.key==='ArrowLeft'&&_ssIdx>0){_ssIdx--;renderCarou(L,ss);}
-  if(e.key==='ArrowRight'&&_ssIdx<ss.length-1){_ssIdx++;renderCarou(L,ss);}
-});
-function nomJk(id){for(var i=0;i<JK.length;i++)if(JK[i].id===id)return JK[i].t;return id;}
-function descJk(id){for(var i=0;i<JK.length;i++)if(JK[i].id===id)return JK[i].d;return '';}
-
-// Ligne d'un équipage dans le détail d'une spéciale.
-function ligneEquipage(x){
-  var c=x.bm<0?'g':(x.bm>0?'r':'n');
-  // classe À DROITE, avant la position : "A8 · 2ᵉ / 21" (point médian)
-  var pos=(x.res==='Ab'||x.res==='Fo')
-        ? '<span class="pos"><b class="clab">'+esc(x.classe)+'</b> · '+(x.res==='Ab'?'Abandon':'Forfait')+'</span>'
-        : (x.res==='Tf' ? '<span class="pos"><b class="clab">'+esc(x.classe)+'</b> · Temps forf.</span>'
-        : '<span class="pos"><b class="clab">'+esc(x.classe)+'</b> · '+x.res+'ᵉ / '+x.engages+'</span>');
-
-  var val;
-  if(x.joker){
-    var gain=Math.round((x.bm-x.brut)*10)/10;
-    var gc=gain<0?'g2':(gain>0?'r2':'');
-    val='<span class="hint"><span class="bm sm '+c+'">'+sg(x.bm)+'</span>'
-      +'<span class="hb"><span class="ht">Joker · '+esc(nomJk(x.joker))+'</span>'
-      +esc(descJk(x.joker))
-      +'<span class="hr" style="margin-top:7px"><span>Sans le joker</span><b>'+sg(x.brut)+' s</b></span>'
-      +'<span class="hr"><span>Avec le joker</span><b>'+sg(x.bm)+' s</b></span>'
-      +'<span class="hs">Gain : <b class="'+gc+'">'+(gain===0?'aucun':sg(gain)+' s')+'</b></span>'
-      +'</span></span>';
-  } else {
-    val='<span class="bm sm '+c+'">'+sg(x.bm)+'</span>';
-  }
-
-  return '<div class="lg"><div class="w"><span class="p">'+esc(x.pilote)+'</span>'
-    +(x.joker?'<span class="chip cl jkb">'+esc(nomJk(x.joker))+'</span>':'')+'</div>'
-    +'<div class="rt">'+pos+val+'</div></div>';
-}
-
-// Ligne voiture : au survol, le bonus/malus de CHAQUE équipage du modèle.
-function ligneVoiture(v){
-  var c=v.bm<0?'g':(v.bm>0?'r':'n');
-  var lignes=v.lignes||[];
-  // Repli : si le serveur ne renvoie pas le détail (ancienne version),
-  // on compte au moins les équipages du modèle dans la liste des engagés.
-  var nb = lignes.length || nbEquipagesVoiture(v.modele);
-  var det='';
-  if(lignes.length){
-    det='<span class="hb"><span class="ht">Moyenne de '+lignes.length+' équipage'+(lignes.length>1?'s':'')+'</span>'
-      + lignes.map(function(l){
-          var lc=l.bm<0?'g2':(l.bm>0?'r2':'');
-          var r=(l.res==='Ab')?'Ab':(l.res==='Tf'?'Tf':l.res+'ᵉ/'+l.engages);
-          return '<span class="hr"><span>'+esc(l.pilote)+' <i style="color:#5b616b;font-style:normal">'+r+'</i></span>'
-            +'<b class="'+lc+'">'+sg(l.bm)+'</b></span>';
-        }).join('')
-      +'<span class="hs">Moyenne : <b class="'+(v.bm<0?'g2':(v.bm>0?'r2':''))+'">'+sg(v.bm)+' s</b>'
-      +'<br><i style="color:#5b616b;font-style:normal;font-size:10.5px">Les forfaits sont exclus de la moyenne.</i></span>'
-      +'</span>';
-  }
-  return '<div class="lg voit"><div class="w"><span class="p">'+esc(v.modele)+'</span></div>'
-    +'<div class="rt"><span class="pos">'+nb+' équipage'+(nb>1?'s':'')+'</span>'
-    +'<span class="hint'+(det?'':'" style="border:none;cursor:default')+'">'
-    +'<span class="bm sm '+c+'">'+sg(v.bm)+'</span>'+det+'</span></div></div>';
-}
-
-// Infobulle sur un adversaire : sa compo, et sur une spéciale ses bonus/malus.
-function infoJoueur(user, code){
-  var co=(CL.compos||{})[user];
-  if(!co)return esc(user);
-  var h='<span class="ht">Écurie '+esc(user)+' · '+co.cout+' cr.</span>';
-
-  if(code){
-    var l=((CL.parSpeciale||{})[code]||[]).filter(function(x){return x.user===user;})[0];
-    if(l&&l.detail){
-      h+=l.detail.map(function(d){
-        var dc=d.bm<0?'g2':(d.bm>0?'r2':'');
-        var r=(d.res==='Ab')?'Ab':(d.res==='Fo'?'Fo':(d.res==='Tf'?'Tf':d.res+'ᵉ/'+d.engages));
-        return '<span class="hr"><span>'+esc(d.pilote)+' <i style="color:#5b616b;font-style:normal">'+r+'</i>'
-          +(d.joker?' <i style="color:var(--amber);font-style:normal">'+esc(nomJk(d.joker))+'</i>':'')
-          +'</span><b class="'+dc+'">'+sg(d.bm)+'</b></span>';
-      }).join('');
-      if(l.voiture){
-        var vc=l.voiture.bm<0?'g2':(l.voiture.bm>0?'r2':'');
-        h+='<span class="hr"><span><i style="color:var(--amber);font-style:normal">Voiture</i> '
-          +esc(l.voiture.modele)+'</span><b class="'+vc+'">'+sg(l.voiture.bm)+'</b></span>';
-      }
-      h+='<span class="hs">Total spéciale : <b>'+sg(l.delta)+' s</b></span>';
-      return '<span class="hint nm-h">'+esc(user)+'<span class="hb">'+h+'</span></span>';
+    if(canHover){
+      el.onmouseenter=function(){
+        if(_openU===u)return;
+        pop.innerHTML=detailJoueur(u); pop.style.display='block';
+        var rc=el.getBoundingClientRect(), ph=pop.offsetHeight;
+        pop.style.top=Math.max(8,Math.min(rc.top-8,window.innerHeight-ph-8))+'px';
+        pop.style.left=Math.max(8,Math.min(rc.right+16,window.innerWidth-pop.offsetWidth-8))+'px';
+      };
+      el.onmouseleave=function(){pop.style.display='none';};
     }
-  }
-  // sinon : juste la composition
-  h+=co.equipages.map(function(e){
-    return '<span class="hr"><span>'+esc(e.pilote||e.id)+' <i style="color:#5b616b;font-style:normal">'
-      +esc(e.classe||'')+'</i></span><b>'+(e.cout||'')+'</b></span>';
-  }).join('');
-  h+='<span class="hr"><span><i style="color:var(--amber);font-style:normal">Voiture</i> '+esc(co.voiture)+'</span></span>';
-  if(co.jokers&&co.jokers.length)
-    h+='<span class="hs">Jokers : '+co.jokers.map(function(j){return esc(nomJk(j.joker))+' ('+esc(j.ss)+')';}).join(', ')+'</span>';
-  return '<span class="hint nm-h">'+esc(user)+'<span class="hb">'+h+'</span></span>';
-}
-
-function blocClassement(){
-  var g=CL.general;
-  if(!g.length)return '<h2 class="sec">Classement général</h2><div class="panel"><div class="msg">Aucune écurie engagée pour l\'instant.</div></div>';
-  var lead=g[0].total;
-  // évolution depuis la dernière spéciale
-  var cs=courues(), evol={};
-  if(cs.length){
-    var last=(CL.generalParSS||{})[cs[cs.length-1].code]||[];
-    last.forEach(function(x){evol[x.user]=x.evol;});
-  }
-  return '<h2 class="sec">Classement général</h2><div class="panel"><table>'
-   +'<thead><tr><th></th><th>Écurie</th><th style="text-align:right">Chrono</th><th style="text-align:right">Écart</th>'
-   +'<th style="text-align:right">Évol.</th><th style="text-align:right">Pts</th></tr></thead><tbody>'
-   +g.map(function(l,i){
-     var e=evol[l.user], ev='<span class="ev eq">—</span>';
-     if(e!==null&&e!==undefined){
-       if(e>0)ev='<span class="ev up">▲'+e+'</span>';
-       else if(e<0)ev='<span class="ev dn">▼'+(-e)+'</span>';
-       else ev='<span class="ev eq">=</span>';
-     }
-     return '<tr class="'+(l.user===U?'me ':'')+(i===0?'lead':'')+'"><td class="p">'+l.rang+'</td>'
-      +'<td>'+infoJoueur(l.user,null)+'</td>'
-      +'<td class="t">'+fmt(l.total)+'</td><td class="e">'+(i===0?'—':ec(l.total-lead))+'</td>'
-      +'<td>'+ev+'</td>'
-      +'<td class="t" style="color:var(--amber)">'+l.points+'</td></tr>';
-   }).join('')+'</tbody></table><div style="margin-top:10px;font-size:11px;color:var(--fog)">'
-   +g.length+' écurie'+(g.length>1?'s':'')+' engagée'+(g.length>1?'s':'')+' · barème '
-   +(g.length<15?'petit peloton':'pourcentage')+' · évolution depuis la dernière spéciale</div></div>';
-}
-// Deux classements complets par spéciale : la spéciale, et le général à son issue.
-function tablesSS(code){
-  var sp=(CL.parSpeciale||{})[code]||[];
-  var gn=(CL.generalParSS||{})[code]||[];
-  if(!sp.length&&!gn.length)return '';
-  return '<div class="tabs" data-tabs>'
-    +'<div class="tb on" data-tb="s">Classement de la spéciale</div>'
-    +'<div class="tb" data-tb="g">Général à l\'issue</div></div>'
-    +'<div class="tv on" data-tv="s">'+tblSpe(sp,code)+'</div>'
-    +'<div class="tv" data-tv="g">'+tblGen(gn)+'</div>';
-}
-function tblSpe(l,code){
-  if(!l.length)return '<div class="msg">Aucune écurie classée.</div>';
-  return '<table><thead><tr><th></th><th>Écurie</th><th style="text-align:right">Temps</th>'
-   +'<th style="text-align:right">Écart</th></tr></thead><tbody>'
-   +l.map(function(x,i){
-     return '<tr class="'+(x.user===U?'me ':'')+(i===0?'lead':'')+'"><td class="p">'+x.rang+'</td>'
-      +'<td>'+infoJoueur(x.user,code)+'</td>'
-      +'<td class="t">'+fmt(x.temps)+'</td>'
-      +'<td class="e">'+(i===0?'—':ec(x.ecart))+'</td></tr>';
-   }).join('')+'</tbody></table>';
-}
-function tblGen(l){
-  if(!l.length)return '<div class="msg">Aucune écurie classée.</div>';
-  return '<table><thead><tr><th></th><th>Écurie</th><th style="text-align:right">Chrono</th>'
-   +'<th style="text-align:right">Écart</th><th style="text-align:right">Évol.</th></tr></thead><tbody>'
-   +l.map(function(x,i){
-     var ev='<span class="ev eq">—</span>';
-     if(x.evol!==null&&x.evol!==undefined){
-       if(x.evol>0)ev='<span class="ev up">▲'+x.evol+'</span>';
-       else if(x.evol<0)ev='<span class="ev dn">▼'+(-x.evol)+'</span>';
-       else ev='<span class="ev eq">=</span>';
-     }
-     return '<tr class="'+(x.user===U?'me ':'')+(i===0?'lead':'')+'"><td class="p">'+x.rang+'</td>'
-      +'<td>'+infoJoueur(x.user,null)+'</td><td class="t">'+fmtLong(x.total)+'</td>'
-      +'<td class="e">'+(i===0?'—':ec(x.ecart))+'</td>'
-      +'<td>'+ev+'</td></tr>';
-   }).join('')+'</tbody></table>';
-}
-function brancherTabs(root){
-  var t=root.querySelector('[data-tabs]');if(!t)return;
-  Array.prototype.forEach.call(t.querySelectorAll('.tb'),function(b){
-    b.onclick=function(ev){
-      ev.stopPropagation();
-      Array.prototype.forEach.call(t.querySelectorAll('.tb'),function(o){o.classList.remove('on');});
-      b.classList.add('on');
-      var k=b.getAttribute('data-tb');
-      Array.prototype.forEach.call(root.querySelectorAll('[data-tv]'),function(v){
-        v.classList.toggle('on',v.getAttribute('data-tv')===k);
-      });
-    };
   });
-}
-
-// ── jokers ───────────────────────────────────────────────────────────────────
-
-// ── JOKER RALLYE (0 ou 1, posé avant l'ES1, actif sur tout le rallye) ──────────
-var JOKERS_RALLYE_INFO={
-  risque:{nom:'Pilote à risque',cat:'Quitte ou double',
-    d:'Amplifie les bonus ET malus de 2 s sur chaque spéciale, même en cas d\'abandon.'},
-  securite:{nom:'Pilote sécuritaire',cat:'Quitte ou double',
-    d:'Réduit les bonus et malus de 2 s sur chaque spéciale (peut inverser un petit écart).'},
-  fiabilite:{nom:'Fiabilité',cat:'Défensif',
-    d:'Retire 1 s à chaque malus sur chaque spéciale. N\'affecte pas les bonus.'},
-  mecano:{nom:'Mécanicien',cat:'Défensif',
-    d:'Le malus d\'abandon est ramené de 15 à 10 s.'},
-  talent:{nom:'Talent caché',cat:'Offensif',
-    d:'Améliore les bonus de 3 s sur chaque spéciale. Réservé à une cible de 10 crédits.'},
-  domicile:{nom:'À domicile',cat:'Offensif',
-    d:'Améliore les bonus de 1 s sur chaque spéciale. N\'affecte pas les malus.'},
-};
-var _jrOuvert=false;
-
-function cibleCout(cible){
-  if(cible==='voiture'){var v=(R.voitures||[]).filter(function(x){return x.modele===MOI.ecurie.voiture;})[0];return v?v.cout:null;}
-  var e=eng(cible);return e?e.cout:null;
-}
-function blocJokerRallye(){
-  var jr=MOI.ecurie.jokerRallye;
-  var titre = jr ? JOKERS_RALLYE_INFO[jr.joker].nom : 'Aucun joker rallye posé';
-  var sousT = jr ? ('sur '+(jr.cible==='voiture'?'la voiture':(eng(jr.cible)?eng(jr.cible).pilote:jr.cible))) : '0 ou 1 · avant le départ';
-
-  // options de cibles : 3 pilotes + voiture
-  var cibles=MOI.ecurie.equipages.map(function(id){var e=eng(id);return {v:id,l:(e?e.pilote:id)+' ('+(e?e.classe:'?')+' · '+(e?e.cout:'?')+' cr)'};});
-  cibles.push({v:'voiture',l:'Voiture — '+esc(MOI.ecurie.voiture)+' ('+(cibleCout('voiture')||'?')+' cr)'});
-
-  var jokerOpts=Object.keys(JOKERS_RALLYE_INFO).map(function(k){
-    return '<option value="'+k+'"'+(jr&&jr.joker===k?' selected':'')+'>'+esc(JOKERS_RALLYE_INFO[k].nom)+' — '+esc(JOKERS_RALLYE_INFO[k].cat)+'</option>';
-  }).join('');
-  var cibleOpts=cibles.map(function(c){
-    return '<option value="'+esc(c.v)+'"'+(jr&&jr.cible===c.v?' selected':'')+'>'+esc(c.l)+'</option>';
-  }).join('');
-
-  return '<div class="acc jr'+(_jrOuvert?' open':'')+'" id="accJr">'
-   +'<div class="acc-h" onclick="_jrOuvert=!_jrOuvert;document.getElementById(\'accJr\').classList.toggle(\'open\')">'
-   +'<span class="acc-ic">\u203a</span><span class="acc-ti">Joker rallye</span>'
-   +'<span class="acc-ct">'+esc(titre)+' · '+esc(sousT)+'</span></div>'
-   +'<div class="acc-b"><div class="panel" style="border-left:3px solid var(--amber);border-top:none;padding:14px 16px">'
-   +'<p style="font-size:12px;color:var(--fog);line-height:1.6;margin-bottom:12px">'
-   +'Un seul joker rallye, posé avant le départ, actif sur <b>toutes</b> les spéciales. '
-   +'Il cible un de tes 3 pilotes ou ta voiture.</p>'
-   +'<div class="jr-row"><label>Joker</label><select id="jrJoker">'+jokerOpts+'</select></div>'
-   +'<div class="jr-desc" id="jrDesc"></div>'
-   +'<div class="jr-row"><label>Cible</label><select id="jrCible">'+cibleOpts+'</select></div>'
-   +'<div class="jr-btns">'
-   +'<button class="btn" id="jrPoser">'+(jr?'Modifier':'Poser le joker')+'</button>'
-   +(jr?'<button class="btn ghost" id="jrRetirer">Retirer</button>':'')
-   +'</div><div id="jrRet"></div>'
-   +'</div></div></div>';
-}
-
-function brancherJokerRallye(){
-  var jk=document.getElementById('jrJoker'); if(!jk)return;
-  var desc=document.getElementById('jrDesc');
-  function majDesc(){var k=jk.value;desc.innerHTML='<div class="jr-d">'+esc(JOKERS_RALLYE_INFO[k].d)+'</div>';}
-  jk.onchange=majDesc; majDesc();
-
-  var poser=document.getElementById('jrPoser');
-  if(poser)poser.onclick=function(){
-    var joker=jk.value, cible=document.getElementById('jrCible').value;
-    poser.disabled=true;
-    H('/api/crr/joker-rallye',{method:'POST',body:{rallye:R.id,joker:joker,cible:cible}})
-    .then(function(d){
-      if(!d.ok){document.getElementById('jrRet').innerHTML='<div class="msg err">'+esc(d.error)+'</div>';poser.disabled=false;return;}
-      _jrOuvert=true; return charger();
-    });
-  };
-  var ret=document.getElementById('jrRetirer');
-  if(ret)ret.onclick=function(){
-    H('/api/crr/joker-rallye',{method:'POST',body:{rallye:R.id,joker:'aucun'}})
-    .then(function(d){ if(d.ok){_jrOuvert=true;charger();} });
-  };
-}
-
-function blocJokers(){
-  var reste=(R.maxJokers-MOI.jokers.length);
-  return '<div class="acc'+(_jokerOuvert?' open':'')+'" id="accJk">'
-   +'<div class="acc-h" onclick="_jokerOuvert=!_jokerOuvert;document.getElementById(\'accJk\').classList.toggle(\'open\')">'
-   +'<span class="acc-ic">\u203a</span><span class="acc-ti">Jokers</span>'
-   +'<span class="acc-ct">'+MOI.jokers.length+'/'+R.maxJokers+' posés · '+reste+' restant'+(reste>1?'s':'')+'</span></div>'
-   +'<div class="acc-b"><div class="panel" style="border-left:3px solid var(--amber);border-top:none">'
-   +'<div style="font-size:12px;color:var(--fog);line-height:1.6;margin-bottom:15px">'
-   +'Choisis un joker, la <b style="color:var(--amber)">spéciale</b> (encore à disputer) puis l\'<b style="color:var(--amber)">équipage</b> visé. '
-   +'Plusieurs jokers peuvent viser une même spéciale, mais jamais deux sur le même équipage. '
-   +'Un équipage abandonné ou forfait ne peut pas être ciblé. <b style="color:var(--amber)">'
-   +(R.maxJokers-MOI.jokers.length)+' joker(s)</b> encore posable(s).</div>'
-   +'<div class="jks" id="jks"></div>'
-   +'<div class="pick"><div class="l">Sur quelle spéciale ?</div><div class="row" id="sss"></div></div>'
-   +'<div class="pick"><div class="l">Sur quel équipage ?</div><div class="row" id="tgs"></div></div>'
-   +'<div id="jerr"></div>'
-   +'<div style="display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap">'
-   +'<button class="btn" id="pose" disabled>Poser le joker</button>'
-   +'<span style="font-size:11px;color:var(--fog)" id="jw">Choisis un joker, une spéciale et un équipage.</span>'
-   +'</div></div></div></div>';
-}
-function jkUse(id){return MOI.jokers.filter(function(j){return j.joker===id;})[0];}
-function jkCouple(ss,eq){return MOI.jokers.some(function(j){return j.ss===ss&&j.equipage===eq;});}
-function abandonne(id){
-  // hors course = "Fo" quelque part, ou "Ab" sans classement ultérieur
-  var ss=(MOI.course&&MOI.course.speciales)||[];
-  var last=null;
-  for(var i=0;i<ss.length;i++){
-    var d=ss[i].detail.filter(function(x){return x.id===id;})[0];
-    if(d)last=d.res;
+  // plus de 10 joueurs : fenêtre de 10 lignes qu'on fait glisser, ouverte sur ma ligne
+  var sc=document.getElementById('tsc'), rows=sc.querySelectorAll('tbody tr.pl');
+  if(rows.length>10){
+    var th=sc.querySelector('thead').offsetHeight, rh=rows[0].offsetHeight;
+    sc.style.maxHeight=(th+rh*10)+'px';
+    var me=sc.querySelector('tr.mine');
+    if(!_openU&&me&&me.offsetTop+rh>th+rh*10)sc.scrollTop=me.offsetTop-th-rh*4;
   }
-  return last==='Ab'||last==='Fo';
 }
-function majJk(){
-  var jks=document.getElementById('jks');if(!jks)return;
-  jks.innerHTML=JK.map(function(j){
-    var u=jkUse(j.id);
-    return '<div class="jk '+(u?'used ':'')+(J.joker===j.id?'sel':'')+'" data-j="'+j.id+'">'+ICON[j.id]
-      +(u?'<span class="bd">'+esc(u.ss)+'</span>':'')
-      +'<div class="tip"><div class="t">'+esc(j.t)+'</div><div class="d">'+esc(j.d)+'</div>'
-      +(u?'<div class="d" style="color:var(--err);margin-top:5px">Déjà utilisé sur '+esc(u.ss)+'.</div>':'')
-      +'</div></div>';
+function evol(e){
+  if(e===null||e===undefined)return '<span class="ev eq">—</span>';
+  if(e>0)return '<span class="ev up">▲'+e+'</span>';
+  if(e<0)return '<span class="ev dn">▼'+(-e)+'</span>';
+  return '<span class="ev eq">=</span>';
+}
+// Les écuries adverses ne sont révélées qu'une fois les écuries closes (serveur).
+function detailDispo(user){
+  if(!CL.revele||!(CL.compos||{})[user])return false;
+  var l=((CL.parSpeciale||{})[_ssSel]||[]).filter(function(x){return x.user===user;})[0];
+  return !!(l&&l.detail);
+}
+function detailJoueur(user){
+  var co=(CL.compos||{})[user];
+  var l=((CL.parSpeciale||{})[_ssSel]||[]).filter(function(x){return x.user===user;})[0];
+  if(!co||!l||!l.detail)return '';
+  var h='<div class="dj-h">Écurie '+esc(user)+' · '+co.cout+' cr</div>';
+  h+=l.detail.map(function(d){
+    return '<div class="dj-l"><span class="w"><span class="nx2">'+esc(d.pilote)+'</span>'+(d.joker?'<span class="jkb">'+esc(nomJk(d.joker))+'</span>':'')+'</span>'
+      +'<span class="ps">'+posTxt(d)+'</span><b class="'+clsBm(d.bm)+'">'+sg(d.bm)+'</b></div>';
   }).join('');
-  Array.prototype.forEach.call(jks.querySelectorAll('.jk'),function(el){
-    var j=el.getAttribute('data-j');
-    el.onclick=function(ev){
-      ev.stopPropagation();
-      if(!canHover&&!el.classList.contains('show')){
-        Array.prototype.forEach.call(jks.querySelectorAll('.jk'),function(o){o.classList.remove('show');});
-        el.classList.add('show');return;
+  if(l.voiture)h+='<div class="dj-l"><span class="w" style="color:var(--fog)"><span class="nx2">'+esc(l.voiture.modele)+'</span></span><span class="ps">voiture</span>'
+      +'<b class="'+clsBm(l.voiture.bm)+'">'+sg(l.voiture.bm)+'</b></div>';
+  h+='<div class="dj-t">Total '+esc(libSS(_ssSel))+' : <b class="'+clsBm(l.delta)+'">'+sg(l.delta)+' s</b></div>';
+  return h;
+}
+
+// Bande des spéciales (collante en haut) : toutes les spéciales, les courues cliquables
+function barreSpeciales(s){
+  var sps=R.speciales||[];
+  var idx=-1; sps.forEach(function(x,i){if(s&&x.code===s.code)idx=i;});
+  var cour=sps.map(function(x){return !!x.courue;});
+  var prev=-1,next=-1;
+  for(var i=idx-1;i>=0;i--)if(cour[i]){prev=i;break;}
+  for(var k=idx+1;k<sps.length;k++)if(cour[k]){next=k;break;}
+  return '<div class="ssbar" id="ssbar"><div class="ssrow"><button class="arw" id="pv"'+(prev<0?' disabled':'')+' data-i="'+prev+'">‹</button>'
+    +'<div class="ssstrip" id="strip">'+sps.map(function(x,i){
+      return '<div class="ssc'+(i===idx?' on':'')+(x.courue?'':' fut')+'" data-i="'+i+'">'+esc(libSS(x.code))+'</div>';
+    }).join('')+'</div><button class="arw" id="nx"'+(next<0?' disabled':'')+' data-i="'+next+'">›</button></div>'
+    +'<div class="ssname" id="ssname">'+(s?ssLigne(s):(canHover?'Survole':'Touche')+' une spéciale pour voir sa date et son heure')+'</div></div>';
+}
+function brancherBarre(root,avecMoi){
+  var bar=document.getElementById('ssbar'), hd=document.querySelector('header');
+  if(bar&&hd)bar.style.top=hd.offsetHeight+'px';
+  var st=document.getElementById('strip'), on=st?st.querySelector('.ssc.on'):null;
+  if(on)st.scrollLeft=on.offsetLeft-st.offsetLeft-st.clientWidth/2+on.clientWidth/2;
+  var tip=document.getElementById('sstip');
+  function aller(i){
+    var x=R.speciales[i]; if(!x||!x.courue)return;
+    tip.style.display='none';
+    _ssSel=x.code; _ssAuto=false; _openU=null;
+    // dernière spéciale courue : on repasse en suivi automatique
+    var last=R.speciales.filter(function(y){return y.courue;}).pop();
+    if(last&&last.code===x.code)_ssAuto=true;
+    blocCourse(root,avecMoi);
+  }
+  Array.prototype.forEach.call(root.querySelectorAll('.ssc'),function(el){
+    var i=+el.getAttribute('data-i'), x=R.speciales[i];
+    if(canHover){
+      el.onmouseenter=function(){
+        tip.innerHTML='<b>'+esc(libSS(x.code))+'</b> · '+esc(x.nom)+'<br>'+jour(x.depart)+' · '+heure(x.depart)
+          +(x.courue?' · <i>courue</i>':(x.partie?' · <i>en cours</i>':''));
+        tip.style.display='block';
+        var rc=el.getBoundingClientRect();
+        tip.style.top=(rc.bottom+6)+'px';
+        tip.style.left=Math.max(8,Math.min(rc.left+rc.width/2-tip.offsetWidth/2,window.innerWidth-tip.offsetWidth-8))+'px';
+      };
+      el.onmouseleave=function(){tip.style.display='none';};
+    }
+    el.onclick=function(){
+      if(x.courue)return aller(i);
+      if(!canHover){   // téléphone : date et heure dans la ligne du dessous, 3 s
+        var l=document.getElementById('ssname');
+        var cur=R.speciales.filter(function(y){return y.code===_ssSel;})[0];
+        l.innerHTML=ssLigne(x)+' <i class="avn">'+(x.partie?'en cours':'à venir')+'</i>';
+        clearTimeout(window._ssT);
+        window._ssT=setTimeout(function(){var l2=document.getElementById('ssname');if(l2)l2.innerHTML=cur?ssLigne(cur):'';},3000);
       }
-      if(jkUse(j))return;
-      J.joker=(J.joker===j?null:j);majJk();
     };
   });
-
-  var sss=document.getElementById('sss');
-  sss.innerHTML=R.speciales.map(function(s){
-    var n=MOI.jokers.filter(function(j){return j.ss===s.code;}).length;
-    return '<div class="sc '+(s.partie||s.courue?'off ':'')+(J.ss===s.code?'sel':'')+'" data-s="'+esc(s.code)+'">'
-      +'<div class="c">'+esc(s.code)+'</div><div class="k">'+s.km+' km</div>'
-      +(n?'<span class="j">'+n+' joker'+(n>1?'s':'')+'</span>':'')+'</div>';
-  }).join('');
-  Array.prototype.forEach.call(sss.querySelectorAll('.sc'),function(el){
-    var code=el.getAttribute('data-s');
-    var s=R.speciales.filter(function(x){return x.code===code;})[0];
-    if(s.partie||s.courue)return;
-    el.onclick=function(){J.ss=(J.ss===code?null:code);majJk();};
-  });
-
-  var tgs=document.getElementById('tgs');
-  tgs.innerHTML=MOI.ecurie.equipages.map(function(id){
-    var e=eng(id);if(!e)return '';
-    var out=abandonne(id), deja=J.ss&&jkCouple(J.ss,id);
-    var why=out?'Hors course':(deja?'Joker déjà posé':'');
-    return '<div class="tg '+((out||deja)?'off ':'')+(J.tg===id?'sel':'')+'" data-t="'+esc(id)+'">'
-      +'<span class="chip cl">'+esc(e.classe)+'</span><span class="p">'+esc(e.pilote)+'</span>'
-      +(why?'<span class="why">'+why+'</span>':'')+'</div>';
-  }).join('');
-  Array.prototype.forEach.call(tgs.querySelectorAll('.tg'),function(el){
-    var id=el.getAttribute('data-t');
-    if(abandonne(id)||(J.ss&&jkCouple(J.ss,id)))return;
-    el.onclick=function(){J.tg=(J.tg===id?null:id);majJk();};
-  });
-
-  if(J.tg&&(abandonne(J.tg)||(J.ss&&jkCouple(J.ss,J.tg))))J.tg=null;
-  var quota=MOI.jokers.length>=R.maxJokers;
-  var ok=J.joker&&J.ss&&J.tg&&!quota;
-  document.getElementById('pose').disabled=!ok;
-  var w=document.getElementById('jw');
-  if(quota)w.textContent='Quota atteint : '+R.maxJokers+' jokers posés sur ce rallye.';
-  else if(ok){var e=eng(J.tg);
-    w.textContent='« '+nomJk(J.joker)+' » sur '+J.ss+', ciblé sur '+e.pilote+' — verrouillé au départ.';}
-  else{var nd=[];if(!J.joker)nd.push('un joker');if(!J.ss)nd.push('une spéciale');if(!J.tg)nd.push('un équipage');
-    w.textContent='Choisis '+nd.join(', ')+'.';}
-  document.getElementById('pose').onclick=poser;
+  var p=document.getElementById('pv'), n=document.getElementById('nx');
+  if(p)p.onclick=function(){aller(+p.getAttribute('data-i'));};
+  if(n)n.onclick=function(){aller(+n.getAttribute('data-i'));};
 }
-function poser(){
-  var b=document.getElementById('pose');b.disabled=true;
-  H('/api/crr/joker',{method:'POST',body:{rallye:R.id,joker:J.joker,ss:J.ss,equipage:J.tg}})
-  .then(function(d){
-    if(!d.ok){document.getElementById('jerr').innerHTML='<div class="msg err">'+esc(d.error)+'</div>';b.disabled=false;return;}
-    J={joker:null,ss:null,tg:null};
-    return charger();
-  }).catch(function(){document.getElementById('jerr').innerHTML='<div class="msg err">Serveur injoignable.</div>';b.disabled=false;});
-}
-document.addEventListener('click',function(e){
-  var j=document.getElementById('jks');
-  if(j)Array.prototype.forEach.call(j.querySelectorAll('.jk'),function(o){o.classList.remove('show');});
-  // fermer le menu du carrousel si on clique ailleurs
-  var cm=document.getElementById('cmenu');
-  if(cm&&cm.classList.contains('open')&&!(e.target.closest&&e.target.closest('#cinfo')))cm.classList.remove('open');
-  // infobulles : au doigt, un appui les ouvre
-  var h=e.target.closest?e.target.closest('.hint'):null;
-  Array.prototype.forEach.call(document.querySelectorAll('.hint.show'),function(o){
-    if(o!==h)o.classList.remove('show');
-  });
-  if(h&&!matchMedia('(hover:hover)').matches)h.classList.toggle('show');
-});
 
-// hook : après chaque rendu, brancher jokers + dépliage des rallyes de saison
+// hook : après chaque rendu, dépliage des rallyes de saison
 var _r=rendre;
 rendre=function(){
   _r();
-  if(document.getElementById('jks'))majJk();
   Array.prototype.forEach.call(document.querySelectorAll('.rdh'),function(el){
     el.onclick=function(){el.parentNode.classList.toggle('open');};
   });
@@ -1567,11 +1245,12 @@ rendre=function(){
 
 // ── Actualisation automatique ────────────────────────────────────────────────
 // Toutes les 60 s, on redemande l'état au serveur. Si rien n'a changé, on ne
-// redessine pas (pour ne pas fermer une infobulle ou perdre une sélection).
+// redessine pas (pour ne pas fermer un détail ou perdre une sélection).
 var _sig=null, _auto=null;
 function signature(){
   return JSON.stringify({
     e:R?R.etat:null,
+    o:R?R.ouvert:null,
     c:CL?CL.general.map(function(l){return l.user+':'+l.total;}):null,
     s:R?R.speciales.filter(function(x){return x.courue;}).length:0,
     j:MOI?MOI.jokers.length:0,
@@ -1580,8 +1259,9 @@ function signature(){
 }
 function autoMaj(){
   if(document.hidden)return;                       // onglet en arrière-plan : on attend
-  if(J.joker||J.ss||J.tg)return;                   // le joueur est en train de poser un joker
-  if(S.crews.some(Boolean)||S.car)return;          // ou de composer : on ne l'interrompt pas
+  if(_wiz)return;                                  // le joueur est en train de poser un joker
+  if(S.crews.length||S.car)return;                 // ou de composer : on ne l'interrompt pas
+  if(_rallyeVu)return;                             // rallye consulté : il ne bouge plus
   H('/api/crr/rallye').then(function(d){
     if(!d.ok||!d.rallye)return;
     if(!R){ charger(); return; }      // un rallye vient d'être publié : on affiche le jeu
@@ -1601,9 +1281,8 @@ function autoMaj(){
 function majEtat(change){
   var el=document.getElementById('maj');
   if(!el)return;
-  var h=new Date().toLocaleTimeString('fr-FR');
-  el.innerHTML='<span class="pulse"></span>Mise à jour automatique · '
-    +(change?'nouveautés à ':'vérifié à ')+'<b>'+h+'</b>';
+  var h=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  el.innerHTML='<span class="pulse"></span>à jour · '+h;
 }
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) autoMaj(); });
 
