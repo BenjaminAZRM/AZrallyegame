@@ -1090,6 +1090,202 @@ module.exports = function mountCRR(deps) {
       note: 'Les rallyes écrits dans crr-rallyes.js ne sont pas touchés : seul un commit peut les modifier.' });
   });
 
+  // ══════════════════════════════════════════════════════════════════════════
+  //  ADMIN — BOTS DE TEST
+  //  Remplit un rallye avec de faux joueurs pour tester les classements.
+  //  Un bot n'est PAS un compte : c'est seulement une écurie (+ jokers) au nom
+  //  « Bot·NN ». Le point « · » est interdit dans les pseudos des vrais joueurs,
+  //  donc aucun risque de collision. Les bots n'apparaissent ni dans les comptes,
+  //  ni dans les statistiques, ni dans la liste des joueurs.
+  // ══════════════════════════════════════════════════════════════════════════
+  const BOT_PREFIXE = 'Bot·';
+  const estBot = u => String(u || '').startsWith(BOT_PREFIXE);
+  const hasard = n => Math.floor(Math.random() * n);
+  const auHasard = arr => arr[hasard(arr.length)];
+  function melanger(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = hasard(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  // Signature des CHOIX COMPLETS d'un joueur : composition + joker rallye + jokers de spéciale.
+  // Deux bots peuvent avoir la même composition, mais jamais exactement les mêmes choix.
+  function signature(ec, jokers) {
+    const compo = ec.equipages.map(String).sort().join(',') + '|' + ec.voiture;
+    const jr = ec.jokerRallye ? ec.jokerRallye.joker + ':' + ec.jokerRallye.cible : '-';
+    const js = (jokers || []).map(j => j.joker + '@' + j.ss + '@' + j.equipage).sort().join(',') || '-';
+    return compo + '|' + jr + '|' + js;
+  }
+
+  // Tire une écurie VALIDE au hasard (3 classes différentes, budget respecté).
+  function ecurieAuHasard(r) {
+    const engages = (r.engages || []).filter(e => e.selectionnable !== false);
+    const voitures = (r.voitures || []).filter(v => v.selectionnable !== false);
+    const parClasse = {};
+    engages.forEach(e => { (parClasse[e.classe] = parClasse[e.classe] || []).push(e); });
+    const classes = Object.keys(parClasse);
+    if (classes.length < E.NB_EQUIPAGES || !voitures.length) return null;
+    for (let essai = 0; essai < 5000; essai++) {
+      const cl = melanger(classes).slice(0, E.NB_EQUIPAGES);
+      const equipages = cl.map(c => String(auHasard(parClasse[c]).id));
+      const voiture = auHasard(voitures).modele;
+      const v = E.validerEcurie(r, equipages, voiture);
+      if (v.ok) return { equipages, voiture, cout: v.cout };
+    }
+    return null;
+  }
+
+  // Joker rallye au hasard (6 fois sur 10), en respectant la règle Talent caché.
+  function jokerRallyeAuHasard(r, ec) {
+    if (Math.random() >= 0.6) return null;
+    const cibles = ec.equipages.concat(['voiture']);
+    for (let essai = 0; essai < 20; essai++) {
+      const joker = auHasard(E.JOKERS_RALLYE), cible = auHasard(cibles);
+      let cout;
+      if (cible === 'voiture') cout = ((r.voitures || []).find(x => x.modele === ec.voiture) || {}).cout;
+      else cout = ((r.engages || []).find(x => String(x.id) === cible) || {}).cout;
+      if (joker === 'talent' && cout !== 10) continue;
+      return { joker, cible };
+    }
+    return null;
+  }
+
+  // 0 à 3 jokers de spéciale, chacun différent, sur des spéciales pas encore courues
+  // (s'il n'en reste aucune, sur n'importe quelle spéciale).
+  function jokersSpecialeAuHasard(r, ec) {
+    const sp = r.speciales || [];
+    let codes = sp.filter((s, i) => !E.speciqleCourue(r, i)).map(s => s.code);
+    if (!codes.length) codes = sp.map(s => s.code);
+    if (!codes.length) return [];
+    const nb = hasard(E.MAX_JOKERS + 1);
+    const types = melanger(E.JOKERS).slice(0, nb);
+    const pris = new Set(), out = [];
+    for (const joker of types) {
+      for (let essai = 0; essai < 20; essai++) {
+        const ss = auHasard(codes), equipage = auHasard(ec.equipages);
+        if (pris.has(ss + '|' + equipage)) continue;
+        pris.add(ss + '|' + equipage);
+        out.push({ joker, ss, equipage });
+        break;
+      }
+    }
+    return out;
+  }
+
+  async function nomsBots(rallyeId) {
+    return (await getEcuries(rallyeId)).map(ec => ec.user).filter(estBot);
+  }
+
+  // Combien de bots sur ce rallye ?
+  app.get('/api/crr/admin/bots', async (req, res) => {
+    if (!estAdmin(req)) return res.status(403).json({ ok: false, error: 'Accès réservé.' });
+    const r = baseRallyes().find(x => x.id === req.query.rallye);
+    if (!r) return res.status(400).json({ ok: false, error: 'Rallye inconnu.' });
+    try {
+      const ecuries = await getEcuries(r.id);
+      const bots = ecuries.filter(ec => estBot(ec.user)).length;
+      res.json({ ok: true, bots, joueurs: ecuries.length - bots });
+    } catch (e) {
+      res.status(500).json({ ok: false, error: 'Lecture impossible.' });
+    }
+  });
+
+  // Générer N bots sur un rallye. body { rallye, nombre, jokers }
+  // Ignore volontairement la clôture des écuries : on peut en ajouter même
+  // sur un rallye déjà parti, pour tester.
+  app.post('/api/crr/admin/bots', async (req, res) => {
+    const admin = estAdmin(req);
+    if (!admin) return res.status(403).json({ ok: false, error: 'Accès réservé.' });
+    const b = req.body || {};
+    const base = baseRallyes().find(x => x.id === b.rallye);
+    if (!base) return res.status(400).json({ ok: false, error: 'Rallye inconnu.' });
+    const r = avecResultats(base);
+    if (!E.pret(r))
+      return res.status(400).json({ ok: false, error: 'Ce rallye n\'a pas encore ses spéciales et ses engagés.' });
+    const nombre = Math.max(1, Math.min(100, parseInt(b.nombre, 10) || 0));
+    const avecJokers = b.jokers !== false;
+
+    try {
+      // choix déjà pris sur ce rallye (bots et vrais joueurs) : un bot ne copie personne
+      const ecuriesRallye = await getEcuries(r.id);
+      const jokersRallye = await getTousJokers(r.id);
+      const prises = new Set(ecuriesRallye.map(ec => signature(ec, jokersRallye[ec.user])));
+      // numérotation à la suite des bots déjà présents
+      const existants = ecuriesRallye.map(ec => ec.user).filter(estBot);
+      let num = existants.reduce((m, u) => Math.max(m, parseInt(u.slice(BOT_PREFIXE.length), 10) || 0), 0);
+      let crees = 0;
+      for (let i = 0; i < nombre; i++) {
+        // on tire des choix complets jusqu'à en trouver qui ne copient personne
+        let ec = null, jks = [];
+        for (let essai = 0; essai < 300; essai++) {
+          const c = ecurieAuHasard(r);
+          if (!c) break;                                   // aucune écurie valide possible
+          c.jokerRallye = avecJokers ? jokerRallyeAuHasard(r, c) : null;
+          const j = avecJokers ? jokersSpecialeAuHasard(r, c) : [];
+          const sig = signature(c, j);
+          if (prises.has(sig)) continue;
+          prises.add(sig); ec = c; jks = j; break;
+        }
+        if (!ec) {
+          if (!crees) return res.status(400).json({ ok: false,
+            error: 'Impossible de créer un bot aux choix différents des autres '
+                 + '(il faut au moins 3 classes et un budget suffisant ; toutes les combinaisons sont peut-être déjà prises).' });
+          break;
+        }
+        num++;
+        const user = BOT_PREFIXE + String(num).padStart(2, '0');
+        ec.user = user;
+        await setEcurie(r.id, ec);
+        for (const jk of jks) await addJoker(r.id, user, jk);
+        crees++;
+      }
+      console.log(`CRR admin — ${admin} a généré ${crees} bot(s) sur ${r.id}`);
+      const total = (await nomsBots(r.id)).length;
+      const note = crees < nombre
+        ? `Seulement ${crees} bot(s) sur ${nombre} : plus aucune combinaison de choix différente possible sur ce rallye.`
+        : '';
+      res.json({ ok: true, crees, total, note });
+    } catch (e) {
+      console.error('POST /api/crr/admin/bots', e.message);
+      res.status(500).json({ ok: false, error: 'Génération impossible.' });
+    }
+  });
+
+  // Supprimer les bots. body { rallye } — rallye vide = tous les rallyes.
+  // Ne touche JAMAIS aux écuries des vrais joueurs.
+  app.post('/api/crr/admin/bots/supprimer', async (req, res) => {
+    const admin = estAdmin(req);
+    if (!admin) return res.status(403).json({ ok: false, error: 'Accès réservé.' });
+    const rid = String((req.body || {}).rallye || '');
+    const motif = BOT_PREFIXE + '%';
+    try {
+      let n = 0;
+      if (pg()) {
+        const q = rid
+          ? await pool.query('DELETE FROM crr_ecuries WHERE rallye=$1 AND joueur LIKE $2', [rid, motif])
+          : await pool.query('DELETE FROM crr_ecuries WHERE joueur LIKE $1', [motif]);
+        n = q.rowCount;
+        if (rid) await pool.query('DELETE FROM crr_jokers WHERE rallye=$1 AND joueur LIKE $2', [rid, motif]);
+        else await pool.query('DELETE FROM crr_jokers WHERE joueur LIKE $1', [motif]);
+      }
+      let modifie = false;
+      for (const k of Object.keys(store.ecuries)) {
+        const [r, u] = k.split('|');
+        if (estBot(u) && (!rid || r === rid)) { delete store.ecuries[k]; modifie = true; if (!pg()) n++; }
+      }
+      for (const k of Object.keys(store.jokers)) {
+        const [r, u] = k.split('|');
+        if (estBot(u) && (!rid || r === rid)) { delete store.jokers[k]; modifie = true; }
+      }
+      if (modifie) saveFile();
+      console.log(`CRR admin — ${admin} a supprimé ${n} bot(s) ${rid ? 'sur ' + rid : 'partout'}`);
+      res.json({ ok: true, supprimes: n });
+    } catch (e) {
+      console.error('POST /api/crr/admin/bots/supprimer', e.message);
+      res.status(500).json({ ok: false, error: 'Suppression impossible.' });
+    }
+  });
+
   // ── STATISTIQUES ─────────────────────────────────────────────────────────────
   // Écriture : appelée par les jeux à chaque draft validé et à chaque saison finie.
   // Best-effort : ne bloque jamais le joueur, même sans base ou en cas d'erreur.
