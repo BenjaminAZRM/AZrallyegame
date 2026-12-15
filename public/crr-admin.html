@@ -245,6 +245,31 @@
 
     <div id="preview"></div>
 
+    <h2 class="sec">3 · Bots de test</h2>
+    <div class="panel">
+      <p style="font-size:12.5px;color:var(--fog);line-height:1.7;margin-bottom:12px">
+        Remplit le rallye choisi en haut avec de faux joueurs (« Bot·01 », « Bot·02 »…), chacun avec
+        une écurie tirée au hasard mais valide. Ce ne sont pas des comptes : ils n'apparaissent
+        ni dans les statistiques, ni dans la liste des joueurs. <b>À utiliser sur le site de test.</b>
+      </p>
+      <div class="row">
+        <div class="fld" style="max-width:160px">
+          <label>Nombre de bots</label>
+          <input id="b_nb" type="number" min="1" max="100" value="30">
+        </div>
+        <div class="fld">
+          <label><input type="checkbox" id="b_jk" checked style="width:auto;margin-right:8px">Poser des jokers au hasard</label>
+        </div>
+      </div>
+      <div class="hint" id="b_etat"></div>
+      <div class="btns" style="margin-top:14px">
+        <button class="btn" id="b_go">Générer les bots</button>
+        <button class="btn dang" id="b_sup">Supprimer les bots de ce rallye</button>
+        <button class="btn dang" id="b_supTout">Supprimer tous les bots</button>
+      </div>
+      <div id="b_ret"></div>
+    </div>
+
     </div><!-- /vres -->
 
     <div id="vcal" class="hide">
@@ -476,11 +501,12 @@ function charger(){
     sel.innerHTML=DATA.map(function(r){
       return '<option value="'+esc(r.id)+'">'+esc(r.nom)+' — '+esc(r.dates||'')+' ('+r.etat+')</option>';
     }).join('');
-    sel.onchange=function(){RID=sel.value;SS=null;majSpeciales();};
+    sel.onchange=function(){RID=sel.value;SS=null;majSpeciales();majBots();};
     // rallye en cours par défaut
     var enc=DATA.filter(function(r){return r.etat==='encours'||r.etat==='ouvert';})[0]||DATA[0];
     if(enc){sel.value=enc.id;RID=enc.id;}
     majSpeciales();
+    majBots();
   });
 }
 
@@ -825,6 +851,45 @@ el('saveEng').onclick=function(){
   });
 };
 
+
+// ── Bots de test ─────────────────────────────────────────────
+function majBots(){
+  if(!RID){el('b_etat').innerHTML='';return;}
+  H('/api/crr/admin/bots?rallye='+encodeURIComponent(RID)).then(function(d){
+    if(!d.ok){el('b_etat').innerHTML='';return;}
+    el('b_etat').innerHTML='Sur ce rallye : <b>'+d.joueurs+'</b> vrai(s) joueur(s) · <b>'+d.bots+'</b> bot(s).';
+  });
+}
+el('b_go').onclick=function(){
+  if(!RID){el('b_ret').innerHTML='<div class="msg warn">Choisis d\'abord un rallye en haut de la page.</div>';return;}
+  var n=parseInt(el('b_nb').value,10);
+  if(!(n>=1&&n<=100)){el('b_ret').innerHTML='<div class="msg warn">Entre un nombre entre 1 et 100.</div>';return;}
+  el('b_go').disabled=true;
+  el('b_ret').innerHTML='<div class="msg">Génération en cours…</div>';
+  H('/api/crr/admin/bots',{method:'POST',body:{rallye:RID,nombre:n,jokers:el('b_jk').checked}})
+  .then(function(d){
+    el('b_go').disabled=false;
+    if(!d.ok){el('b_ret').innerHTML='<div class="msg err">'+esc(d.error)+'</div>';return;}
+    el('b_ret').innerHTML='<div class="msg ok"><b>'+d.crees+' bot(s) ajouté(s).</b> Total sur ce rallye : '+d.total+'.</div>'
+      +(d.note?'<div class="msg warn">'+esc(d.note)+'</div>':'');
+    majBots();
+  });
+};
+function supprimerBots(tous){
+  var txt=tous?'Supprimer TOUS les bots, sur tous les rallyes ?':'Supprimer les bots de ce rallye ?';
+  if(!confirm(txt+'\n\nLes écuries des vrais joueurs ne sont pas touchées.'))return;
+  H('/api/crr/admin/bots/supprimer',{method:'POST',body:{rallye:tous?'':RID}})
+  .then(function(d){
+    if(!d.ok){el('b_ret').innerHTML='<div class="msg err">'+esc(d.error)+'</div>';return;}
+    el('b_ret').innerHTML='<div class="msg ok"><b>'+d.supprimes+' bot(s) supprimé(s).</b></div>';
+    majBots();
+  });
+}
+el('b_sup').onclick=function(){
+  if(!RID){el('b_ret').innerHTML='<div class="msg warn">Choisis d\'abord un rallye en haut de la page.</div>';return;}
+  supprimerBots(false);
+};
+el('b_supTout').onclick=function(){supprimerBots(true);};
 
 // ── Remise à zéro ────────────────────────────────────────────
 var EXPL={
