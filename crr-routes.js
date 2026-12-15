@@ -522,7 +522,7 @@ module.exports = function mountCRR(deps) {
           if (revele) {
             l.detail = c.detail.map(d => ({
               pilote: d.pilote, classe: d.classe, engages: d.engages,
-              res: d.res, brut: d.brut, bm: d.bm, joker: d.joker,
+              res: d.res, brut: d.brut, bm: d.bm, joker: d.joker, jokerRallye: d.jokerRallye,
             }));
             l.voiture = c.voiture;
           }
@@ -545,6 +545,7 @@ module.exports = function mountCRR(deps) {
             voiture: ec.voiture,
             cout: ec.cout,
             jokers: (jokers[ec.user] || []).map(j => ({ joker: j.joker, ss: j.ss, equipage: j.equipage })),
+            jokerRallye: ec.jokerRallye || null,
           };
         });
       }
