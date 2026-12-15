@@ -200,6 +200,24 @@ module.exports = function mountCRR(deps) {
     }
     return par;
   }
+  // Écurie modifiée : les jokers spéciale posés sur un équipage qui n'en fait plus partie
+  // sont annulés (sinon ils compteraient dans le quota de 3 sans jamais servir).
+  // Renvoie le nombre de jokers annulés.
+  async function retirerJokersHorsEcurie(rallyeId, user, equipages) {
+    const garder = equipages.map(String);
+    if (pg()) {
+      const q = await pool.query(
+        'DELETE FROM crr_jokers WHERE rallye=$1 AND joueur=$2 AND NOT (equipage = ANY($3::text[]))',
+        [rallyeId, user, garder]
+      );
+      return q.rowCount || 0;
+    }
+    const k = cle(rallyeId, user);
+    const avant = store.jokers[k] || [];
+    const apres = avant.filter(j => garder.includes(String(j.equipage)));
+    if (apres.length !== avant.length) { store.jokers[k] = apres; saveFile(); }
+    return avant.length - apres.length;
+  }
   async function addJoker(rallyeId, user, jk) {
     if (pg()) {
       await pool.query(
@@ -405,8 +423,10 @@ module.exports = function mountCRR(deps) {
         }
         if (!cibleOk || !coutOk) jokerRallye = null;   // la cible a disparu : on retire le joker
       }
+      const jokerRallyeRetire = !!(ancienne && ancienne.jokerRallye && !jokerRallye);
       await setEcurie(r.id, { user, equipages, voiture, cout: v.cout, jokerRallye });
-      res.json({ ok: true, cout: v.cout, jokerRallye });
+      const jokersRetires = ancienne ? await retirerJokersHorsEcurie(r.id, user, equipages) : 0;
+      res.json({ ok: true, cout: v.cout, jokerRallye, jokerRallyeRetire, jokersRetires });
     } catch (e) {
       console.error('POST /api/crr/ecurie', e.message);
       res.status(500).json({ ok: false, error: 'Enregistrement impossible.' });
