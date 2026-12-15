@@ -234,6 +234,7 @@
   .bbar{flex:1;height:6px;background:#0c0e12;border:1px solid var(--line)}
   .bbar>i{display:block;height:100%;background:var(--amber);transition:width .25s}
   .pbar .msg{margin:0 0 8px}
+  .perte{font-size:11.5px;color:var(--amber);margin:0 0 8px;line-height:1.4}
   body.hasbar{padding-bottom:150px}
 
   /* stratégie : cases jokers + assistant */
@@ -383,6 +384,8 @@ var _ssSel=null;      // spéciale affichée dans la course (code)
 var _ssAuto=true;     // true = suivre automatiquement la dernière spéciale courue
 var _cla='gen';       // 'sp' = classement de la spéciale, 'gen' = général à l'issue
 var _openU=null;      // pseudo dont le détail est déplié (téléphone)
+var _edit=false;      // écurie validée rechargée dans S pour être modifiée (jusqu'à l'ES1)
+var _flash='';        // message affiché une fois après l'enregistrement d'une modification
 
 // Jokers de spéciale
 var JK=[
@@ -560,7 +563,12 @@ function rendreRallye(a){
   });
 
   var b=document.getElementById('body');
-  if(_etape==='ecurie'){ if(MOI.ecurie)vueEcurieValidee(b); else vueCompo(b); }
+  if(_etape!=='ecurie'&&_edit&&!ecurieModifiee())_edit=false;   // onglet quitté sans rien changer
+  if(!R.ouvert)_edit=false;                                      // ES1 partie : plus de modification
+  if(_etape==='ecurie'){
+    if(MOI.ecurie&&!R.ouvert) vueEcurieValidee(b);
+    else { if(MOI.ecurie&&!_edit)chargerSelection(); vueCompo(b); }
+  }
   else if(_etape==='strategie') vueStrategie(b);
   else { blocCourse(b,true); majEtat(false); }
   lancerCompte();
@@ -735,7 +743,10 @@ function vueCompo(b){
   var tk=prises(), full=S.crews.length>=3;
 
   var h='<div class="ask">Sélection de l\'<em>équipe</em></div>'
-    +'<div class="asks">3 équipages de classes différentes + 1 voiture · '+(R.budget-cout())+' crédits restants</div>';
+    +'<div class="asks">'+(MOI.ecurie?'Écurie validée, modifiable jusqu\'au départ de l\'ES1':'3 équipages de classes différentes + 1 voiture')
+    +' · '+(R.budget-cout())+' crédits restants</div>'
+    +(_flash?'<div class="msg ok" style="margin-top:12px">'+_flash+'</div>':'');
+  _flash='';
   h+='<div class="ctabs">'+tabs.map(function(t){
     var pick=(t==='Voiture')?S.car:S.crews.filter(function(c){return c.classe===t;})[0];
     var off=t!=='Voiture'&&full&&!pick;
@@ -813,6 +824,8 @@ function choisirVoiture(m,b){
 }
 function barreEcurie(b){
   var s=cout(), ready=S.crews.length===3&&!!S.car;
+  var modif=!!MOI.ecurie, change=!modif||ecurieModifiee();
+  var perte=modif&&ready&&change?jokersPerdus():'';
   var old=document.getElementById('pbar'); if(old)old.parentNode.removeChild(old);
   var slots=[0,1,2].map(function(i){var c=S.crews[i];
       var now=!c&&i===S.crews.length&&_tab!=='Voiture';
@@ -822,10 +835,10 @@ function barreEcurie(b){
     +'<div class="v">'+(S.car?esc(S.car.modele):'—')+'</div></div>';
   var d=document.createElement('div');
   d.className='pbar'; d.id='pbar';
-  d.innerHTML='<div class="pbin"><div id="err"></div><div class="picks">'+slots+'</div>'
+  d.innerHTML='<div class="pbin"><div id="err"></div>'+(perte?'<div class="perte">'+perte+'</div>':'')+'<div class="picks">'+slots+'</div>'
     +'<div class="brow"><div class="budv">'+s+'<span> / '+R.budget+'</span></div>'
     +'<div class="bbar"><i style="width:'+Math.min(100,s/R.budget*100)+'%"></i></div>'
-    +'<button class="btn" id="ok"'+(ready?'':' disabled')+'>Valider</button></div></div>';
+    +'<button class="btn" id="ok"'+(ready&&change?'':' disabled')+'>'+(modif?'Enregistrer':'Valider')+'</button></div></div>';
   b.appendChild(d);
   document.body.classList.add('hasbar');
   // toucher un choix dans la barre le retire et rouvre sa classe
@@ -843,17 +856,53 @@ function valider(){
     equipages:S.crews.map(function(c){return c.id;}),voiture:S.car.modele}})
   .then(function(d){
     if(!d.ok){document.getElementById('err').innerHTML='<div class="msg err">'+esc(d.error)+'</div>';btn.disabled=false;return;}
-    S={crews:[],car:null}; _tab=null; _etape='strategie';
+    var modif=!!MOI.ecurie;
+    S={crews:[],car:null}; _tab=null; _edit=false;
+    if(modif){
+      var n=d.jokersRetires||0, msg='Écurie modifiée.';
+      if(n)msg+=' '+n+' joker'+(n>1?'s':'')+' spéciale annulé'+(n>1?'s':'')+' (équipage retiré).';
+      if(d.jokerRallyeRetire)msg+=' Joker rallye annulé (sa cible a changé).';
+      _flash=msg;
+    } else _etape='strategie';
     window.scrollTo(0,0);
     return charger();
   }).catch(function(){document.getElementById('err').innerHTML='<div class="msg err">Serveur injoignable.</div>';btn.disabled=false;});
 }
 
-// Écurie déjà validée : récapitulatif (les écuries ne se modifient pas)
+// Recharge l'écurie validée dans la sélection, pour la modifier
+function chargerSelection(){
+  S={crews:MOI.ecurie.equipages.map(eng).filter(Boolean),
+     car:R.voitures.filter(function(v){return v.modele===MOI.ecurie.voiture;})[0]||null};
+  _tab=null; _edit=true;
+}
+function ecurieModifiee(){
+  if(!MOI||!MOI.ecurie)return false;
+  var a=S.crews.map(function(c){return c.id;}).sort().join(','), b=MOI.ecurie.equipages.slice().sort().join(',');
+  return a!==b||!S.car||S.car.modele!==MOI.ecurie.voiture;
+}
+// Jokers déjà posés qui sauteront si on enregistre cette sélection (même règle que le serveur)
+function jokersPerdus(){
+  var ids=S.crews.map(function(c){return c.id;});
+  var n=MOI.jokers.filter(function(j){return ids.indexOf(j.equipage)<0;}).length;
+  var jr=MOI.ecurie.jokerRallye, jrPerdu=false;
+  if(jr){
+    if(jr.cible!=='voiture'&&ids.indexOf(jr.cible)<0)jrPerdu=true;
+    if(jr.joker==='talent'){
+      var c=jr.cible==='voiture'?(S.car&&S.car.cout):((eng(jr.cible)||{}).cout);
+      if(c!==10)jrPerdu=true;
+    }
+  }
+  var t=[];
+  if(n)t.push(n+' joker'+(n>1?'s':'')+' spéciale');
+  if(jrPerdu)t.push('ton joker rallye');
+  return t.length?'En enregistrant, '+t.join(' et ')+' posé'+(n+(jrPerdu?1:0)>1?'s':'')+' sur un équipage retiré '+(n+(jrPerdu?1:0)>1?'seront annulés':'sera annulé')+'.':'';
+}
+
+// Écurie validée, rallye parti : récapitulatif (plus modifiable)
 function vueEcurieValidee(b){
   var ec=MOI.ecurie;
   var h='<div class="ask">Sélection de l\'<em>équipe</em></div>'
-    +'<div class="asks">Écurie validée · '+ec.cout+' crédits sur '+R.budget+'</div><div class="ilist" style="margin-top:16px">';
+    +'<div class="asks">'+ec.cout+' crédits sur '+R.budget+' · écuries closes depuis le départ de l\'ES1</div><div class="ilist" style="margin-top:16px">';
   ec.equipages.forEach(function(id){
     var e=eng(id); if(!e)return;
     h+='<div class="it ro"><div class="nm"><b>'+esc(e.pilote)+'</b><small>'+esc(e.classe)+' · '+esc(e.modele)+'</small></div>'
@@ -1260,7 +1309,7 @@ function signature(){
 function autoMaj(){
   if(document.hidden)return;                       // onglet en arrière-plan : on attend
   if(_wiz)return;                                  // le joueur est en train de poser un joker
-  if(S.crews.length||S.car)return;                 // ou de composer : on ne l'interrompt pas
+  if(MOI&&MOI.ecurie?ecurieModifiee()&&_edit:(S.crews.length||S.car))return;   // ou de composer : on ne l'interrompt pas
   if(_rallyeVu)return;                             // rallye consulté : il ne bouge plus
   H('/api/crr/rallye').then(function(d){
     if(!d.ok||!d.rallye)return;
