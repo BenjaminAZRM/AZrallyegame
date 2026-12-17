@@ -597,6 +597,14 @@ module.exports = function mountCRR(deps) {
   });
 
   // Championnat : points cumulés sur tous les rallyes déjà courus
+  // Rallye fini pour le championnat : toutes les spéciales (classement final compris) sont saisies,
+  // ou le rallye est clôturé (case « Rallye terminé » de l'admin, ou rallye suivant lancé).
+  function rallyeFini(r, now) {
+    const nb = (r.speciales || []).length;
+    const courues = (r.speciales || []).filter((s, i) => E.speciqleCourue(r, i)).length;
+    return (nb > 0 && courues >= nb) || etatDe(r, now) === 'termine';
+  }
+
   app.get('/api/crr/championnat', async (req, res) => {
     try {
       const now = Date.now();
@@ -606,9 +614,9 @@ module.exports = function mountCRR(deps) {
       // championnat demandé, sinon celui du rallye courant
       let champ = String(req.query.champ || ''), saison = parseInt(req.query.saison, 10);
       if (!CHAMPS.some(c => c.id === champ) || !saison) {
-        // par défaut : le championnat du dernier rallye qui a déjà des spéciales courues,
+        // par défaut : le championnat du dernier rallye TERMINÉ (celui qui vient de compter),
         // sinon celui du rallye courant
-        const joues = liste.filter(r => E.pret(r) && r.speciales.some((s, i) => E.speciqleCourue(r, i)));
+        const joues = liste.filter(r => E.pret(r) && rallyeFini(r, now));
         const rc = joues.length ? joues[joues.length - 1] : rallyeCourant();
         champ = rc ? champDe(rc) : 'wrc';
         saison = rc ? saisonDe(rc) : new Date().getFullYear();
@@ -624,11 +632,18 @@ module.exports = function mountCRR(deps) {
       const championnats = Object.values(vus)
         .map(c => Object.assign(c, { nom: infoChamp(c.champ).nom, court: infoChamp(c.champ).court }))
         .sort((a, b) => b.saison - a.saison || ordre.indexOf(a.champ) - ordre.indexOf(b.champ));
+      const enCours = [];
       for (const r of liste) {
         if (champDe(r) !== champ || saisonDe(r) !== saison) continue;
         if (!E.pret(r)) continue;
         const nbCourues = r.speciales.filter((s, i) => E.speciqleCourue(r, i)).length;
         if (!nbCourues) continue;
+        // Un rallye ne compte au championnat qu'une fois TERMINÉ : pendant la course,
+        // le classement du championnat ne bouge pas.
+        if (!rallyeFini(r, now)) {
+          enCours.push({ id: r.id, nom: r.nom, courues: nbCourues, speciales: r.speciales.length });
+          continue;
+        }
         const ecuries = await getEcuries(r.id);
         if (!ecuries.length) continue;
         const jokers = await getTousJokers(r.id);
@@ -643,7 +658,7 @@ module.exports = function mountCRR(deps) {
           id: r.id, nom: r.nom, dates: r.dates, surface: r.surface,
           joueurs: cl.length,
           courues: nbCourues, speciales: r.speciales.length,
-          termine: !!r.termine || nbCourues === r.speciales.length,
+          termine: true,
           classement: lignes,
         });
       }
@@ -651,9 +666,7 @@ module.exports = function mountCRR(deps) {
         .map(u => ({ user: u, points: total[u] }))
         .sort((a, b) => b.points - a.points);
       classement.forEach((l, i) => { l.rang = i + 1; });
-      // le championnat est "définitif" si tous les rallyes prêts sont terminés
-      const enCours = done.some(d => !d.termine);
-      res.json({ ok: true, classement, rallyes: done, provisoire: enCours,
+      res.json({ ok: true, classement, rallyes: done, provisoire: false, enCours,
                  champ, saison, nom: infoChamp(champ).nom, court: infoChamp(champ).court, championnats });
     } catch (e) {
       console.error('GET /api/crr/championnat', e.message);
