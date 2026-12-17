@@ -852,7 +852,10 @@ function blocCalendrier(){ return ''; }
 function blocChampionnatTable(){
   var rs=CHP.rallyes||[];
   var cl=CHP.classement||[];
-  if(!cl.length)return '<h2 class="sec">Championnat</h2><div class="panel"><div class="msg">Aucun point marqué pour l\'instant. Le classement apparaîtra dès la première spéciale disputée.</div></div>';
+  // rallye(s) de ce championnat encore en course : leurs points comptent à l'arrivée
+  var ec=(CHP.enCours||[]).map(function(r){return esc(r.nom)+' ('+r.courues+'/'+r.speciales+' ES)';}).join(', ');
+  var noteEc=ec?'<div style="padding:12px 14px;font-size:11.5px;color:var(--fog)">En course : <b style="color:var(--paper)">'+ec+'</b> · ses points seront ajoutés à l\'arrivée.</div>':'';
+  if(!cl.length)return '<h2 class="sec">Championnat</h2><div class="panel"><div class="msg">Aucun rallye terminé pour l\'instant. Le classement apparaîtra à l\'arrivée du premier rallye.</div>'+noteEc+'</div>';
 
   // points par (joueur, rallye)
   var ptsPar={};
@@ -865,7 +868,7 @@ function blocChampionnatTable(){
 
   var head='<th class="c0"></th><th class="c1">Joueur</th><th class="c2">Total</th>'
     + rs.map(function(r,i){
-        return '<th class="rc rnom" title="'+esc(r.nom)+'">'+esc(r.nom)+(r.termine?'':' <span style="color:#7dd3fc">•</span>')+'</th>';
+        return '<th class="rc rnom" title="'+esc(r.nom)+'">'+esc(r.nom)+'</th>';
       }).join('');
 
   var body=cl.map(function(l){
@@ -878,12 +881,12 @@ function blocChampionnatTable(){
       +'<td class="c2">'+l.points+'</td>'+cells+'</tr>';
   }).join('');
 
-  return '<h2 class="sec">Classement du championnat'+(CHP.provisoire?' — provisoire':'')+'</h2>'
+  return '<h2 class="sec">Classement du championnat</h2>'
    +'<div class="panel" style="padding:0"><div class="chwrap"><table class="chtab">'
    +'<thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>'
-   +'<div style="padding:12px 14px;font-size:11px;color:var(--fog)">'
-   +(CHP.provisoire?'Provisoire — évolue à chaque spéciale. ':'Définitif. ')
-   +'Fais glisser le tableau pour voir tous les rallyes. Les colonnes marquées • sont en cours.</div></div>';
+   +noteEc
+   +'<div style="padding:'+(noteEc?'0':'12px')+' 14px 12px;font-size:11px;color:var(--fog)">'
+   +'Points des rallyes terminés. Fais glisser le tableau pour voir tous les rallyes.</div></div>';
 }
 
 // ── Classement du CHAMPIONNAT (cumul de tous les rallyes) ──
