@@ -453,6 +453,18 @@
     .cr .nm{min-width:0}
     .cr.now{padding-left:10px}
   }
+  /* jokers d'un adversaire dans son détail déplié : appui = impact */
+  .jkx{cursor:pointer;transition:transform .14s}
+  .jkx:hover{transform:translateY(-1px)}
+  .jkx.on{background:var(--amber);color:#141414}
+  .dj-imp{margin:2px 0 6px;padding:8px 10px;background:#14171c;border:1px solid var(--line);border-left:3px solid var(--amber);font-size:11.5px;cursor:pointer}
+  .dj-imp .dj-h{margin-bottom:2px}
+  .dj-imp .dj-l{border-top:none;padding:2px 0}
+  .djr{cursor:pointer}
+  /* le détail déplié ne doit jamais élargir le tableau (sinon il déborde sur téléphone) */
+  .djr>td{max-width:0}
+  .dj{min-width:0}
+  .dj-jr,.dj-imp,.dj-imp .dj-j{white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -494,6 +506,7 @@ var _ssSel=null;      // spéciale affichée dans la course (code)
 var _ssAuto=true;     // true = suivre automatiquement la dernière spéciale courue
 var _cla='gen';       // 'sp' = classement de la spéciale, 'gen' = général à l'issue
 var _openU=null;      // pseudo dont le détail est déplié (téléphone)
+var _openOJ=null;     // joker d'un adversaire dont l'impact est déplié : 'ss|i' ou 'jr|i'
 var _openBm=null;     // joker dont l'impact est déplié sous la ligne (téléphone) : 'ss|k', 'jr|k' ou 'car'
 // « Mes résultats » : replié par défaut sur téléphone, ouvert sur ordinateur ; le choix du joueur est mémorisé
 var estTel=matchMedia('(max-width:600px)');
@@ -558,6 +571,8 @@ function charger(){
       document.getElementById('load').innerHTML='<div class="msg">Aucun rallye au calendrier pour le moment. Le prochain rallye apparaîtra ici dès sa publication.</div>';
       return null;
     }
+    // un rallye choisi dans Live qui vient de se terminer sort du Live : on reprend le rallye du moment
+    if(!_rallyeVu&&_liveId&&d.rallye.etat==='termine'){ _liveId=null; return charger().then(function(){return null;}); }
     R=d.rallye; CAL=d.calendrier||[];
     return Promise.all([H('/api/crr/moi?rallye='+R.id), H('/api/crr/classement?rallye='+R.id), H(urlChamp())]);
   }).then(function(res){
@@ -688,6 +703,7 @@ function rendreRallye(a){
     majEtat(false);
     return;
   }
+  if(R.etat==='termine'){ vueSansLive(a); return; }
   if(R.etat==='attente'){
     a.innerHTML=heroComplet()+'<div id="body"></div>';
     vueAttente(document.getElementById('body'));
@@ -799,6 +815,24 @@ function brancherCalendrier(root){
 }
 
 // ── rallye sans données ──────────────────────────────────────────────────────
+// Live sans rallye en cours : le dernier rallye terminé n'y reste pas.
+// On annonce le prochain rallye et on propose de revoir les résultats du dernier.
+function vueSansLive(a){
+  document.body.classList.remove('hasbar');document.body.style.paddingBottom='';
+  var next=CAL.filter(function(c){return c.etat==='attente';})[0];
+  a.innerHTML='<div class="panel" style="margin-top:20px"><div class="wait">'
+   +'<h3>Aucun rallye en direct</h3>'
+   +(next?'<p>Prochain rallye : <b style="color:var(--paper)">'+esc(next.nom)+'</b>'
+          +(next.dates?' · '+esc(next.dates):'')+(next.champNom?' · '+esc(next.champNom):'')+'</p>'
+        :'<p>Le prochain rallye apparaîtra ici dès sa publication.</p>')
+   +'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px">'
+   +'<button class="btn ghost" id="vdern" title="'+esc(R.nom)+'">Derniers résultats</button>'
+   +'<button class="btn ghost" id="vcal">Calendrier</button></div>'
+   +'</div></div>';
+  document.getElementById('vdern').onclick=function(){ _rallyeVu=R.id; _ssSel=null; _ssAuto=true; _openU=null; charger(); };
+  document.getElementById('vcal').onclick=function(){ _vue='cal'; rendre(); window.scrollTo(0,0); };
+}
+
 function vueAttente(b){
   document.body.classList.remove('hasbar');document.body.style.paddingBottom='';
   b.innerHTML='<h2 class="sec">Engagés</h2>'
@@ -1360,7 +1394,7 @@ function blocCourse(root,avecMoi){
       :'<td class="tm">'+fmtLong(x.total)+'</td><td class="ek">'+(k?ec(x.ecart):'—')+'</td><td style="text-align:right">'+evol(x.evol)+'</td>';
     var nom=detailDispo(x.user)?'<span class="un">'+esc(x.user)+'</span>':esc(x.user);
     return '<tr class="pl'+(x.user===U?' mine':'')+(_openU===x.user?' op':'')+'" data-u="'+esc(x.user)+'"><td class="rg">'+x.rang+'</td><td>'+nom+'</td>'+cells+'</tr>'
-      +(_openU===x.user?'<tr class="djr"><td colspan="'+nc+'"><div class="dj">'+detailJoueur(x.user)+'</div></td></tr>':'');
+      +(_openU===x.user?'<tr class="djr"><td colspan="'+nc+'"><div class="dj">'+detailJoueur(x.user,true)+'</div></td></tr>':'');
   }).join('');
   if(!liste.length)h+='<tr><td colspan="'+nc+'" style="color:var(--fog)">Aucune écurie classée.</td></tr>';
   h+='</tbody></table></div>'
@@ -1400,13 +1434,29 @@ function blocCourse(root,avecMoi){
   });
   // pseudo : survol (ordinateur) = bulle ; appui = détail déplié sous la ligne
   var pop=document.getElementById('pop');
+  function replier(){ _openU=null; _openOJ=null; pop.style.display='none'; blocCourse(root,avecMoi); }
+  // détail ouvert : un clic sur la ligne du joueur ou dans son détail le referme
+  Array.prototype.forEach.call(root.querySelectorAll('tr.pl.op, tr.djr'),function(el){
+    el.onclick=function(e){ if(e.target.closest('.jkx,.dj-imp'))return; replier(); };
+  });
+  // joker d'un adversaire (détail déplié) : appui = impact du joker sous le pilote ; nouvel appui = replié
+  Array.prototype.forEach.call(root.querySelectorAll('.jkx'),function(el){
+    el.onclick=function(e){
+      e.stopPropagation();
+      var k=el.getAttribute('data-oj'); _openOJ=(_openOJ===k)?null:k; pop.style.display='none';
+      blocCourse(root,avecMoi);
+    };
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('.dj-imp'),function(el){
+    el.onclick=function(e){ e.stopPropagation(); _openOJ=null; blocCourse(root,avecMoi); };
+  });
   Array.prototype.forEach.call(root.querySelectorAll('tr.pl .un'),function(el){
     var u=el.parentNode.parentNode.getAttribute('data-u');
-    el.onclick=function(){
-      var sc=document.getElementById('tsc'), keep=sc?sc.scrollTop:0;
-      _openU=(_openU===u)?null:u; pop.style.display='none';
+    el.onclick=function(e){
+      e.stopPropagation();
+      if(_openU===u){ replier(); return; }
+      _openU=u; _openOJ=null; pop.style.display='none';
       blocCourse(root,avecMoi);
-      var sc2=document.getElementById('tsc'); if(sc2)sc2.scrollTop=keep;
     };
     if(canHover){
       el.onmouseenter=function(){
@@ -1437,7 +1487,8 @@ function blocCourse(root,avecMoi){
 }
 // Impact d'un joker sur le bonus/malus : sans joker → avec joker
 //   k = 'ss|i' (joker spéciale du pilote i), 'jr|i' (joker rallye du pilote i), 'car' (joker rallye de la voiture)
-function impactJoker(k,mine){
+// court = version réduite (jokers des adversaires) : nom du joker, à quoi il sert, impact
+function impactJoker(k,mine,court){
   var avant, apres, J, type, nom, extra='';
   if(k==='car'){
     var v=mine.voiture; J=jrInfo(v.jokerRallye); type='Joker rallye'; nom=v.modele;
@@ -1452,6 +1503,12 @@ function impactJoker(k,mine){
     }else{
       J=jrInfo(d.jokerRallye); type='Joker rallye'; avant=(apresSS!=null)?apresSS:d.brut; apres=d.bm;
     }
+  }
+  if(court){
+    var v2=(apres==null)?null:Math.round((apres-avant)*10)/10;
+    return '<div class="dj-l"><span class="w dj-h" style="margin:0">'+esc(J.t)+'</span>'
+      +'<span class="ps">Impact</span><b class="'+clsBm(v2==null?d.bm:v2)+'">'+(v2==null?sg(d.bm):(v2===0?'0.0':sg(v2)))+'</b></div>'
+      +'<div class="dj-j" style="border:none;padding:2px 0 0;white-space:normal">'+esc(J.d)+'</div>';
   }
   var h='<div class="dj-h">'+type+' · '+esc(J.t)+'</div>'
     +'<div class="dj-j" style="border:none;padding-top:0">'+esc(nom)+' — '+esc(J.d)+'</div>';
@@ -1475,7 +1532,8 @@ function detailDispo(user){
   var l=((CL.parSpeciale||{})[_ssSel]||[]).filter(function(x){return x.user===user;})[0];
   return !!(l&&l.detail);
 }
-function detailJoueur(user){
+// inline = détail déplié sous la ligne : les jokers sont cliquables et montrent leur impact
+function detailJoueur(user,inline){
   var co=(CL.compos||{})[user];
   var l=((CL.parSpeciale||{})[_ssSel]||[]).filter(function(x){return x.user===user;})[0];
   if(!co||!l||!l.detail)return '';
@@ -1484,19 +1542,30 @@ function detailJoueur(user){
   var jr=co.jokerRallye;
   if(jr){
     var cib=jr.cible==='voiture'?co.voiture:((co.equipages||[]).filter(function(e){return e.id===jr.cible;})[0]||{}).pilote||jr.cible;
-    h+='<div class="dj-jr">Joker rallye : <span class="jkb">'+esc(jrInfo(jr.joker).t)+'</span> → '+esc(cib)+'</div>';
+    var ij=-1; l.detail.forEach(function(d,i){if(d.jokerRallye)ij=i;});
+    h+='<div class="dj-jr">Joker rallye : '+badgeOJ(jrInfo(jr.joker).t, ij>=0?'jr|'+ij:null, inline)+' → '+esc(cib)+'</div>';
   } else h+='<div class="dj-jr">Joker rallye : aucun</div>';
-  h+=l.detail.map(function(d){
+  h+=l.detail.map(function(d,i){
+    var k=null;
+    if(inline&&_openOJ&&(_openOJ==='ss|'+i||_openOJ==='jr|'+i))k=_openOJ;
     return '<div class="dj-l"><span class="w"><span class="nx2">'+esc(d.pilote)+'</span>'
-      +(d.joker?'<span class="jkb">'+esc(nomJk(d.joker))+'</span>':'')
-      +(d.jokerRallye?'<span class="jkb">'+esc(jrInfo(d.jokerRallye).t)+'</span>':'')+'</span>'
-      +'<span class="ps">'+posTxt(d)+'</span><b class="'+clsBm(d.bm)+'">'+sg(d.bm)+'</b></div>';
+      +(d.joker?badgeOJ(nomJk(d.joker),'ss|'+i,inline):'')
+      +(d.jokerRallye?badgeOJ(jrInfo(d.jokerRallye).t,'jr|'+i,inline):'')+'</span>'
+      +'<span class="ps">'+posTxt(d)+'</span><b class="'+clsBm(d.bm)+'">'+sg(d.bm)+'</b></div>'
+      +(k?'<div class="dj-imp">'+impactJoker(k,l,true)+'</div>':'');
   }).join('');
   if(l.voiture)h+='<div class="dj-l"><span class="w" style="color:var(--fog)"><span class="nx2">'+esc(l.voiture.modele)+'</span>'
       +(l.voiture.jokerRallye?'<span class="jkb">'+esc(jrInfo(l.voiture.jokerRallye).t)+'</span>':'')+'</span><span class="ps">voiture</span>'
       +'<b class="'+clsBm(l.voiture.bm)+'">'+sg(l.voiture.bm)+'</b></div>';
   h+='<div class="dj-t">Total '+esc(libSS(_ssSel))+' : <b class="'+clsBm(l.delta)+'">'+sg(l.delta)+' s</b></div>';
   return h;
+}
+
+// badge joker d'un adversaire : cliquable seulement dans le détail déplié
+// (le badge du joker rallye en tête et celui du pilote visé ouvrent le même impact, sous le pilote)
+function badgeOJ(txt,k,inline){
+  if(!inline||!k)return '<span class="jkb">'+esc(txt)+'</span>';
+  return '<span class="jkb jkx'+(_openOJ===k?' on':'')+'" data-oj="'+k+'">'+esc(txt)+'</span>';
 }
 
 // Bande des spéciales (collante en haut) : toutes les spéciales, les courues cliquables
@@ -1588,6 +1657,7 @@ function autoMaj(){
   H('/api/crr/rallye'+(_liveId?'?rallye='+encodeURIComponent(_liveId):'')).then(function(d){
     if(!d.ok||!d.rallye)return;
     if(!R){ charger(); return; }      // un rallye vient d'être publié : on affiche le jeu
+    if(_liveId&&d.rallye.etat==='termine'){ _liveId=null; _ssSel=null; _ssAuto=true; _openU=null; charger(); return; }   // rallye fini : il sort du Live
     return Promise.all([H('/api/crr/moi?rallye='+d.rallye.id), H('/api/crr/classement?rallye='+d.rallye.id), H(urlChamp())])
       .then(function(res){
         var nR=d.rallye, nCAL=d.calendrier||[];
