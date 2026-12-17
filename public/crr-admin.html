@@ -227,6 +227,19 @@
 
     <h2 class="sec">2 · Coller les résultats</h2>
     <div class="panel">
+      <div id="blocVainqueur">
+        <label>Meilleur temps réel de la spéciale (scratch)</label>
+        <div class="row" style="align-items:center;gap:10px">
+          <div class="fld" style="max-width:200px;flex:0 0 200px"><input id="vainqueur" placeholder="6:08.1"></div>
+          <button class="btn ghost" id="saveVainqueur" style="padding:10px 16px">Enregistrer le temps</button>
+          <span id="infoVainqueur" style="font-size:12px;color:var(--fog)"></span>
+        </div>
+        <div class="hint" style="margin:6px 0 16px">
+          C'est le <b>temps de base</b> de la spéciale dans le jeu : le chrono de chaque écurie = ce temps + ses bonus/malus.
+          Formats : <code>6:08.1</code> ou <code>1:06:08.1</code>. Vide = temps calculé (km × 36 s).
+          Ne change pas le classement, seulement les chronos affichés.
+        </div>
+      </div>
       <label>Positions (une par équipage)</label>
       <textarea id="texte" placeholder="46:3, 3:1, 86:Ab, 129:Tf, 617:Fo"></textarea>
       <div class="hint">
@@ -297,7 +310,12 @@
               </select></div>
           </div>
           <div class="row">
-            <div class="fld"><label>Championnat</label><input id="f_champ" placeholder="WRC 2026"></div>
+            <div class="fld"><label>Championnat</label><select id="f_champ">
+              <option value="wrc">Championnat du monde (WRC)</option>
+              <option value="erc">Championnat d'Europe (ERC)</option>
+              <option value="fr-asphalte">France Asphalte</option>
+              <option value="fr-terre">France Terre</option>
+            </select></div>
             <div class="fld"><label>Identifiant technique</label><input id="f_id" placeholder="laissé vide = généré du nom"></div>
           </div>
           <div class="row">
@@ -522,7 +540,33 @@ function majSpeciales(){
   Array.prototype.forEach.call(el('speciales').querySelectorAll('.sst'),function(b){
     b.onclick=function(){SS=b.getAttribute('data-c');majSpeciales();el('retour').innerHTML='';el('preview').innerHTML='';};
   });
+  majVainqueur();
 }
+// Meilleur temps réel de la spéciale choisie (le classement final n'en a pas : temps de base 0)
+function tempsTxt(s){
+  if(s==null)return '';
+  var h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=(s%60).toFixed(1);
+  if(x<10)x='0'+x;
+  return h?h+':'+(m<10?'0'+m:m)+':'+x:m+':'+x;
+}
+function majVainqueur(){
+  var r=rallyeActuel(), s=r&&SS?r.speciales.filter(function(x){return x.code===SS;})[0]:null;
+  var fin=s&&!/^ES\s*\d+$/i.test(String(s.code||'').trim());
+  el('blocVainqueur').style.display=(s&&!fin)?'':'none';
+  if(!s||fin)return;
+  el('vainqueur').value=tempsTxt(s.vainqueur);
+  el('infoVainqueur').innerHTML=s.vainqueur!=null?'Enregistré : <b>'+tempsTxt(s.vainqueur)+'</b>':'Pas encore saisi : temps calculé km × 36 s';
+}
+el('saveVainqueur').onclick=function(){
+  if(!RID||!SS)return;
+  var b=el('saveVainqueur'); b.disabled=true;
+  H('/api/crr/admin/vainqueur',{method:'POST',body:{rallye:RID,ss:SS,temps:el('vainqueur').value}}).then(function(d){
+    b.disabled=false;
+    if(!d.ok){el('infoVainqueur').innerHTML='<span style="color:var(--red-hi,#f87171)">'+esc(d.error)+'</span>';return;}
+    var r=rallyeActuel(), s=r.speciales.filter(function(x){return x.code===SS;})[0]; s.vainqueur=d.vainqueur;
+    majVainqueur();
+  }).catch(function(){b.disabled=false;el('infoVainqueur').textContent='Serveur injoignable.';});
+};
 
 // ── Aperçu ──
 el('apercu').onclick=function(){
@@ -630,6 +674,16 @@ Array.prototype.forEach.call(document.querySelectorAll('#top-gestion .ongl .og')
 // ══════════════════════════════════════════════════════════════
 var CAL=[], EDIT=null;
 
+// Clé de championnat (même règle que le serveur pour les anciens textes libres)
+function champCle(t){
+  t=String(t||'').trim().toLowerCase();
+  if(['wrc','erc','fr-asphalte','fr-terre'].indexOf(t)>=0)return t;
+  if(/terre/.test(t))return 'fr-terre';
+  if(/asphalte|bitume/.test(t))return 'fr-asphalte';
+  if(/\berc\b|europe/.test(t))return 'erc';
+  return 'wrc';
+}
+var CHAMP_COURT={'wrc':'WRC','erc':'ERC','fr-asphalte':'France Asphalte','fr-terre':'France Terre'};
 function chargerCal(){
   H('/api/crr/admin/calendrier').then(function(d){
     if(!d.ok){el('listeCal').innerHTML='<div class="msg err">'+esc(d.error)+'</div>';return;}
@@ -640,7 +694,7 @@ function chargerCal(){
         : '<span class="tag fic">fichier</span>';
       return '<div class="cr" data-id="'+esc(r.id)+'">'
         +'<div class="nm">'+esc(r.nom)
-          +'<small>'+esc(r.dates||'sans date')+' · '+esc(r.surface||'?')+' · '
+          +'<small>'+esc(CHAMP_COURT[champCle(r.championnat)])+' · '+esc(r.dates||'sans date')+' · '+esc(r.surface||'?')+' · '
           +r.speciales.length+' spéciale'+(r.speciales.length>1?'s':'')+' · '
           +r.engages+' engagé'+(r.engages>1?'s':'')+'</small></div>'
         +(r.brouillon?'<span class="tag br">brouillon</span>':'')
@@ -662,7 +716,7 @@ function ouvrir(id){
   el('f_dates').value=r.dates||'';
   el('f_debut').value=r.debut?isoLocal(r.debut):'';
   el('f_surface').value=r.surface||'Asphalte';
-  el('f_champ').value=r.championnat||'';
+  el('f_champ').value=champCle(r.championnat);
   el('f_id').value=r.id;
   el('f_id').disabled=true;
   el('f_brouillon').checked=!!r.brouillon;
@@ -698,6 +752,7 @@ el('nouveau').onclick=function(){
   EDIT=null;
   el('editTitre').textContent='Nouveau rallye';
   ['f_nom','f_dates','f_debut','f_champ','f_id','f_speciales'].forEach(function(k){el(k).value='';});
+  el('f_champ').value='wrc';
   el('f_surface').value='Asphalte';
   el('f_brouillon').checked=true;
   el('f_termine').checked=false;
@@ -717,7 +772,7 @@ el('saveRallye').onclick=function(){
     dates:el('f_dates').value.trim(),
     debut:el('f_debut').value?new Date(el('f_debut').value).toISOString():'',
     surface:el('f_surface').value,
-    championnat:el('f_champ').value.trim(),
+    championnat:el('f_champ').value,
     brouillon:el('f_brouillon').checked,
     termine:el('f_termine').checked,
   };

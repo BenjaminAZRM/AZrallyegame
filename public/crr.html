@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Chrono Rallye Race — CHRONORALLYERACE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,9 +35,9 @@
   .usr a{color:var(--fog);text-decoration:none;margin-left:12px;border-bottom:1px solid var(--line)}
   .usr a:hover{color:var(--amber)}
 
-  .retour{padding:11px 16px;background:#12202b;border:1px solid #7dd3fc;color:#7dd3fc;
+  .retour{padding:11px 16px;background:#1b1f25;border:1px solid var(--line);color:var(--amber);
     font-size:12px;cursor:pointer;margin-bottom:14px;transition:.14s}
-  .retour:hover{background:#16283a}
+  .retour:hover{transform:translateY(-1px)}
   .retour b{color:var(--paper)}
   .onglets{display:flex;gap:0;border-bottom:1px solid var(--line);margin-top:6px}
   .og{font-family:var(--font-titre);font-weight:600;font-size:13px;letter-spacing:.14em;
@@ -170,6 +170,7 @@
     .og{padding:12px 12px;font-size:12px;letter-spacing:.08em}
     .wrap{padding:0 16px}
   }
+
   /* ══ ÉTAPES ÉCURIE / STRATÉGIE / COURSE (refonte déc. 2026) ══ */
   :root{--sel-ink:#141414;--card-hi:#1b1f25}
   .ask{font-family:var(--font-titre);font-weight:700;text-transform:uppercase;font-size:22px;letter-spacing:.03em;margin-top:22px;line-height:1.15}
@@ -202,8 +203,8 @@
   .ct.off{opacity:.35}
   @media(min-width:601px){.ctabs{flex-wrap:wrap;overflow:visible}.ct{flex:0 0 auto;min-width:84px;padding:8px 10px}}
   .clin{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--fog);margin:12px 0 10px}
-  .ilist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  @media(max-width:600px){.ilist{grid-template-columns:1fr}}
+  .ilist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  @media(max-width:600px){.ilist{grid-template-columns:minmax(0,1fr)}}
   .it{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card-hi);padding:11px 13px;cursor:pointer;transition:.14s}
   .it:hover{transform:translateY(-1px);border-color:#3a414c}
   .it .nm{flex:1;min-width:0}
@@ -279,7 +280,7 @@
   .act{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
 
   /* course : bande des spéciales */
-  .ssbar{position:sticky;top:80px;z-index:40;background:rgba(14,16,19,.97);padding:10px 0 8px;margin-top:12px;border-bottom:1px solid var(--line)}
+  .ssbar{position:sticky;top:80px;z-index:40;background:#0e1013;padding:10px 0 8px;margin-top:12px;border-bottom:1px solid var(--line)}
   .ssrow{display:flex;align-items:center;gap:6px}
   .ssstrip{flex:1;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
   .ssstrip::-webkit-scrollbar{display:none}
@@ -308,6 +309,8 @@
   .ln{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #23272e;font-size:13px}
   .ln .w,.dj-l .w{flex:1;min-width:0;display:flex;align-items:center}
   .nx2{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ln .w{flex-wrap:wrap;row-gap:4px}
+  .ln .nx2{max-width:100%;margin-right:2px}
   .jkb{flex-shrink:0;white-space:nowrap}
   .ln .ps{font-size:11px;color:var(--fog);white-space:nowrap}
   .ln .bmv{font-family:var(--font-titre);font-weight:700;width:52px;text-align:right}
@@ -317,14 +320,24 @@
   .gn{color:var(--green)}.rd2{color:var(--err)}
   .abd{color:var(--err)}
   .lgd{display:flex;gap:14px;font-size:11px;color:var(--fog);margin-top:10px}
+  .mec-h{cursor:pointer;user-select:none}
+  .mec .chev{font-size:13px;color:var(--fog);margin-left:6px}
+  .mec.ferme .mec-d{display:none}
+  .mec.ferme .mec-h{margin-bottom:0}
   .lgd b{font-family:var(--font-titre)}
 
   /* course : classements */
   .seg{display:grid;grid-template-columns:1fr 1fr;margin-top:20px;border:1px solid var(--line)}
   .seg div{padding:11px 6px;text-align:center;font-family:var(--font-titre);font-weight:600;font-size:12px;letter-spacing:.08em;
     text-transform:uppercase;cursor:pointer;color:var(--fog);background:var(--card-hi)}
-  .seg div.on{background:var(--paper);color:var(--sel-ink)}
-  .tblp{border:1px solid var(--line);border-top:none;background:var(--card-hi);padding:0 10px 10px}
+  .seg div{border-bottom:2px solid transparent}
+  .seg div.on{color:var(--amber);border-bottom-color:var(--amber);background:#1d1a12}
+  .seg div:not(.on):hover{color:var(--paper)}
+  .tblp{border:1px solid var(--line);border-top:none;background:var(--card-hi);padding:0 18px 12px}
+  .tblp th:last-child,.tblp td:last-child{padding-right:12px}
+  .tblp th:first-child,.tblp td:first-child{padding-left:8px}
+  @media(max-width:600px){.tblp{padding:0 6px 10px;margin:0 -8px}.seg{margin-left:-8px;margin-right:-8px}
+    .tblp td,.tblp th{padding-left:5px;padding-right:5px}.tblp th:last-child,.tblp td:last-child{padding-right:10px}}
   .tscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .tscroll thead th{position:sticky;top:0;background:var(--card-hi);z-index:2;padding-top:9px}
   .tblp td{padding:8px 6px}
@@ -332,7 +345,7 @@
   .tblp td.ek{text-align:right;color:var(--fog);white-space:nowrap;font-size:12px}
   .tblp td.rg{font-family:var(--font-titre);font-weight:700;color:var(--fog);width:30px}
   .tblp tr.mine td{background:var(--amber);color:var(--sel-ink);font-weight:700}
-  .tblp tr.mine td.ek,.tblp tr.mine td.rg,.tblp tr.mine .ev{color:var(--sel-ink)}
+  .tblp tr.mine td.ek,.tblp tr.mine td.rg,.tblp tr.mine .ev,.tblp tr.mine td.tm{color:var(--sel-ink)}
   .tblp tr.op:not(.mine) td{background:#232830}
   .tblp tr.djr td{padding:0 0 8px}
   .un{border-bottom:1px dotted #5b616b;cursor:pointer}
@@ -347,12 +360,99 @@
   .dj-l b{font-family:var(--font-titre);width:44px;text-align:right}
   .dj-t{text-align:right;font-size:11px;color:var(--fog);margin-top:5px}
   .dj-t b{font-family:var(--font-titre);font-size:13px}
-  .bmh{border-bottom:1px dotted currentColor;cursor:pointer}
+  .jkh{cursor:pointer;border-style:dashed}
+  .jkh:hover{background:var(--amber);color:var(--sel-ink);border-style:solid}
   .bmd{margin:0 0 8px}
   .dj-jr{font-size:11.5px;color:var(--fog);padding:2px 0 6px}
   .dj-jr .jkb{margin:0 4px 0 2px}
   .dj-j{font-size:11.5px;line-height:1.45;padding:6px 0 2px;border-top:1px solid #1e232a;color:var(--fog)}
   .dj-j .jkb{margin:0 6px 0 0}
+  /* ══ TÉLÉPHONE : affichage façon application (déc. 2026) ══ */
+  .bnav{display:none}
+  .livedot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
+  .og.on .livedot{box-shadow:0 0 0 3px rgba(249,115,22,.2)}
+  @keyframes vueIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media(max-width:600px){
+    html{-webkit-tap-highlight-color:transparent}
+    body{padding-bottom:calc(84px + env(safe-area-inset-bottom));overscroll-behavior-y:none}
+    .vue-in{animation:vueIn .18s ease-out}
+
+    /* en-tête compact, sous l'encoche */
+    header{padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+    header .brand-logo{height:30px}
+    header .brand-txt{font-size:14px}
+    header .usr a{margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:10px}
+
+    /* onglets du haut remplacés par la barre du bas */
+    .onglets{display:none}
+    .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;
+      background:rgba(14,16,19,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+    .bnav .bn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;margin:0;border:none;
+      font-size:10px;letter-spacing:.06em;color:var(--fog);border-radius:12px}
+    .bnav .bn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .bnav .bn.on{color:var(--amber);background:rgba(249,115,22,.10)}
+    .pbar{border-radius:16px 16px 0 0}
+
+    /* cartes arrondies, zones tactiles plus grandes */
+    .hero{border-radius:14px;padding:16px}
+    .hero h1{font-size:22px}
+    .panel,.mec,.recap,.slj,.wc,.wsc,.it,.lockm,.msg{border-radius:12px}
+    .slj.full{border-left-width:1px;box-shadow:inset 4px 0 0 var(--green)}
+    .it{min-height:58px;padding:12px 14px}
+    .wc{padding:15px 16px}
+    .btn{border-radius:12px;min-height:48px}
+    .back2,.arw{border-radius:10px}
+
+    /* étapes : contrôle segmenté */
+    .stps{gap:4px;padding:4px;background:#14171c;border:1px solid var(--line);border-radius:14px}
+    .stp{border:none;border-radius:10px;padding:11px 4px;background:transparent;opacity:1}
+    .stp .sl{color:var(--fog)}
+    .stp.ok .sl{color:var(--green)}
+    .stp.on{background:var(--amber)} .stp.on .sl{color:var(--sel-ink)}
+    .stp.off{opacity:.35}
+
+    /* onglets de classe et bande des spéciales : pastilles */
+    .ct{border-radius:999px;padding:9px 14px;min-width:auto;flex:0 0 auto;white-space:nowrap}
+    .ct small{display:inline;margin:0 0 0 5px;font-size:10px}
+    .ssc{border-radius:10px;min-width:50px;padding:9px 6px}
+
+    /* classements */
+    .seg{border-radius:12px 12px 0 0;overflow:hidden}
+    .tblp{border-radius:0 0 12px 12px}
+    .tblp td{padding-top:11px;padding-bottom:11px}
+
+    /* pas d'effet de survol au doigt, juste un retour à l'appui */
+    .it:hover,.stp:hover,.ct:hover,.slj:hover,.wc:hover,.wsc:hover,.btn:hover:not(:disabled){transform:none}
+    .it:active,.ct:active,.slj:not(.full):active,.wc:active,.wsc:active,.ssc:active,.bn:active,.stp:active{opacity:.7}
+  }
+
+
+  /* ══ Plusieurs championnats / rallyes simultanés ══ */
+  .chsel{display:flex;gap:6px;overflow-x:auto;padding:16px 0 2px;scrollbar-width:none}
+  .chsel::-webkit-scrollbar{display:none}
+  .chp2{flex:0 0 auto;border:1px solid var(--line);background:#1b1f25;padding:8px 14px;cursor:pointer;
+    font-family:var(--font-titre);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--fog);white-space:nowrap}
+  .chp2 small{font-size:10px;opacity:.7;margin-left:3px}
+  .chp2:hover{color:var(--paper)}
+  .chp2.on{background:var(--amber);border-color:var(--amber);color:#141414}
+  .chb{display:inline-block;font-family:var(--font-titre);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+    border:1px solid var(--line);color:var(--fog);padding:1px 6px;margin-right:8px;vertical-align:1px}
+  .lvsel{display:flex;gap:8px;overflow-x:auto;padding:16px 0 0;scrollbar-width:none}
+  .lvsel::-webkit-scrollbar{display:none}
+  .lv{flex:0 0 auto;min-width:150px;max-width:220px;border:1px solid var(--line);background:#1b1f25;padding:9px 12px;cursor:pointer}
+  .lv small{display:block;font-family:var(--font-titre);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fog)}
+  .lv b{display:block;font-family:var(--font-titre);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .lv i{display:block;font-style:normal;font-size:11px;color:var(--fog);margin-top:2px}
+  .lv.on{border-color:var(--amber);background:#1d1a12}.lv.on small,.lv.on i{color:var(--amber)}
+  @media(max-width:600px){.chp2{border-radius:999px}.lv{border-radius:12px}.chb{border-radius:6px}}
+  @media(max-width:600px){
+    /* calendrier sur téléphone : date au-dessus du nom, toute la largeur pour le rallye */
+    .cr{flex-wrap:wrap;gap:4px 10px;padding:12px 8px}
+    .cr .dt{width:100%;order:-1;font-size:10.5px}
+    .cr .nm{min-width:0}
+    .cr.now{padding-left:10px}
+  }
 </style>
 </head>
 <body>
@@ -379,7 +479,10 @@ if(!U||!T){location.replace('/');}
 document.getElementById('who').innerHTML='Écurie <b>'+U+'</b>';
 
 var R=null, MOI=null, CL=null, CAL=[], CHP={classement:[],rallyes:[]};
-var _rallyeVu=null;   // id du rallye affiché ; null = le rallye courant
+var _rallyeVu=null;   // id d'un rallye TERMINÉ consulté depuis le calendrier (lecture seule)
+var _liveId=null;     // rallye joué dans l'onglet Live quand plusieurs tournent en même temps ; null = le rallye courant
+var _champSel=null;   // championnat affiché : 'wrc|2027' ; null = celui du rallye courant
+var _calFiltre='tous';// filtre du calendrier : 'tous' ou une clé de championnat
 var canHover=matchMedia('(hover:hover)').matches;
 
 // état de l'interface (conservé entre deux actualisations automatiques)
@@ -391,7 +494,12 @@ var _ssSel=null;      // spéciale affichée dans la course (code)
 var _ssAuto=true;     // true = suivre automatiquement la dernière spéciale courue
 var _cla='gen';       // 'sp' = classement de la spéciale, 'gen' = général à l'issue
 var _openU=null;      // pseudo dont le détail est déplié (téléphone)
-var _openBm=null;     // index du pilote dont le détail du bonus/malus est déplié (téléphone)
+var _openBm=null;     // joker dont l'impact est déplié sous la ligne (téléphone) : 'ss|k', 'jr|k' ou 'car'
+// « Mes résultats » : replié par défaut sur téléphone, ouvert sur ordinateur ; le choix du joueur est mémorisé
+var estTel=matchMedia('(max-width:600px)');
+var _mecOuvert=null;
+try{ var m0=localStorage.getItem('crr_mec'); if(m0==='1'||m0==='0')_mecOuvert=(m0==='1'); }catch(e){}
+function mecOuvert(){ return _mecOuvert===null ? !estTel.matches : _mecOuvert; }
 var _edit=false;      // écurie validée rechargée dans S pour être modifiée (jusqu'à l'ES1)
 var _flash='';        // message affiché une fois après l'enregistrement d'une modification
 
@@ -409,7 +517,7 @@ var JR=[
  {id:'securite',t:'Pilote sécuritaire',k:'Quitte ou double',d:'Bonus et malus réduits de 2 s sur chaque spéciale.'},
  {id:'fiabilite',t:'Fiabilité',k:'Défensif',d:'Chaque malus réduit de 1 s. Les bonus ne changent pas.'},
  {id:'mecano',t:'Mécanicien',k:'Défensif',d:"En cas d'abandon, le malus passe de 15 s à 10 s."},
- {id:'talent',t:'Talent caché',k:'Offensif',d:'Chaque bonus augmenté de 3 s. Seulement sur une cible à 10 crédits.',only10:true},
+ {id:'talent',t:'Talent caché',k:'Offensif',d:'Chaque bonus augmenté de 3 s. Seulement sur un pilote à 10 crédits.',only10:true},
  {id:'domicile',t:'À domicile',k:'Offensif',d:'Chaque bonus augmenté de 1 s. Les malus ne changent pas.'}
 ];
 function jkInfo(id){for(var i=0;i<JK.length;i++)if(JK[i].id===id)return JK[i];return {id:id,t:id,d:''};}
@@ -443,7 +551,7 @@ function H(u,o){o=o||{};o.headers=o.headers||{};o.headers['Authorization']='Bear
 
 // ── chargement ───────────────────────────────────────────────────────────────
 function charger(){
-  var q=_rallyeVu?('?rallye='+encodeURIComponent(_rallyeVu)):'';
+  var id=_rallyeVu||_liveId, q=id?('?rallye='+encodeURIComponent(id)):'';
   return H('/api/crr/rallye'+q).then(function(d){
     if(!d.ok) throw new Error(d.error||'Rallye indisponible');
     if(!d.rallye){   // calendrier vide : message d'attente, pas d'écran de jeu
@@ -451,18 +559,35 @@ function charger(){
       return null;
     }
     R=d.rallye; CAL=d.calendrier||[];
-    return Promise.all([H('/api/crr/moi?rallye='+R.id), H('/api/crr/classement?rallye='+R.id), H('/api/crr/championnat')]);
+    return Promise.all([H('/api/crr/moi?rallye='+R.id), H('/api/crr/classement?rallye='+R.id), H(urlChamp())]);
   }).then(function(res){
     if(!res)return;
     MOI=res[0].ok?res[0]:{ecurie:null,jokers:[],course:null};
     CL=res[1].ok?res[1]:{general:[],parSpeciale:{},joueurs:0};
-    CHP=res[2]&&res[2].ok?res[2]:{classement:[],rallyes:[],provisoire:false};
+    CHP=res[2]&&res[2].ok?res[2]:{classement:[],rallyes:[],provisoire:false,championnats:[]};
+    if(!_champSel&&CHP.champ)_champSel=CHP.champ+'|'+CHP.saison;
     document.getElementById('load').classList.add('hide');
     document.getElementById('app').classList.remove('hide');
     rendre();
   }).catch(function(e){
     document.getElementById('load').innerHTML='<div class="msg err">'+esc(e.message)+'</div>';
   });
+}
+
+function urlChamp(){
+  if(!_champSel)return '/api/crr/championnat';
+  var p=_champSel.split('|');
+  return '/api/crr/championnat?champ='+encodeURIComponent(p[0])+'&saison='+encodeURIComponent(p[1]);
+}
+// rallyes qui se jouent en ce moment (ouverts à la composition ou en cours)
+function rallyesLive(){ return CAL.filter(function(c){return c.etat==='ouvert'||c.etat==='encours';}); }
+// changer de rallye dans l'onglet Live : on repart d'un état propre
+function choisirLive(id){
+  _liveId=id; _rallyeVu=null; _vue='rallye';
+  _etape=null; S={crews:[],car:null}; _tab=null; _wiz=null; _edit=false;
+  _ssSel=null; _ssAuto=true; _openU=null; _openBm=null;
+  window.scrollTo(0,0);
+  return charger();
 }
 
 function eng(id){for(var i=0;i<R.engages.length;i++)if(R.engages[i].id===id)return R.engages[i];return null;}
@@ -491,13 +616,21 @@ function rendre(){
   var a=document.getElementById('app');
   // barre d'onglets commune
   var onglets='<div class="onglets">'
-    +'<div class="og'+(_vue==='rallye'?' on':'')+'" data-v="rallye">Rallye</div>'
+    +'<div class="og'+(_vue==='rallye'?' on':'')+'" data-v="rallye"><span class="livedot"></span>Live</div>'
     +'<div class="og'+(_vue==='champ'?' on':'')+'" data-v="champ">Championnat</div>'
     +'<div class="og'+(_vue==='cal'?' on':'')+'" data-v="cal">Calendrier</div>'
     +'</div>';
-  a.innerHTML=onglets+'<div id="vue"></div>';
+  var ICO={
+    rallye:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.3 5.3a9.5 9.5 0 0 0 0 13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/></svg>',
+    champ:'<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1a3 3 0 0 0 3 3m8-4h3v1a3 3 0 0 1-3 3M12 13v4m-4 3h8l-1-3H9l-1 3z"/></svg>',
+    cal:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>'
+  };
+  var bnav='<nav class="bnav">'+[['rallye','Live'],['champ','Championnat'],['cal','Calendrier']].map(function(x){
+    return '<div class="og bn'+(_vue===x[0]?' on':'')+'" data-v="'+x[0]+'">'+ICO[x[0]]+'<span>'+x[1]+'</span></div>';
+  }).join('')+'</nav>';
+  a.innerHTML=onglets+'<div id="vue" class="vue-in"></div>'+bnav;
   Array.prototype.forEach.call(a.querySelectorAll('.og'),function(el){
-    el.onclick=function(){ _vue=el.getAttribute('data-v'); rendre(); };
+    el.onclick=function(){ if(_vue===el.getAttribute('data-v'))return; _vue=el.getAttribute('data-v'); rendre(); window.scrollTo(0,0); };
   });
   if(_vue==='champ') rendreChampionnat(document.getElementById('vue'));
   else if(_vue==='cal') rendreCalendrier(document.getElementById('vue'));
@@ -515,7 +648,7 @@ function etapeDispo(e){ return e==='ecurie' || !!MOI.ecurie; }
 function heroComplet(){
   var kick={attente:'Prochain rallye',ouvert:'Rallye du week-end',
             encours:'Rallye en cours',termine:'Rallye terminé'}[R.etat]||'Rallye';
-  return '<div class="hero"><div class="kick">'+kick+'</div><h1>'+esc(R.nom)+'</h1>'
+  return '<div class="hero"><div class="kick">'+(R.champNom?esc(R.champNom)+' · ':'')+kick+'</div><h1>'+esc(R.nom)+'</h1>'
     +'<div class="meta"><span><b>'+esc(R.dates)+'</b></span><span>'+esc(R.surface)+'</span></div>'
     +(R.ouvert&&R.etat!=='attente'?'<div class="cd" id="cd"></div>':'')
     +'</div>';
@@ -528,14 +661,29 @@ function rendreRallye(a){
   document.body.classList.remove('hasbar');document.body.style.paddingBottom='';
   var retour='';
   if(_rallyeVu){
-    retour='<div class="retour" id="retour" style="margin-top:16px">‹ Revenir au rallye courant · '
-      +'<b>vous consultez '+esc(R.nom)+'</b></div>';
+    retour='<div class="retour" id="retour" style="margin-top:16px">‹ Revenir au Live · '
+      +'<b>tu consultes '+esc(R.nom)+'</b></div>';
+  }
+
+  // plusieurs rallyes en même temps : une pastille par rallye en haut de l'onglet Live
+  var lives=_rallyeVu?[]:rallyesLive();
+  if(lives.length>1){
+    var choix='<div class="lvsel">'+lives.map(function(c){
+      var st=c.etat==='ouvert'?'Ouvert':(c.courues+'/'+c.speciales+' ES');
+      return '<div class="lv'+(c.id===R.id?' on':'')+'" data-l="'+esc(c.id)+'"><small>'+esc(c.champNom||'')+'</small>'
+        +'<b>'+esc(c.nom)+'</b><i>'+st+'</i></div>';
+    }).join('')+'</div>';
+    var hold=a; a=document.createElement('div');
+    hold.innerHTML=choix; hold.appendChild(a);
+    Array.prototype.forEach.call(hold.querySelectorAll('.lv'),function(el){
+      el.onclick=function(){ var id=el.getAttribute('data-l'); if(id!==R.id)choisirLive(id); };
+    });
   }
 
   // rallye consulté depuis le calendrier : juste les classements
   if(_rallyeVu){
     a.innerHTML=retour+heroMini(true)+'<div id="body"></div>';
-    document.getElementById('retour').onclick=function(){ _rallyeVu=null; _ssSel=null; _ssAuto=true; charger(); };
+    document.getElementById('retour').onclick=function(){ _rallyeVu=null; _ssSel=null; _ssAuto=true; _vue='rallye'; charger(); };
     blocCourse(document.getElementById('body'), !!(MOI.course));
     majEtat(false);
     return;
@@ -585,22 +733,50 @@ function rendreRallye(a){
 // ── PAGE DE LA SAISON : championnat + calendrier (rallye en cours cliquable) ──
 function rendreChampionnat(a){
   document.body.classList.remove('hasbar');document.body.style.paddingBottom='';
-  a.innerHTML='<div class="hero" style="border-left-color:var(--amber)">'
-   +'<div class="kick">Saison</div><h1>Championnat</h1>'
-   +'<div class="meta"><span>'+(CHP.rallyes?CHP.rallyes.length:0)+' rallye(s) couru(s)</span></div>'
+  var chs=CHP.championnats||[];
+  var plusieursSaisons=chs.some(function(c){return c.saison!==(chs[0]||{}).saison;});
+  var pills=chs.length>1?'<div class="chsel">'+chs.map(function(c){
+      var k=c.champ+'|'+c.saison;
+      return '<div class="chp2'+(k===_champSel?' on':'')+'" data-k="'+esc(k)+'">'+esc(c.court)
+        +(plusieursSaisons?' <small>'+c.saison+'</small>':'')+'</div>';
+    }).join('')+'</div>':'';
+  var nb=CHP.rallyes?CHP.rallyes.length:0;
+  a.innerHTML=pills+'<div class="hero" style="border-left-color:var(--amber)">'
+   +'<div class="kick">Saison '+esc(String(CHP.saison||''))+'</div><h1>'+esc(CHP.nom||'Championnat')+'</h1>'
+   +'<div class="meta"><span>'+nb+' rallye'+(nb>1?'s':'')+' couru'+(nb>1?'s':'')+'</span></div>'
    +'<div class="auto" id="maj"></div></div>'
    + blocChampionnatTable();
   majEtat(false);
+  Array.prototype.forEach.call(a.querySelectorAll('.chp2'),function(el){
+    el.onclick=function(){
+      var k=el.getAttribute('data-k'); if(k===_champSel)return;
+      _champSel=k;
+      Array.prototype.forEach.call(a.querySelectorAll('.chp2'),function(x){x.classList.toggle('on',x===el);});
+      H(urlChamp()).then(function(d){ if(d.ok){ CHP=d; rendre(); } });
+    };
+  });
 }
 function rendreCalendrier(a){
   document.body.classList.remove('hasbar');document.body.style.paddingBottom='';
-  a.innerHTML='<div class="hero" style="border-left-color:var(--amber)">'
+  var ordre=['wrc','erc','fr-asphalte','fr-terre'], presents={};
+  CAL.forEach(function(c){presents[c.champ]=c.champNom;});
+  var cles=ordre.filter(function(k){return presents[k];});
+  if(cles.indexOf(_calFiltre)<0)_calFiltre='tous';
+  var filtre=cles.length>1?'<div class="chsel">'
+    +'<div class="chp2'+(_calFiltre==='tous'?' on':'')+'" data-f="tous">Tous</div>'
+    +cles.map(function(k){return '<div class="chp2'+(_calFiltre===k?' on':'')+'" data-f="'+k+'">'+esc(presents[k])+'</div>';}).join('')
+    +'</div>':'';
+  var n=CAL.filter(function(c){return _calFiltre==='tous'||c.champ===_calFiltre;}).length;
+  a.innerHTML=filtre+'<div class="hero" style="border-left-color:var(--amber)">'
    +'<div class="kick">Saison</div><h1>Calendrier</h1>'
-   +'<div class="meta"><span>'+(CAL.length)+' rallye(s) au calendrier</span></div>'
+   +'<div class="meta"><span>'+n+' rallye'+(n>1?'s':'')+' au calendrier</span></div>'
    +'<div class="auto" id="maj"></div></div>'
    + blocCalendrierListe();
   majEtat(false);
   brancherCalendrier(a);
+  Array.prototype.forEach.call(a.querySelectorAll('.chp2'),function(el){
+    el.onclick=function(){ _calFiltre=el.getAttribute('data-f'); rendreCalendrier(a); };
+  });
 }
 
 // clic sur le rallye en cours dans le calendrier -> bascule vers l'onglet Rallye
@@ -612,7 +788,8 @@ function brancherCalendrier(root){
     if(c && (c.etat==='ouvert'||c.etat==='encours'||c.etat==='termine')){
       el.classList.add('clic');
       el.onclick=function(){
-        _rallyeVu=id;            // afficher CE rallye (même terminé)
+        if(c.etat==='ouvert'||c.etat==='encours'){ choisirLive(id); return; }   // se joue dans Live
+        _rallyeVu=id;            // rallye terminé : consultation des classements
         _vue='rallye';
         _ssSel=null; _ssAuto=true; _openU=null; _openBm=null;   // repartir sur la dernière spéciale
         charger();               // recharge les données du rallye choisi
@@ -699,15 +876,16 @@ function blocCalendrierListe(){
   if(!CAL.length)return '';
   var lib={attente:'En attente',ouvert:'Ouvert',encours:'En cours',termine:'Terminé'};
   var cl={attente:'att',ouvert:'ouv',encours:'enc',termine:'fin'};
+  var liste=CAL.filter(function(c){return _calFiltre==='tous'||c.champ===_calFiltre;});
   return '<h2 class="sec">Calendrier de la saison</h2><div class="panel"><div class="cal">'
-   + CAL.map(function(c){
+   + liste.map(function(c){
       var det=[];
       if(c.engages)det.push(c.engages+' engagés');
       if(c.speciales)det.push(c.courues+'/'+c.speciales+' spéciales');
       if(!det.length)det.push('informations en attente');
       return '<div class="cr'+(c.id===R.id?' now':'')+'" data-id="'+esc(c.id)+'">'
        +'<span class="dt">'+esc(c.dates)+'</span>'
-       +'<div class="nm">'+esc(c.nom)+'<small>'+esc(c.surface||'')
+       +'<div class="nm"><span class="chb">'+esc(c.champNom||'')+'</span>'+esc(c.nom)+'<small>'+esc(c.surface||'')
          +(c.lieu?' · '+esc(c.lieu):'')+' · '+det.join(' · ')+'</small></div>'
        +'<span class="tg2 '+cl[c.etat]+'">'+lib[c.etat]+'</span>'
        +((c.etat==='ouvert'||c.etat==='encours'||c.etat==='termine')?'<span class="cgo">→</span>':'')
@@ -849,7 +1027,9 @@ function barreEcurie(b){
     +'<button class="btn" id="ok"'+(ready&&change?'':' disabled')+'>'+(modif?'Enregistrer':'Valider')+'</button></div></div>';
   b.appendChild(d);
   document.body.classList.add('hasbar');
-  document.body.style.paddingBottom=(d.offsetHeight+24)+'px';
+  var bn=document.querySelector('.bnav'), bnH=(bn&&getComputedStyle(bn).display!=='none')?bn.offsetHeight:0;   // (un élément fixe n'a pas d'offsetParent)
+  d.style.bottom=bnH+'px';
+  document.body.style.paddingBottom=(d.offsetHeight+bnH+24)+'px';
   // toucher un choix dans la barre le retire et rouvre sa classe
   Array.prototype.forEach.call(d.querySelectorAll('.pk.on'),function(el){
     el.onclick=function(){var x=el.getAttribute('data-x');
@@ -895,7 +1075,7 @@ function jokersPerdus(){
   var n=MOI.jokers.filter(function(j){return ids.indexOf(j.equipage)<0;}).length;
   var jr=MOI.ecurie.jokerRallye, jrPerdu=false;
   if(jr){
-    if(jr.cible!=='voiture'&&ids.indexOf(jr.cible)<0)jrPerdu=true;
+    if(jr.cible==='voiture'||ids.indexOf(jr.cible)<0)jrPerdu=true;
     if(jr.joker==='talent'){
       var c=jr.cible==='voiture'?(S.car&&S.car.cout):((eng(jr.cible)||{}).cout);
       if(c!==10)jrPerdu=true;
@@ -1029,11 +1209,10 @@ function assistant(b){
     var J1=isJr?jrInfo(W.joker):jkInfo(W.joker);
     var list=MOI.ecurie.equipages.map(function(id){var e=eng(id)||{};
       return {v:id,t:e.pilote||id,s:(e.classe||'')+' · '+(e.cout||'?')+' crédits',cout:e.cout};});
-    if(isJr)list.push({v:'voiture',t:MOI.ecurie.voiture,s:'Voiture · '+(cibleCout('voiture')||'?')+' crédits',cout:cibleCout('voiture')});
     h+='<div class="ask">Sur qui ?</div><div class="asks">'+esc(J1.t)+(isJr?'':' · '+esc(W.ss))+'</div><div class="wlist">';
     list.forEach(function(c){
       var why='';
-      if(isJr&&J1.only10&&c.cout!==10)why='Réservé aux cibles à 10 crédits';
+      if(isJr&&J1.only10&&c.cout!==10)why='Réservé aux pilotes à 10 crédits';
       if(!isJr&&c.v!=='voiture'&&abandonne(c.v))why='Hors course';
       if(!isJr&&jkCouple(W.ss,c.v))why='Déjà un joker sur '+W.ss;
       h+='<div class="wc'+(why?' used':'')+'" data-c="'+esc(c.v)+'"><div class="wt">'+esc(c.t)+'</div><div class="d">'+esc(why||c.s)+'</div></div>';
@@ -1103,8 +1282,9 @@ function lancerCompte(){
 function estFinale(code){ return !/^ES\s*\d+$/i.test(String(code||'').trim()); }
 function libSS(code){return estFinale(code)?'CF':code;}
 function ssLigne(s){
-  return '<b>'+esc(estFinale(s.code)?'Classement final':s.code)+'</b> · '+esc(s.nom)
-    +(s.km?' · '+s.km+' km':'')+(s.depart?' · '+jour(s.depart)+' · '+heure(s.depart):'');
+  var fin=estFinale(s.code), memeNom=fin&&/^classement final$/i.test(String(s.nom||'').trim());
+  return '<b>'+esc(fin?'Classement final':s.code)+'</b>'+(memeNom?'':' · '+esc(s.nom))
+    +(s.km&&!estFinale(s.code)?' · '+s.km+' km':'')+(s.depart?' · '+jour(s.depart)+' · '+heure(s.depart):'');
 }
 function rg(n){return n===1?'1er':n+'ᵉ';}   // 1er, 2ᵉ, 3ᵉ…
 function clsBm(v){return v<0?'gn':(v>0?'rd2':'');}
@@ -1117,7 +1297,9 @@ function posTxt(d){
 }
 
 // root : conteneur ; avecMoi : afficher « Mes résultats » si j'ai une écurie
+var _tscCle=null;   // spéciale affichée dans le tableau la dernière fois (pour garder la position)
 function blocCourse(root,avecMoi){
+  var sc0=document.getElementById('tsc'), scroll0=sc0?sc0.scrollTop:null;
   var sps=R.speciales||[];
   var cour=sps.filter(function(s){return s.courue;});
   if(!cour.length){
@@ -1136,33 +1318,45 @@ function blocCourse(root,avecMoi){
   var mine=avecMoi&&MOI.course?((MOI.course.speciales||[]).filter(function(x){return x.code===_ssSel;})[0]):null;
   if(mine){
     var rs=sp.filter(function(x){return x.user===U;})[0], rgn=gn.filter(function(x){return x.user===U;})[0];
-    h+='<div class="mec"><div class="mec-h"><span class="k">Mes résultats</span><span class="tt">'+fmt(mine.temps)+'</span>'
-      +'<span class="dl '+clsBm(mine.delta)+'">'+sg(mine.delta)+' s</span>'
-      +'<span class="rk">Spéciale <b>'+(rs?rg(rs.rang):'—')+'</b> · Général <b>'+(rgn?rg(rgn.rang):'—')+'</b></span></div>'
+    var fin=estFinale(_ssSel);
+    var ouv=mecOuvert();
+    h+='<div class="mec'+(ouv?'':' ferme')+'"><div class="mec-h" id="mech"><span class="k">Mes résultats</span>'
+      +(fin?'<span class="tt '+clsBm(mine.delta)+'">'+sg(mine.delta)+' s</span>'
+           :'<span class="tt">'+fmt(mine.temps)+'</span><span class="dl '+clsBm(mine.delta)+'">'+sg(mine.delta)+' s</span>')
+      +'<span class="rk">'+(fin?'Classement final':'Spéciale')+' <b>'+(rs?rg(rs.rang):'—')+'</b> · Général <b>'+(rgn?rg(rgn.rang):'—')+'</b></span>'
+      +'<span class="chev">'+(ouv?'▴':'▾')+'</span></div>'
+      +'<div class="mec-d">'
       +mine.detail.map(function(d,k){
-        var jk=(d.joker?'<span class="jkb">'+esc(nomJk(d.joker))+'</span>':'')
-              +(d.jokerRallye?'<span class="jkb">'+esc(jrInfo(d.jokerRallye).t)+'</span>':'');
         var ok=d.res!=null;
+        var jk=(d.joker?'<span class="jkb'+(ok?' jkh':'')+'" data-j="ss|'+k+'">'+esc(nomJk(d.joker))+'</span>':'')
+              +(d.jokerRallye?'<span class="jkb'+(ok?' jkh':'')+'" data-j="jr|'+k+'">'+esc(jrInfo(d.jokerRallye).t)+'</span>':'');
+        var ouvert=ok&&(_openBm==='ss|'+k||_openBm==='jr|'+k);
         return '<div class="ln"><span class="w"><span class="nx2">'+esc(d.pilote||d.id)+'</span>'+jk+'</span><span class="ps">'+posTxt(d)+'</span>'
-          +'<span class="bmv '+clsBm(d.bm)+'">'+(ok?'<span class="bmh" data-k="'+k+'">'+sg(d.bm)+'</span>':sg(d.bm))+'</span></div>'
-          +(ok&&_openBm===k?'<div class="dj bmd">'+detailBm(d)+'</div>':'');
+          +'<span class="bmv '+clsBm(d.bm)+'">'+sg(d.bm)+'</span></div>'
+          +(ouvert?'<div class="dj bmd">'+impactJoker(_openBm,mine)+'</div>':'');
       }).join('')
       +(mine.voiture?'<div class="ln voit"><span class="w"><span class="nx2">'+esc(mine.voiture.modele)+'</span>'
-          +(mine.voiture.jokerRallye?'<span class="jkb">'+esc(jrInfo(mine.voiture.jokerRallye).t)+'</span>':'')
-          +'</span><span class="ps">moyenne</span><span class="bmv '+clsBm(mine.voiture.bm)+'">'+sg(mine.voiture.bm)+'</span></div>':'')
-      +'<div class="lgd"><span><b class="gn">−</b> bonus</span><span><b class="rd2">+</b> malus</span></div></div>';
+          +(mine.voiture.jokerRallye?'<span class="jkb jkh" data-j="car">'+esc(jrInfo(mine.voiture.jokerRallye).t)+'</span>':'')
+          +'</span><span class="ps">moyenne</span><span class="bmv '+clsBm(mine.voiture.bm)+'">'+sg(mine.voiture.bm)+'</span></div>'
+          +(_openBm==='car'?'<div class="dj bmd">'+impactJoker('car',mine)+'</div>':''):'')
+      +'<div class="lgd"><span><b class="gn">−</b> bonus</span><span><b class="rd2">+</b> malus</span></div></div></div>';
   }
 
   // classements complets
-  h+='<div class="seg"><div data-c="sp"'+(_cla==='sp'?' class="on"':'')+'>Classement '+esc(libSS(_ssSel))+'</div>'
-    +'<div data-c="gen"'+(_cla==='gen'?' class="on"':'')+'>Général après '+esc(libSS(_ssSel))+'</div></div>'
+  var finS=estFinale(_ssSel);
+  h+='<div class="seg"><div data-c="sp"'+(_cla==='sp'?' class="on"':'')+'>'+(finS?'Classement final':'Classement '+esc(libSS(_ssSel)))+'</div>'
+    +'<div data-c="gen"'+(_cla==='gen'?' class="on"':'')+'>'+(finS?'Général final':'Général après '+esc(libSS(_ssSel)))+'</div></div>'
     +'<div class="tblp"><div class="tscroll" id="tsc"><table>';
+  var fin2=estFinale(_ssSel);
   var liste=_cla==='sp'?sp:gn, nc=_cla==='sp'?4:5;
-  if(_cla==='sp')h+='<thead><tr><th></th><th>Joueur</th><th style="text-align:right">Temps</th><th style="text-align:right">Écart</th></tr></thead><tbody>';
+  // classement final : comme une spéciale dont le temps de base est 0 → le « temps » est le total des bonus/malus
+  if(_cla==='sp'&&fin2)h+='<thead><tr><th></th><th>Joueur</th><th style="text-align:right">Bonus/malus</th><th style="text-align:right">Écart</th></tr></thead><tbody>';
+  else if(_cla==='sp')h+='<thead><tr><th></th><th>Joueur</th><th style="text-align:right">Temps</th><th style="text-align:right">Écart</th></tr></thead><tbody>';
   else h+='<thead><tr><th></th><th>Joueur</th><th style="text-align:right">Chrono</th><th style="text-align:right">Écart</th><th style="text-align:right">Évol.</th></tr></thead><tbody>';
   h+=liste.map(function(x,k){
     var cells=_cla==='sp'
-      ?'<td class="tm">'+fmt(x.temps)+'</td><td class="ek">'+(k?ec(x.ecart):'—')+'</td>'
+      ?(fin2?'<td class="tm '+clsBm(x.delta)+'">'+sg(x.delta)+' s</td><td class="ek">'+(k?ec(x.ecart):'—')+'</td>'
+            :'<td class="tm">'+fmt(x.temps)+'</td><td class="ek">'+(k?ec(x.ecart):'—')+'</td>')
       :'<td class="tm">'+fmtLong(x.total)+'</td><td class="ek">'+(k?ec(x.ecart):'—')+'</td><td style="text-align:right">'+evol(x.evol)+'</td>';
     var nom=detailDispo(x.user)?'<span class="un">'+esc(x.user)+'</span>':esc(x.user);
     return '<tr class="pl'+(x.user===U?' mine':'')+(_openU===x.user?' op':'')+'" data-u="'+esc(x.user)+'"><td class="rg">'+x.rang+'</td><td>'+nom+'</td>'+cells+'</tr>'
@@ -1177,18 +1371,26 @@ function blocCourse(root,avecMoi){
   root.innerHTML=h;
 
   brancherBarre(root,avecMoi);
-  // bonus/malus d'un de mes pilotes : survol (ordinateur) = bulle ; appui = détail déplié
+  var mh=document.getElementById('mech');
+  if(mh)mh.onclick=function(e){
+    if(e.target.closest('.jkh'))return;
+    _mecOuvert=!mecOuvert(); _openBm=null;
+    try{localStorage.setItem('crr_mec',_mecOuvert?'1':'0');}catch(x){}
+    var el=mh.parentNode; el.classList.toggle('ferme',!_mecOuvert);
+    mh.querySelector('.chev').textContent=_mecOuvert?'▴':'▾';
+  };
+  // badge joker d'un de mes pilotes / de ma voiture : survol (ordinateur) = bulle ; appui = impact déplié
   var popB=document.getElementById('pop');
-  Array.prototype.forEach.call(root.querySelectorAll('.bmh'),function(el){
-    var k=+el.getAttribute('data-k'), d=mine.detail[k];
+  Array.prototype.forEach.call(root.querySelectorAll('.jkh'),function(el){
+    var k=el.getAttribute('data-j');
     el.onclick=function(){_openBm=(_openBm===k)?null:k;popB.style.display='none';blocCourse(root,avecMoi);};
     if(canHover){
       el.onmouseenter=function(){
         if(_openBm===k)return;
-        popB.innerHTML=detailBm(d); popB.style.display='block';
+        popB.innerHTML=impactJoker(k,mine); popB.style.display='block';
         var rc=el.getBoundingClientRect(), ph=popB.offsetHeight, pw=popB.offsetWidth;
         popB.style.top=Math.max(8,Math.min(rc.bottom+6,window.innerHeight-ph-8))+'px';
-        popB.style.left=Math.max(8,Math.min(rc.right-pw,window.innerWidth-pw-8))+'px';
+        popB.style.left=Math.max(8,Math.min(rc.left,window.innerWidth-pw-8))+'px';
       };
       el.onmouseleave=function(){popB.style.display='none';};
     }
@@ -1222,25 +1424,43 @@ function blocCourse(root,avecMoi){
   if(rows.length>10){
     var th=sc.querySelector('thead').offsetHeight, rh=rows[0].offsetHeight;
     sc.style.maxHeight=(th+rh*10)+'px';
-    var me=sc.querySelector('tr.mine');
-    if(!_openU&&me&&me.offsetTop+rh>th+rh*10)sc.scrollTop=me.offsetTop-th-rh*4;
+    // même spéciale (changement d'onglet spéciale/général, détail ouvert, mise à jour) :
+    // la fenêtre reste sur les mêmes places ; nouvelle spéciale : on l'ouvre sur ma ligne
+    var cle=R.id+'|'+_ssSel;
+    if(cle===_tscCle&&scroll0!=null){ sc.scrollTop=scroll0; }
+    else{
+      var me=sc.querySelector('tr.mine');
+      if(!_openU&&me&&me.offsetTop+rh>th+rh*10)sc.scrollTop=me.offsetTop-th-rh*4;
+    }
+    _tscCle=cle;
   }
 }
-// Détail du bonus/malus d'un pilote : classement dans sa classe, barème, jokers
-function detailBm(d){
-  var pos;
-  if(d.res==='Ab')pos='<b class="abd">Abandon</b>';
-  else if(d.res==='Fo')pos='<b class="abd">Forfait</b>';
-  else if(d.res==='Tf')pos='<b>Temps forfaitaire</b>';
-  else pos='<b>'+rg(d.res)+'</b> sur '+d.engages;
-  var h='<div class="dj-h">'+esc(d.pilote||d.id)+' · '+esc(d.classe||'')+'</div>'
-    +'<div class="dj-l"><span class="w">Classement dans sa classe</span><span>'+pos+'</span></div>'
-    +'<div class="dj-l"><span class="w">Bonus/malus du classement</span><b class="'+clsBm(d.brut)+'">'+sg(d.brut)+'</b></div>';
-  if(d.joker){var J=jkInfo(d.joker);
-    h+='<div class="dj-j"><span class="jkb">'+esc(J.t)+'</span> Joker spéciale : '+esc(J.d)+'</div>';}
-  if(d.jokerRallye){var JR1=jrInfo(d.jokerRallye);
-    h+='<div class="dj-j"><span class="jkb">'+esc(JR1.t)+'</span> Joker rallye : '+esc(JR1.d)+'</div>';}
-  h+='<div class="dj-t">'+(d.joker||d.jokerRallye?'Après joker'+(d.joker&&d.jokerRallye?'s':''):'Total')+' : <b class="'+clsBm(d.bm)+'">'+sg(d.bm)+' s</b></div>';
+// Impact d'un joker sur le bonus/malus : sans joker → avec joker
+//   k = 'ss|i' (joker spéciale du pilote i), 'jr|i' (joker rallye du pilote i), 'car' (joker rallye de la voiture)
+function impactJoker(k,mine){
+  var avant, apres, J, type, nom, extra='';
+  if(k==='car'){
+    var v=mine.voiture; J=jrInfo(v.jokerRallye); type='Joker rallye'; nom=v.modele;
+    avant=(v.bmBrut!=null)?v.bmBrut:v.bm; apres=v.bm;
+  }else{
+    var p=k.split('|'), d=mine.detail[+p[1]]; nom=d.pilote||d.id;
+    var apresSS=(d.bmJk!=null)?d.bmJk:(d.jokerRallye?null:d.bm);
+    if(p[0]==='ss'){
+      J=jkInfo(d.joker); type='Joker spéciale'; avant=d.brut; apres=apresSS;
+      if(d.joker==='regl'&&typeof d.res==='number'&&d.res>1)extra='Compté '+rg(d.res-1)+' au lieu de '+rg(d.res)+' dans sa classe';
+      if(d.joker==='forf')extra='Classement dans sa classe tiré au hasard';
+    }else{
+      J=jrInfo(d.jokerRallye); type='Joker rallye'; avant=(apresSS!=null)?apresSS:d.brut; apres=d.bm;
+    }
+  }
+  var h='<div class="dj-h">'+type+' · '+esc(J.t)+'</div>'
+    +'<div class="dj-j" style="border:none;padding-top:0">'+esc(nom)+' — '+esc(J.d)+'</div>';
+  if(extra)h+='<div class="dj-l"><span class="w">'+extra+'</span></div>';
+  if(apres==null){ h+='<div class="dj-t">Avec joker : <b class="'+clsBm(d.bm)+'">'+sg(d.bm)+' s</b></div>'; return h; }
+  var imp=Math.round((apres-avant)*10)/10;
+  h+='<div class="dj-l"><span class="w">Sans le joker</span><b class="'+clsBm(avant)+'">'+sg(avant)+'</b></div>'
+    +'<div class="dj-l"><span class="w">Avec le joker</span><b class="'+clsBm(apres)+'">'+sg(apres)+'</b></div>'
+    +'<div class="dj-t">Impact du joker : <b class="'+clsBm(imp)+'">'+(imp===0?'aucun':sg(imp)+' s')+'</b></div>';
   return h;
 }
 function evol(e){
@@ -1365,10 +1585,10 @@ function autoMaj(){
   if(_wiz)return;                                  // le joueur est en train de poser un joker
   if(MOI&&MOI.ecurie?ecurieModifiee()&&_edit:(S.crews.length||S.car))return;   // ou de composer : on ne l'interrompt pas
   if(_rallyeVu)return;                             // rallye consulté : il ne bouge plus
-  H('/api/crr/rallye').then(function(d){
+  H('/api/crr/rallye'+(_liveId?'?rallye='+encodeURIComponent(_liveId):'')).then(function(d){
     if(!d.ok||!d.rallye)return;
     if(!R){ charger(); return; }      // un rallye vient d'être publié : on affiche le jeu
-    return Promise.all([H('/api/crr/moi?rallye='+d.rallye.id), H('/api/crr/classement?rallye='+d.rallye.id), H('/api/crr/championnat')])
+    return Promise.all([H('/api/crr/moi?rallye='+d.rallye.id), H('/api/crr/classement?rallye='+d.rallye.id), H(urlChamp())])
       .then(function(res){
         var nR=d.rallye, nCAL=d.calendrier||[];
         var nMOI=res[0].ok?res[0]:MOI, nCL=res[1].ok?res[1]:CL;
