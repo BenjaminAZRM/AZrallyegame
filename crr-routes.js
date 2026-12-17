@@ -137,7 +137,7 @@ module.exports = function mountCRR(deps) {
     if (e === 'encours' && r.debut) {
       const debutR = Date.parse(r.debut);
       const suivantDemarre = baseRallyes().some(autre => {
-        if (autre.id === r.id || !autre.debut) return false;
+        if (autre.id === r.id || !autre.debut || autre.brouillon) return false;   // un brouillon ne clôture rien
         if (champDe(autre) !== champDe(r)) return false;          // seulement dans le MÊME championnat
         if (Date.parse(autre.debut) <= debutR) return false;      // pas plus récent
         const ea = E.etat(autre, now, completeDepuis(autre));     // état brut (sans récursion)
@@ -295,7 +295,8 @@ module.exports = function mountCRR(deps) {
   // Rallye "courant" = le dernier dont la clôture est passée, sinon le prochain.
   function rallyeCourant() {
     const now = Date.now();
-    const RALLYES = tousRallyes();          // ombre locale : version fusionnée (fichier + admin)
+    // ombre locale : version fusionnée (fichier + admin), sans les brouillons (réservés à l'admin)
+    const RALLYES = tousRallyes().filter(r => !r.brouillon);
     // 1) un rallye OUVERT à la composition prime : c'est celui qu'on peut jouer
     //    maintenant, il passe devant un vieux rallye resté "en cours".
     const ouverts = RALLYES.filter(r => etatDe(r, now) === 'ouvert');
@@ -325,7 +326,7 @@ module.exports = function mountCRR(deps) {
     return RALLYES[RALLYES.length - 1] || null;
   }
   function trouverRallye(id) {
-    const r = baseRallyes().find(x => x.id === id);
+    const r = baseRallyes().find(x => x.id === id && !x.brouillon);   // un brouillon n'est jamais servi aux joueurs
     return r ? avecResultats(r) : rallyeCourant();
   }
 
@@ -391,7 +392,7 @@ module.exports = function mountCRR(deps) {
     const r = req.query.rallye ? trouverRallye(req.query.rallye) : rallyeCourant();
     // Calendrier vide : aucun rallye à montrer (la page affiche un message d'attente)
     if (!r) return res.json({ ok: true, rallye: null, calendrier: [] });
-    const calendrier = tousRallyes().map(x => ({
+    const calendrier = tousRallyes().filter(x => !x.brouillon).map(x => ({
       id: x.id, nom: x.nom, dates: x.dates, lieu: x.lieu, surface: x.surface,
       championnat: x.championnat, champ: champDe(x), champNom: infoChamp(champDe(x)).court, saison: saisonDe(x),
       etat: etatDe(x, now),
@@ -556,7 +557,7 @@ module.exports = function mountCRR(deps) {
           if (revele) {
             l.detail = c.detail.map(d => ({
               pilote: d.pilote, classe: d.classe, engages: d.engages,
-              res: d.res, brut: d.brut, bm: d.bm, joker: d.joker, jokerRallye: d.jokerRallye,
+              res: d.res, brut: d.brut, bmJk: d.bmJk, bm: d.bm, joker: d.joker, jokerRallye: d.jokerRallye,
             }));
             l.voiture = c.voiture;
           }
