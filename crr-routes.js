@@ -138,6 +138,7 @@ module.exports = function mountCRR(deps) {
       const debutR = Date.parse(r.debut);
       const suivantDemarre = baseRallyes().some(autre => {
         if (autre.id === r.id || !autre.debut) return false;
+        if (champDe(autre) !== champDe(r)) return false;          // seulement dans le MÊME championnat
         if (Date.parse(autre.debut) <= debutR) return false;      // pas plus récent
         const ea = E.etat(autre, now, completeDepuis(autre));     // état brut (sans récursion)
         return ea === 'ouvert' || ea === 'encours';
@@ -147,25 +148,30 @@ module.exports = function mountCRR(deps) {
     return e;
   }
 
+  // Un joker rallye posé sur la voiture (ancienne règle) ne compte plus : on le masque partout.
+  function sansJokerVoiture(ec) {
+    if (ec && ec.jokerRallye && ec.jokerRallye.cible === 'voiture') return Object.assign({}, ec, { jokerRallye: null });
+    return ec;
+  }
   async function getEcurie(rallyeId, user) {
     if (pg()) {
       const q = await pool.query('SELECT equipages,voiture,cout,joker_rallye FROM crr_ecuries WHERE rallye=$1 AND joueur=$2', [rallyeId, user]);
       if (!q.rowCount) return null;
       const r = q.rows[0];
-      return { user, equipages: r.equipages, voiture: r.voiture, cout: r.cout,
-               jokerRallye: r.joker_rallye ? JSON.parse(r.joker_rallye) : null };
+      return sansJokerVoiture({ user, equipages: r.equipages, voiture: r.voiture, cout: r.cout,
+               jokerRallye: r.joker_rallye ? JSON.parse(r.joker_rallye) : null });
     }
-    return store.ecuries[cle(rallyeId, user)] || null;
+    return sansJokerVoiture(store.ecuries[cle(rallyeId, user)] || null);
   }
   async function getEcuries(rallyeId) {
     if (pg()) {
       const q = await pool.query('SELECT joueur,equipages,voiture,cout,joker_rallye FROM crr_ecuries WHERE rallye=$1', [rallyeId]);
-      return q.rows.map(r => ({ user: r.joueur, equipages: r.equipages, voiture: r.voiture, cout: r.cout,
+      return q.rows.map(r => sansJokerVoiture({ user: r.joueur, equipages: r.equipages, voiture: r.voiture, cout: r.cout,
                jokerRallye: r.joker_rallye ? JSON.parse(r.joker_rallye) : null }));
     }
     return Object.keys(store.ecuries)
       .filter(k => k.startsWith(rallyeId + '|'))
-      .map(k => store.ecuries[k]);
+      .map(k => sansJokerVoiture(store.ecuries[k]));
   }
   async function setEcurie(rallyeId, ec) {
     if (pg()) {
@@ -324,12 +330,40 @@ module.exports = function mountCRR(deps) {
   }
 
   // Vue publique d'un rallye : on n'expose que ce qui est utile au client.
+  // ── Championnats ─────────────────────────────────────────────────────────
+  // Chaque rallye appartient à UN championnat ; chaque championnat a son classement par saison.
+  const CHAMPS = [
+    { id: 'wrc',         nom: 'Championnat du monde',  court: 'WRC' },
+    { id: 'erc',         nom: "Championnat d'Europe",  court: 'ERC' },
+    { id: 'fr-asphalte', nom: 'France Asphalte',       court: 'France Asphalte' },
+    { id: 'fr-terre',    nom: 'France Terre',          court: 'France Terre' },
+  ];
+  // Clé du championnat d'un rallye. Les anciens rallyes avaient un texte libre (« WRC 2026 ») :
+  // on le reconnaît ; à défaut, Championnat du monde.
+  function champDe(r) {
+    const t = String((r && r.championnat) || '').trim().toLowerCase();
+    if (CHAMPS.some(c => c.id === t)) return t;
+    if (/terre/.test(t)) return 'fr-terre';
+    if (/asphalte|bitume/.test(t)) return 'fr-asphalte';
+    if (/\berc\b|europe/.test(t)) return 'erc';
+    return 'wrc';
+  }
+  // Saison = année du rallye
+  function saisonDe(r) {
+    const s = String(r.debut || r.cloture || '').slice(0, 4);
+    if (/^\d{4}$/.test(s)) return +s;
+    const m = String(r.dates || '').match(/(20\d\d)/);
+    return m ? +m[1] : new Date().getFullYear();
+  }
+  function infoChamp(id) { return CHAMPS.find(c => c.id === id) || CHAMPS[0]; }
+
   function vueRallye(r, now) {
     const sp = r.speciales || [];
     const courues = sp.map((s, i) => E.speciqleCourue(r, i));
     return {
       id: r.id, nom: r.nom, dates: r.dates, lieu: r.lieu, surface: r.surface,
-      championnat: r.championnat, classes: r.classes || {},
+      championnat: r.championnat, champ: champDe(r), champNom: infoChamp(champDe(r)).court, saison: saisonDe(r),
+      classes: r.classes || {},
       etat: etatDe(r, now), pret: E.pret(r),
       cloture: r.cloture, ouvert: E.ecurieOuverte(r, now),
       speciales: sp.map((s, i) => ({
@@ -359,7 +393,8 @@ module.exports = function mountCRR(deps) {
     if (!r) return res.json({ ok: true, rallye: null, calendrier: [] });
     const calendrier = tousRallyes().map(x => ({
       id: x.id, nom: x.nom, dates: x.dates, lieu: x.lieu, surface: x.surface,
-      championnat: x.championnat, etat: etatDe(x, now),
+      championnat: x.championnat, champ: champDe(x), champNom: infoChamp(champDe(x)).court, saison: saisonDe(x),
+      etat: etatDe(x, now),
       engages: (x.engages || []).length,
       speciales: (x.speciales || []).length,
       courues: (x.speciales || []).filter((s, i) => E.speciqleCourue(x, i)).length,
@@ -410,9 +445,8 @@ module.exports = function mountCRR(deps) {
       const ancienne = await getEcurie(r.id, user);
       let jokerRallye = ancienne ? ancienne.jokerRallye : null;
       if (jokerRallye) {
-        const cibleOk = jokerRallye.cible === 'voiture'
-          ? true
-          : equipages.includes(jokerRallye.cible);
+        // la voiture n'est plus une cible possible : un ancien joker sur la voiture est retiré
+        const cibleOk = jokerRallye.cible !== 'voiture' && equipages.includes(jokerRallye.cible);
         // Talent caché : la cible doit toujours coûter 10
         let coutOk = true;
         if (jokerRallye.joker === 'talent') {
@@ -434,7 +468,7 @@ module.exports = function mountCRR(deps) {
   });
 
   // Poser ou retirer le JOKER RALLYE (0 ou 1 par écurie, avant l'ES1)
-  //   body { rallye, joker, cible }  cible = id d'un des 3 équipages ou 'voiture'
+  //   body { rallye, joker, cible }  cible = id d'un des 3 équipages (jamais la voiture)
   //   joker vide ou 'aucun' => retire le joker rallye
   app.post('/api/crr/joker-rallye', async (req, res) => {
     const user = tokenFrom(req);
@@ -567,7 +601,30 @@ module.exports = function mountCRR(deps) {
       const now = Date.now();
       const total = {};
       const done = [];
-      for (const r of tousRallyes()) {
+      const liste = tousRallyes().filter(r => !r.brouillon);
+      // championnat demandé, sinon celui du rallye courant
+      let champ = String(req.query.champ || ''), saison = parseInt(req.query.saison, 10);
+      if (!CHAMPS.some(c => c.id === champ) || !saison) {
+        // par défaut : le championnat du dernier rallye qui a déjà des spéciales courues,
+        // sinon celui du rallye courant
+        const joues = liste.filter(r => E.pret(r) && r.speciales.some((s, i) => E.speciqleCourue(r, i)));
+        const rc = joues.length ? joues[joues.length - 1] : rallyeCourant();
+        champ = rc ? champDe(rc) : 'wrc';
+        saison = rc ? saisonDe(rc) : new Date().getFullYear();
+      }
+      // tous les championnats qui ont au moins un rallye au calendrier (pour les pastilles)
+      const vus = {};
+      for (const r of liste) {
+        const k = champDe(r) + '|' + saisonDe(r);
+        vus[k] = vus[k] || { champ: champDe(r), saison: saisonDe(r), rallyes: 0 };
+        vus[k].rallyes++;
+      }
+      const ordre = CHAMPS.map(c => c.id);
+      const championnats = Object.values(vus)
+        .map(c => Object.assign(c, { nom: infoChamp(c.champ).nom, court: infoChamp(c.champ).court }))
+        .sort((a, b) => b.saison - a.saison || ordre.indexOf(a.champ) - ordre.indexOf(b.champ));
+      for (const r of liste) {
+        if (champDe(r) !== champ || saisonDe(r) !== saison) continue;
         if (!E.pret(r)) continue;
         const nbCourues = r.speciales.filter((s, i) => E.speciqleCourue(r, i)).length;
         if (!nbCourues) continue;
@@ -595,7 +652,8 @@ module.exports = function mountCRR(deps) {
       classement.forEach((l, i) => { l.rang = i + 1; });
       // le championnat est "définitif" si tous les rallyes prêts sont terminés
       const enCours = done.some(d => !d.termine);
-      res.json({ ok: true, classement, rallyes: done, provisoire: enCours });
+      res.json({ ok: true, classement, rallyes: done, provisoire: enCours,
+                 champ, saison, nom: infoChamp(champ).nom, court: infoChamp(champ).court, championnats });
     } catch (e) {
       console.error('GET /api/crr/championnat', e.message);
       res.status(500).json({ ok: false, error: 'Championnat indisponible.' });
@@ -671,6 +729,7 @@ module.exports = function mountCRR(deps) {
       equipages: (r.engages || []).map(e => ({ id: String(e.id), pilote: e.pilote, classe: e.classe })),
       speciales: (r.speciales || []).map((sp, i) => ({
         code: sp.code, nom: sp.nom, depart: sp.depart,
+        vainqueur: (r.vainqueurs || {})[sp.code] != null ? r.vainqueurs[sp.code] : null,
         saisie: E.speciqleCourue(r, i),
         source: (store.resultats[r.id] &&
                  Object.values(store.resultats[r.id]).some(x => x[sp.code] != null)) ? 'base' : 'fichier',
@@ -728,6 +787,39 @@ module.exports = function mountCRR(deps) {
     await sauverResultatsDb(rid);
     console.log(`CRR admin — ${admin} a saisi ${ss} de ${rid} (${Object.keys(positions).length} équipages)`);
     res.json({ ok: true, enregistres: Object.keys(positions).length, erreurs });
+  });
+
+  // Meilleur temps réel d'une spéciale (scratch) = temps de base de la spéciale dans le jeu.
+  // Formats acceptés : 6:08.1 · 1:06:08.1 · 368.1 (virgule ou point). Vide = retour au calcul km × 36 s.
+  function lireTemps(txt) {
+    const s = String(txt || '').trim().replace(',', '.');
+    if (!s) return null;
+    const m = s.match(/^(?:(\d+):)?(?:(\d{1,2}):)?(\d{1,2}(?:\.\d+)?)$/);
+    if (!m) return NaN;
+    let h = 0, mi = 0, se = parseFloat(m[3]);
+    if (m[1] != null && m[2] != null) { h = +m[1]; mi = +m[2]; }
+    else if (m[1] != null) { mi = +m[1]; }
+    if (se >= 60 && (m[1] != null)) return NaN;
+    return Math.round((h * 3600 + mi * 60 + se) * 10) / 10;
+  }
+  app.post('/api/crr/admin/vainqueur', async (req, res) => {
+    const admin = estAdmin(req);
+    if (!admin) return res.status(403).json({ ok: false, error: 'Accès réservé.' });
+    const { rallye: rid, ss, temps } = req.body || {};
+    const r = store.rallyes[rid] || RALLYES.find(x => x.id === rid);
+    if (!r) return res.status(400).json({ ok: false, error: 'Rallye inconnu.' });
+    if (!(r.speciales || []).some(x => x.code === ss)) return res.status(400).json({ ok: false, error: 'Spéciale inconnue.' });
+    const sec = lireTemps(temps);
+    if (Number.isNaN(sec) || (sec != null && sec <= 0))
+      return res.status(400).json({ ok: false, error: 'Temps illisible. Exemple : 6:08.1 ou 1:06:08.1' });
+    // un rallye du fichier est d'abord copié dans les rallyes admin (comme pour les spéciales)
+    if (!store.rallyes[rid]) store.rallyes[rid] = Object.assign({}, r);
+    const cible = store.rallyes[rid];
+    cible.vainqueurs = Object.assign({}, cible.vainqueurs || {});
+    if (sec == null) delete cible.vainqueurs[ss]; else cible.vainqueurs[ss] = sec;
+    saveFile(); await sauverRallyesDb();
+    console.log(`CRR admin — ${admin} : meilleur temps ${ss} de ${rid} = ${sec == null ? '(effacé)' : sec + ' s'}`);
+    res.json({ ok: true, ss, vainqueur: sec });
   });
 
   // Effacer une spéciale saisie (pour corriger)
@@ -1159,7 +1251,7 @@ module.exports = function mountCRR(deps) {
   // Joker rallye au hasard (6 fois sur 10), en respectant la règle Talent caché.
   function jokerRallyeAuHasard(r, ec) {
     if (Math.random() >= 0.6) return null;
-    const cibles = ec.equipages.concat(['voiture']);
+    const cibles = ec.equipages.slice();   // jamais la voiture
     for (let essai = 0; essai < 20; essai++) {
       const joker = auHasard(E.JOKERS_RALLYE), cible = auHasard(cibles);
       let cout;

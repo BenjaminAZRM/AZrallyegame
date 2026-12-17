@@ -159,7 +159,7 @@ function calculerSpeciale(rallye, ecurie, jokers, ssIndex) {
   let somme = 0;
 
   // Joker rallye de l'écurie (0 ou 1), actif sur toutes les spéciales.
-  const jr = ecurie.jokerRallye || null;   // { joker, cible }  cible = id équipage ou 'voiture'
+  const jr = ecurie.jokerRallye || null;   // { joker, cible }  cible = id équipage (jamais la voiture)
 
   ecurie.equipages.forEach((eid, k) => {
     const eng = rallye.engages.find(x => x.id === eid);
@@ -168,11 +168,18 @@ function calculerSpeciale(rallye, ecurie, jokers, ssIndex) {
     const res = (resultats[eid] || {})[ss.code];
     if (res == null) { detail.push({ id: eid, classe: eng.classe, engages: nb, res: null, bm: 0 }); return; }
 
+    // Forfait : l'équipage n'a pas couru → 0 s, aucun joker (spéciale ou rallye) ne s'applique
+    if (res === 'Fo') {
+      detail.push({ id: eid, pilote: eng.pilote, classe: eng.classe, engages: nb,
+                    res, brut: 0, bmJk: 0, bm: 0, joker: null, jokerRallye: null });
+      return;
+    }
     const brut = bmBrut(res, nb);
     const jk = jokers.find(j => j.ss === ss.code && j.equipage === eid);
     let bm = jk
       ? appliquerJoker(jk.joker, res, nb, brut, [rallye.id, ecurie.user, ss.code, eid])
       : brut;
+    const bmJk = bm;   // après le joker spéciale, avant le joker rallye (affichage de l'impact)
 
     // Joker rallye ciblant CE pilote
     let jrJoker = null;
@@ -183,21 +190,21 @@ function calculerSpeciale(rallye, ecurie, jokers, ssIndex) {
 
     somme = r1(somme + bm);
     detail.push({ id: eid, pilote: eng.pilote, classe: eng.classe, engages: nb,
-                  res, brut, bm, joker: jk ? jk.joker : null, jokerRallye: jrJoker });
+                  res, brut, bmJk, bm, joker: jk ? jk.joker : null, jokerRallye: jrJoker });
   });
 
-  // Voiture : moyenne, puis joker rallye si la voiture est ciblée.
+  // Voiture : moyenne des équipages du modèle. Aucun joker ne s'applique à la voiture
+  // (un ancien joker rallye posé sur la voiture est ignoré).
   const dv = detailVoiture(rallye, ecurie.voiture, ss.code);
-  let bmVoit = dv.bm, jrVoit = null;
-  if (jr && jr.cible === 'voiture') {
-    jrVoit = jr.joker;
-    // abandon "plein" côté voiture = tous les équipages comptés ont abandonné (Ab)
-    const tousAb = dv.lignes.length > 0 && dv.lignes.every(l => l.res === 'Ab');
-    bmVoit = appliquerJokerRallye(jr.joker, dv.bm, tousAb);
-  }
+  const bmVoit = dv.bm, jrVoit = null;
 
   const delta = r1(somme + bmVoit);
-  const base = Number(ss.base) || 0;
+  // Classement final (code sans numéro « ES », ex. CF) : pas de temps de base,
+  // seuls les bonus/malus comptent (ils s'ajoutent au général comme sur une spéciale).
+  const finale = !/^ES\s*\d+$/i.test(String(ss.code || '').trim());
+  // Spéciale : meilleur temps réel (scratch) saisi en admin, sinon le temps calculé (km × 36 s).
+  const vainqueur = (rallye.vainqueurs || {})[ss.code];
+  const base = finale ? 0 : (vainqueur != null ? Number(vainqueur) : (Number(ss.base) || 0));
   return { code: ss.code, nom: ss.nom, base, detail,
            voiture: { modele: ecurie.voiture, bm: bmVoit, bmBrut: dv.bm, lignes: dv.lignes, jokerRallye: jrVoit },
            delta, temps: r1(base + delta) };
@@ -286,29 +293,24 @@ function validerJoker(rallye, ecurie, jokersPoses, joker, ssCode, equipageId, ma
 
 // ─── VALIDATION D'UN JOKER RALLYE ───────────────────────────────────────────────
 // joker  : un de JOKERS_RALLYE
-// cible  : un id d'équipage de l'écurie, ou 'voiture'
+// cible  : un id d'équipage de l'écurie (jamais la voiture)
 // Se pose avant l'ES1 (tant que l'écurie est ouverte). Un seul par écurie.
 function validerJokerRallye(rallye, ecurie, joker, cible, maintenant) {
   if (!JOKERS_RALLYE.includes(joker)) return { ok: false, error: 'Joker rallye inconnu.' };
   if (!ecurieOuverte(rallye, maintenant))
     return { ok: false, error: 'Le rallye a commencé : le joker rallye ne peut plus être posé.' };
 
-  // cible : soit la voiture, soit un des 3 équipages
-  let coutCible = null, classeCible = null;
-  if (cible === 'voiture') {
-    const v = (rallye.voitures || []).find(x => x.modele === ecurie.voiture);
-    coutCible = v ? v.cout : null;
-  } else {
-    if (!ecurie.equipages.includes(cible))
-      return { ok: false, error: 'La cible doit être un de tes 3 pilotes ou ta voiture.' };
-    const e = (rallye.engages || []).find(x => x.id === cible);
-    coutCible = e ? e.cout : null;
-    classeCible = e ? e.classe : null;
-  }
+  // cible : un des 3 équipages, jamais la voiture (règle du jeu)
+  if (cible === 'voiture')
+    return { ok: false, error: 'Le joker rallye se pose sur un de tes 3 pilotes, pas sur la voiture.' };
+  if (!ecurie.equipages.includes(cible))
+    return { ok: false, error: 'La cible doit être un de tes 3 pilotes.' };
+  const e = (rallye.engages || []).find(x => x.id === cible);
+  const coutCible = e ? e.cout : null;
 
   // Talent caché : uniquement sur une cible de coût 10.
   if (joker === 'talent' && coutCible !== 10)
-    return { ok: false, error: 'Talent caché ne peut se poser que sur un pilote ou une voiture de 10 crédits.' };
+    return { ok: false, error: 'Talent caché ne peut se poser que sur un pilote de 10 crédits.' };
 
   return { ok: true };
 }
