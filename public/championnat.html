@@ -92,6 +92,19 @@ body::before{
 .sc-tour{font-size:10px;color:#b6bcc4;text-transform:uppercase;letter-spacing:.14em;margin-bottom:6px}
 .sc-consigne{font-family:var(--font-titre);font-weight:700;text-transform:uppercase;letter-spacing:.02em;font-size:22px;color:var(--paper);margin-bottom:6px}
 .sc-sub{font-size:14px;line-height:1.55;color:var(--paper);margin:8px 0 22px}
+fieldset.conseil{border:1px solid #59616d;border-radius:12px;padding:8px 18px 16px;margin:14px 0 22px;min-width:0;text-align:left;font-size:.95rem;line-height:1.55;color:#e3e6ea}
+fieldset.conseil legend{margin-left:-4px;padding:3px 12px;border-radius:6px;background:var(--accent);color:#141414;font-family:var(--font-titre);font-weight:700;font-size:.74rem;line-height:1.4}
+fieldset.conseil b{color:#fff}
+fieldset.conseil{cursor:pointer}
+fieldset.conseil legend{padding:0;background:none}
+fieldset.conseil legend button{display:flex;align-items:center;position:relative;gap:6px;border:0;cursor:pointer;padding:2px 8px;border-radius:5px;background:var(--accent);color:#141414;font:inherit}
+fieldset.conseil legend button::after{content:"";width:5px;height:5px;border:solid #141414;border-width:0 1.5px 1.5px 0;transform:translateY(2px) rotate(-135deg);transition:transform .15s}
+fieldset.conseil legend button::before{content:"";position:absolute;inset:-9px -12px} /* zone de clic plus large que l'étiquette */
+fieldset.conseil legend button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+fieldset.conseil.reduit{border-color:transparent;padding-top:0;padding-bottom:0;margin-bottom:12px}
+fieldset.conseil.reduit .cs-corps{display:none}
+fieldset.conseil.reduit legend{margin-left:-18px}
+fieldset.conseil.reduit legend button::after{transform:translateY(-1px) rotate(45deg)}
 /* Voile sombre en haut de la photo : rend le titre et le conseil lisibles */
 .sc-voile{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(10,12,15,.9) 0,rgba(10,12,15,.84) 260px,rgba(10,12,15,.25) 460px)}
 .sc-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -679,6 +692,18 @@ function attachRulesEv(){
   }
 }
 
+// Briefing : un clic le réduit ou le rouvre, et le choix est retenu pour les écrans suivants
+function briefing(cle,html){
+  let reduit=false;try{reduit=localStorage.getItem('crr_briefing_'+cle)==='0';}catch(e){}
+  return `<fieldset class="conseil ${reduit?'reduit':''}" data-cle="${cle}"><legend><button type="button" aria-expanded="${!reduit}">Briefing</button></legend><div class="cs-corps">${html}</div></fieldset>`;
+}
+document.addEventListener('click',e=>{
+  const f=e.target.closest&&e.target.closest('fieldset.conseil');if(!f)return;
+  const reduit=f.classList.toggle('reduit');
+  f.querySelector('legend button').setAttribute('aria-expanded',String(!reduit));
+  try{localStorage.setItem('crr_briefing_'+f.dataset.cle,reduit?'0':'1');}catch(e){}
+});
+
 function rDraft(ro){
   const h=ro?(ST.draftHist||[])[ST.viewRound]:null;
   const round=ro?ST.viewRound:ST.draftRound;
@@ -726,7 +751,7 @@ function rDraft(ro){
   <div class="sc-draft-body">
     <div class="sc-tour">Tour ${round+1} / 3</div>
     <div class="sc-consigne">${consigne}</div>
-    <div class="sc-sub">${ro?"Choix verrouillé — il ne peut plus être modifié.":conseil}</div>
+    ${ro?`<div class="sc-sub">Choix verrouillé — il ne peut plus être modifié.</div>`:briefing('draft',conseil)}
     <div class="sc-cards">
       ${cards}
     </div>
@@ -903,7 +928,7 @@ function rLaunch(){
     </div>
     <div style="margin-bottom:24px;text-align:left">
       <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px">Choisis ta stratégie</div>
-      <div style="font-size:12.5px;line-height:1.55;color:#b6bcc4;margin-bottom:14px"><b style="color:#eceef1">Prudent&nbsp;:</b> tu roules moins vite, mais tu as plus de chances d'arriver au bout sans souci.<br><b style="color:#eceef1">Attaque&nbsp;:</b> tu gagnes du temps, mais gare à la crevaison, à la panne ou à l'abandon.</div>
+      ${briefing('strategie',`<b>Prudent&nbsp;:</b> tu roules moins vite, mais tu as plus de chances d'arriver au bout sans souci.<br><b>Attaque&nbsp;:</b> tu gagnes du temps, mais gare à la crevaison, à la panne ou à l'abandon.`)}
       <div style="display:flex;gap:6px" id="riskCards">${riskCards}</div>
     </div>
     <button id="launchBtn" ${!ST.riskLevel?"disabled":""} style="width:100%;background:${ST.riskLevel?"#dc2626":"#1f2937"};border:2px solid ${ST.riskLevel?"#ef4444":"#374151"};border-radius:12px;padding:14px;font-size:16px;font-weight:900;color:${ST.riskLevel?"#fff":"#4b5563"};cursor:${ST.riskLevel?"pointer":"not-allowed"};letter-spacing:.06em;text-transform:uppercase;${ST.riskLevel?"box-shadow:0 0 24px rgba(220,38,38,.5);":""}transition:all .2s">

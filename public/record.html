@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CHRONORALLYERACE — Contre-la-montre</title>
+<title>CHRONORALLYERACE — Temps Scratch</title>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css">
 <style>
@@ -38,22 +38,83 @@
   .setblock>label{display:block;font-size:.8rem;color:#c3c3cb;margin-bottom:5px}
   .setblock .ends{display:flex;justify-content:space-between;font-size:.68rem;color:#8a8a92;margin-top:3px}
   .val{flex:0 0 60px;text-align:right;font-weight:700;color:#fff;font-size:.85rem}
-  .pickbox{max-height:230px;overflow-y:auto;border:1px solid #2a2e38;border-radius:8px;margin-top:8px;background:#14171d}
-  .pickrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
-  .pickcol{flex:1 1 155px;min-width:0}
-  .pickcol h2{margin-top:0;white-space:normal}
-  .pickcol h2 .small{display:block;margin-top:2px}
-  .pick{padding:9px 11px;border-bottom:1px solid #21252e;font-size:.84rem;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
-  .pick:hover{background:#20242e}
-  .pick.sel{background:rgba(249,115,22,.18);border-left:3px solid var(--accent)}
-  .pick.used{opacity:.32;cursor:not-allowed;text-decoration:line-through}
-  .pick .stat{color:#8a8a92;font-size:.74rem;white-space:nowrap}
+  fieldset.conseil{border:1px solid #59616d;border-radius:12px;padding:8px 18px 16px;margin:14px 0 18px;min-width:0;text-align:left;font-size:.95rem;line-height:1.55;color:#e3e6ea}
+  fieldset.conseil legend{margin-left:-4px;padding:3px 12px;border-radius:6px;background:var(--accent);color:#141414;font-family:var(--font-titre);font-weight:700;font-size:.74rem;line-height:1.4}
+  fieldset.conseil b{color:#fff}
+  fieldset.conseil{cursor:pointer}
+  fieldset.conseil legend{padding:0;background:none}
+  fieldset.conseil legend button{display:flex;align-items:center;position:relative;gap:6px;border:0;cursor:pointer;padding:2px 8px;border-radius:5px;background:var(--accent);color:#141414;font:inherit}
+  fieldset.conseil legend button::after{content:"";width:5px;height:5px;border:solid #141414;border-width:0 1.5px 1.5px 0;transform:translateY(2px) rotate(-135deg);transition:transform .15s}
+  fieldset.conseil legend button::before{content:"";position:absolute;inset:-9px -12px} /* zone de clic plus large que l'étiquette */
+fieldset.conseil legend button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  fieldset.conseil.reduit{border-color:transparent;padding-top:0;padding-bottom:0;margin-bottom:12px}
+  fieldset.conseil.reduit .cs-corps{display:none}
+  fieldset.conseil.reduit legend{margin-left:-18px}
+  fieldset.conseil.reduit legend button::after{transform:translateY(-1px) rotate(45deg)}
+  .conseil .deux{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+  .conseil .deux b{display:block;font-family:var(--font-titre);font-size:1.05rem}
+  .conseil .fin{margin-top:10px;color:#b6bcc4}
+  @media(max-width:700px){fieldset.conseil:not(.reduit){padding:6px 14px 14px}.conseil .deux{grid-template-columns:1fr}}
+  .slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+  .slot{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--asphalt-2);border:1px solid var(--accent);border-radius:12px;padding:14px 16px;color:var(--paper);transition:background .18s,transform .12s;min-width:0}
+  .slot:hover{background:#1d2128;transform:translateY(-1px)}
+  .slot.ok{border-color:var(--line)}
+  .s-t{font-family:var(--font-titre);font-weight:600;font-size:.85rem;color:var(--accent)}
+  .s-n{font-weight:800;font-size:1.08rem;line-height:1.25;color:#fff}
+  .s-d{font-weight:400;font-size:.84rem;color:#b6bcc4}
+  html:has(dialog[open]){overflow:hidden}
+  .choix{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--asphalt);color:var(--paper);overflow-y:auto;overscroll-behavior:contain}
+  .cx-in{max-width:820px;margin:0 auto;padding:0 20px}
+  .cx-tete{position:sticky;top:0;z-index:2;isolation:isolate;overflow:hidden;background:var(--asphalt)}
+  .cx-tete>.bnr-img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;background-size:cover}
+  .cx-tete::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--asphalt) 0,rgba(14,16,19,.72) 55%,rgba(14,16,19,.45) 100%)}
+  .cx-tete .cx-in{padding-top:18px}
+  .cx-x{float:right;background:rgba(14,16,19,.7);color:#fff;font-size:.9rem;padding:9px 16px;border-radius:8px}
+  .cx-st{padding-top:52px}
+  .cx-st b{display:block;font-family:var(--font-titre);font-size:1.7rem;line-height:1.1;color:#fff}
+  .cx-st span{display:block;margin-top:5px;font-size:.98rem;color:#d5d9de}
+  .cx-tabs{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border-bottom:1px solid var(--line)}
+  .cx-tabs button{background:none;border-radius:0;border-bottom:3px solid transparent;margin-bottom:-1px;color:#b6bcc4;font-family:var(--font-titre);font-weight:600;font-size:1.15rem;padding:12px 0}
+  .cx-tabs button.on{color:#fff;border-bottom-color:var(--accent)}
+  .cx-corps{padding-top:10px;padding-bottom:24px}
+  .cx-liste{display:grid}
+  .cx{display:flex;align-items:baseline;justify-content:space-between;gap:16px;width:100%;min-width:0;text-align:left;background:none;border-bottom:1px solid #22272e;border-radius:0;padding:12px 10px;color:#fff}
+  .cx:last-child{border-bottom:0}
+  .cx b{font-size:1.1rem;font-weight:700;line-height:1.25}
+  .cx small{font-size:.92rem;font-weight:400;color:#a4abb5;text-align:right}
+  .drap{width:24px;height:18px;border-radius:3px;margin-right:12px;vertical-align:-3px;object-fit:cover}
+  .cx:disabled .drap{opacity:.35}
+  .per{font-family:var(--font-titre);font-weight:600;font-size:1.05rem;color:var(--accent-soft);white-space:nowrap}
+  .util{display:block}
+  .cx:disabled .per{color:#7d848e}
+  .cx.sel b{color:var(--accent)}
+  .cx:disabled{cursor:not-allowed}
+  .cx:disabled b{color:#6c737d;text-decoration:line-through}
+  .cx:disabled small{color:#7d848e}
+  @media(hover:hover){.cx:not(:disabled):hover{background:var(--asphalt-2)}.cx-tabs button:hover{color:#fff}}
+  .slot:focus-visible,.choix button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+  @media(max-width:700px){
+    .slot{padding:12px}
+    .s-n{font-size:.98rem}
+    .cx-in{padding:0 16px}
+    .cx-tete .cx-in{padding-top:12px}
+    .cx-st{padding-top:16px}
+    .cx-st b{font-size:1.25rem}.cx-st span{font-size:.88rem;margin-top:3px}
+    .cx-tabs{margin-top:10px}
+    .cx-tabs button{font-size:1.05rem;padding:10px 0}
+    .cx-corps{padding:4px 16px 16px}
+    .cx{display:block;position:relative;padding:5px 2px 5px 34px;min-height:46px}
+    .autos .cx{display:flex;align-items:center;padding-left:2px}
+    .autos .cx small{text-align:right;flex:none}
+    .autos .per{font-size:.98rem}
+    .cx .drap{position:absolute;left:0;top:14px;margin:0}
+    .cx b{display:block;font-size:.98rem;line-height:1.2}
+    .cx small{display:block;text-align:left;font-size:.82rem;line-height:1.2}
+  }
   .tyres{display:flex;gap:8px}
   .tyre{flex:1;padding:11px 6px;border-radius:10px;border:2px solid #2a2e38;background:#14171d;text-align:center;cursor:pointer;font-size:.8rem;font-weight:700}
   .tyre small{display:block;font-weight:400;color:#8a8a92;font-size:.68rem;margin-top:2px}
   .tyre small i{font-style:italic;opacity:.8}
-  .tyre .rh-plus{color:#6bbf9a;font-style:italic}
-  .tyre .rh-moins{color:#c98a5a;font-style:italic}
   .tyre.sel.tendre{border-color:#dc2626;background:#dc262622;color:#f87171}
   .tyre.sel.medium{border-color:#fbbf24;background:#fbbf2422;color:#fbbf24}
   .tyre.sel.dur{border-color:#38bdf8;background:#38bdf822;color:#38bdf8}
@@ -104,6 +165,50 @@
   .bnr-km small{font-size:.55rem;opacity:.85;margin-left:3px;font-weight:600}
   .bnr-badges{position:absolute;top:38px;right:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-end;z-index:2}
   .bnr-badges .surf,.bnr-badges .wx{margin:0;font-size:.64rem;font-weight:800;padding:2px 9px;background:rgba(8,10,14,.62);border:1px solid rgba(255,255,255,.22);text-shadow:0 1px 3px #000;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+  /* ── Écran d'accueil (screenHome) : photos des spéciales, parcours, classement ── */
+  #app:has(.th-hero){max-width:none;padding:0}
+  .th-hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:#0a0c0f}
+  .th-slides,.th-veil{position:absolute;inset:0}
+  .th-slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+  .th-slide.on{opacity:1}
+  .th-slide .bnr-img{width:100%;height:100%;background-size:cover}
+  .th-veil{background:linear-gradient(90deg,rgba(10,12,15,.9) 0,rgba(10,12,15,.66) 42%,rgba(10,12,15,.08) 78%),linear-gradient(0deg,rgba(10,12,15,.92) 0,rgba(10,12,15,0) 42%)}
+  .th-in{position:relative;max-width:1080px;margin:0 auto;padding:56px 24px;min-height:500px;display:flex;flex-direction:column;justify-content:center}
+  .th-rallye{font-family:var(--font-titre);font-weight:700;font-size:clamp(1.75rem,4.6vw,2.7rem);line-height:1.1;color:var(--accent);margin-bottom:20px}
+  .th-hero h1{font-family:var(--font-titre);font-weight:700;text-transform:uppercase;color:#fff;font-size:clamp(2.7rem,8vw,5rem);line-height:.95;margin:8px 0 18px}
+  .th-txt{max-width:48ch;font-size:1.02rem;line-height:1.55;color:#e3e6ea;margin-bottom:26px}
+  .th-txt b{color:#fff}
+  .th-cta{align-self:flex-start;background:var(--accent);color:#141414;font-family:var(--font-titre);font-size:1.08rem;padding:16px 34px;border-radius:10px;transition:background .18s,transform .12s}
+  .th-cta:hover{background:var(--accent-soft);transform:translateY(-1px)}
+  .th-cta:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .th-bas{max-width:1080px;margin:0 auto;padding:34px 24px 10px;display:grid;grid-template-columns:1fr 1fr;gap:44px}
+  .th-bas h2{margin:0 0 16px;font-size:1.15rem;color:#fff;letter-spacing:.02em}
+  .th-km{font-family:var(--font-titre);font-weight:700;font-size:2.3rem;line-height:1;color:#fff}
+  .th-km small{font-family:'Exo 2',sans-serif;font-weight:400;font-size:.95rem;color:#b6bcc4;margin-left:6px}
+  .th-surf{display:flex;gap:4px;margin:18px 0 10px}
+  .th-surf div{height:12px;border-radius:3px}
+  .th-leg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.88rem;color:#d5d9de}
+  .th-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}
+  .th-regle{margin-top:20px;font-size:.92rem;line-height:1.6;color:#b6bcc4;max-width:46ch}
+  .th-regle a{color:var(--accent-soft);white-space:nowrap}
+  .th-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+  .th-row .p{font-family:var(--font-titre);font-weight:700;color:var(--fog)}
+  .th-row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e3e6ea}
+  .th-row .t{font-variant-numeric:tabular-nums;font-weight:700;color:#fff;text-align:right}
+  .th-row .t span{font-weight:400;font-size:.82rem;color:#b6bcc4;margin-left:10px}
+  .th-row.first{padding:4px 0 14px}
+  .th-row.first .p{font-size:1.7rem;color:var(--accent)}
+  .th-row.first .n{font-size:1.1rem;font-weight:700;color:#fff}
+  .th-row.first .t{font-family:var(--font-titre);font-size:1.7rem}
+  .th-row.moi .n,.th-row.moi .p{color:var(--accent)}
+  .th-vide{font-size:1rem;line-height:1.6;color:#d5d9de;max-width:38ch}
+  @media(max-width:760px){
+    .th-in{padding:44px 20px 36px;min-height:0}
+    .th-veil{background:linear-gradient(0deg,rgba(10,12,15,.92) 0,rgba(10,12,15,.5) 45%,rgba(10,12,15,.72) 100%)}
+    .th-cta{align-self:stretch}
+    .th-bas{grid-template-columns:1fr;gap:38px;padding:28px 20px 6px}
+  }
+  @media(prefers-reduced-motion:reduce){.th-slide{transition:none}}
 </style>
 </head>
 <body>
@@ -219,6 +324,20 @@ function speedDesc(r){return r>=80?'très rapide':r>=65?'rapide':r>=55?'plutôt 
 function reliefDesc(b){return b>=70?'très cassante':b>=55?'cassante':b>=45?'moyenne':b>=30?'plutôt lisse':'lisse';}
 function tierOf(pts){if(pts>120)return{name:'Sortie de route',pen:30,col:'#dc2626'};if(pts>110)return{name:'Tête à queue',pen:20,col:'#f97316'};if(pts>ENG.accSeuil)return{name:'Tout droit',pen:10,col:'#fbbf24'};return{name:null,pen:0,col:'#6f6f78'};}
 const app=()=>document.getElementById('app');
+// Briefing : un clic le réduit ou le rouvre, et le choix est retenu pour les écrans suivants
+function briefing(cle,html){
+  let reduit=false;try{reduit=localStorage.getItem('crr_briefing_'+cle)==='0';}catch(e){}
+  return `<fieldset class="conseil ${reduit?'reduit':''}" data-cle="${cle}"><legend><button type="button" aria-expanded="${!reduit}">Briefing</button></legend><div class="cs-corps">${html}</div></fieldset>`;
+}
+document.addEventListener('click',e=>{
+  const f=e.target.closest&&e.target.closest('fieldset.conseil');if(!f)return;
+  const reduit=f.classList.toggle('reduit');
+  f.querySelector('legend button').setAttribute('aria-expanded',String(!reduit));
+  try{localStorage.setItem('crr_briefing_'+f.dataset.cle,reduit?'0':'1');}catch(e){}
+});
+
+// À chaque changement d'écran, on repart en haut de page (sans animation)
+function hautDePage(){window.scrollTo({top:0,left:0,behavior:'instant'});}
 function windowedBoard(entries){
   const n=entries.length;const leader=entries[0]?entries[0].value:0;const meIdx=entries.findIndex(e=>e.me);
   const show=new Set([0]);for(let i=meIdx-5;i<=meIdx+5;i++){if(i>=0&&i<n)show.add(i);}
@@ -241,22 +360,71 @@ function cumEntries(idx,myCum){
 
 /* ---------- ÉCRAN ACCUEIL ---------- */
 function screenHome(){
+  hautDePage();
+  const N=DATA.stages.length, km=DATA.stages.reduce((a,st)=>a+st.km,0);
+  // Répartition des surfaces (surface dominante de chaque spéciale)
+  const parts=[['asph','Asphalte','#8b95a3'],['terre','Terre','#c08a4a'],['neige','Neige','#bfe3f7']].map(([k,nom,col])=>{
+    const l=DATA.stages.filter(st=>st[k]===Math.max(st.asph,st.terre,st.neige));
+    return{nom,col,n:l.length,km:l.reduce((a,st)=>a+st.km,0)};
+  });
   app().innerHTML=`
-    
-    <div class="tag">Tour du monde</div>
-    <div class="card">
-      <p style="font-size:.9rem;margin-bottom:12px">Dispute un rallye regroupant <b>${DATA.stages.length} spéciales mythiques</b> du championnat du monde des rallyes. Fais les bons choix selon le profil de chaque spéciale et <b>aligne les temps scratch</b>.</p>
-      <p class="small" style="margin-bottom:12px">Tout est déterministe : mêmes choix → même temps. Le classement te compare aux autres joueurs déjà passés.</p>
-      <p class="small" style="margin-bottom:14px">Pilote : <b style="color:var(--accent)">${AZUSER}</b></p>
-      <button class="btn-primary" id="start">Démarrer le rallye</button>
+    <section class="th-hero">
+      <div class="th-slides" id="thSlides" aria-hidden="true"></div>
+      <div class="th-veil"></div>
+      <div class="th-in">
+        <h1>Temps<br>Scratch</h1>
+        <div class="th-rallye">Tour du monde</div>
+        <p class="th-txt">Dispute un rallye regroupant <b>${N} spéciales mythiques</b> du championnat du monde des rallyes. Fais les bons choix selon le profil de chaque spéciale et <b>aligne les temps scratch</b>.</p>
+        <button class="th-cta" id="start">Démarrer le rallye</button>
+      </div>
+    </section>
+    <div class="th-bas">
+      <section>
+        <h2>Le parcours</h2>
+        <div class="th-km">${km.toFixed(0)} km<small>en ${N} spéciales</small></div>
+        <div class="th-surf">${parts.map(p=>`<div style="flex:${p.km.toFixed(1)};background:${p.col}"></div>`).join('')}</div>
+        <div class="th-leg">${parts.map(p=>`<span><i style="background:${p.col}"></i>${p.nom} : ${p.n} spéciales</span>`).join('')}</div>
+        <p class="th-regle">Chaque équipage et chaque voiture ne servent qu'une seule fois. Aucun hasard : mêmes choix, même temps. <a href="/regles-temps-scratch.html">Lire les règles</a></p>
+      </section>
+      <section>
+        <h2>Classement</h2>
+        ${classementAccueil()}
+      </section>
     </div>
-    ${leaderboardCard(null)}
     <div class="foot">CHRONORALLYERACE — Simulation amateur, non officielle.</div>`;
   document.getElementById('start').onclick=()=>{ newGame(AZUSER); screenRoadbook(); };
+  diaporamaAccueil();
+}
+// Top 10 des meilleurs temps, plus la ligne du joueur s'il est au-delà
+function classementAccueil(){
+  const runs=Store.runs().slice().sort((a,b)=>a.total-b.total);
+  if(!runs.length)return `<p class="th-vide">Aucun temps enregistré pour l'instant. Le premier à finir le rallye fixe la référence.</p>`;
+  const ligne=(r,i)=>`<div class="th-row ${i===0?'first':''} ${r.name===AZUSER?'moi':''}"><span class="p">${i+1}</span><span class="n">${r.name}</span><span class="t">${fmtTime(r.total)}${i?`<span>+${fmtGapShort(r.total-runs[0].total)}</span>`:''}</span></div>`;
+  const moi=runs.findIndex(r=>r.name===AZUSER);
+  return runs.slice(0,10).map(ligne).join('')+(moi>9?ligne(runs[moi],moi):'');
+}
+// Les photos des spéciales défilent derrière le titre
+function diaporamaAccueil(){
+  const box=document.getElementById('thSlides'),slides={};let cur=-1;
+  function charger(i){
+    if(slides[i])return slides[i];
+    const d=document.createElement('div');d.className='th-slide';d.innerHTML=BANNERS[i]||'';box.appendChild(d);
+    return slides[i]=d;
+  }
+  function montrer(i){
+    const d=charger(i);void d.offsetWidth;
+    if(slides[cur])slides[cur].classList.remove('on');
+    d.classList.add('on');cur=i;
+    charger((i+1)%DATA.stages.length); // précharge la suivante
+  }
+  montrer(0);
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const timer=setInterval(()=>{ if(!box.isConnected){clearInterval(timer);return;} montrer((cur+1)%DATA.stages.length); },5000);
 }
 
 /* ---------- ÉCRAN SPÉCIALE ---------- */
 function screenRoadbook(){
+  hautDePage();
   const rows=DATA.stages.map((st,i)=>{
     const su=surfaceOf(st), w=weatherOf(st);
     return `<div class="rbbanner">
@@ -289,6 +457,7 @@ function screenRoadbook(){
 }
 
 function screenStage(){
+  hautDePage();
   const st=DATA.stages[G.idx];const surf=surfaceOf(st);const weather=weatherOf(st);
   let prog='';for(let i=0;i<DATA.stages.length;i++)prog+=`<span class="${i<G.idx?'done':i===G.idx?'cur':''}"></span>`;
   app().innerHTML=`
@@ -307,64 +476,65 @@ function screenStage(){
       </div>
     </div>
 
-    <div class="pickrow">
-      <div class="pickcol">
-        <h2>Équipage <span class="small" id="crewPick" style="color:#8a8a92">— à choisir</span></h2>
-        <div class="card" style="padding:10px">
-          <input type="text" id="crewSearch" placeholder="Rechercher...">
-          <div class="pickbox" id="crewList"></div>
-        </div>
+    ${briefing('scratch',`<div class="deux">
+        <p><b>Équipage</b>Il est noté à sa meilleure période, au sommet de sa carrière. Choisis celui qui était alors le plus fort sur ce type de route.</p>
+        <p><b>Voiture</b>Elle est notée face à ses rivales de la période indiquée. Une ancienne qui dominait peut valoir mieux qu'une récente.</p>
       </div>
-      <div class="pickcol">
-        <h2>Voiture <span class="small" id="carPick" style="color:#8a8a92">— à choisir</span></h2>
-        <div class="card" style="padding:10px">
-          <input type="text" id="carSearch" placeholder="Rechercher...">
-          <div class="pickbox" id="carList"></div>
-        </div>
-      </div>
+      <p class="fin">Chacun ne sert qu'une seule fois dans le rallye.</p>`)}
+    <div class="slots">
+      <button class="slot" type="button" id="slotCrew"></button>
+      <button class="slot" type="button" id="slotCar"></button>
     </div>
+    <dialog class="choix" id="choix" aria-label="Choix de l'équipage et de la voiture"></dialog>
 
     <h2>Pneu</h2>
+    ${briefing('pneus',`Sous la pluie, les gommes tendres s'usent moins vite : elles restent bonnes plus longtemps, alors que le dur perd de son mordant.`)}
     <div class="card">
       <div class="tyres" id="tyres"></div>
-      <div class="small" id="tyreInfo" style="margin-top:8px"></div>
     </div>
 
-    <h2>Rythme & réglages</h2>
+    <h2>Réglages</h2>
+    ${briefing('reglages',`Fais parler ta connaissance de la spéciale&nbsp;: plus tes réglages collent à son vrai profil, plus tu vas vite.`)}
     <div class="card">
-      <div class="row"><label>Rythme</label><input type="range" id="rythme" min="0" max="100" step="1" value="${G.sel.rythme}"></div>
+      <div class="setblock">
+        <label for="setRap">Transmission</label>
+        <input type="range" id="setRap" min="0" max="100" step="1" value="${G.sel.setupRap}">
+        <div class="ends"><span>Sinueux</span><span>Rapide</span></div>
+      </div>
+      <div class="setblock">
+        <label for="setBos">Suspension</label>
+        <input type="range" id="setBos" min="0" max="100" step="1" value="${G.sel.setupBos}">
+        <div class="ends"><span>Lisse</span><span>Bosselé</span></div>
+      </div>
+    </div>
+
+    <h2>Rythme</h2>
+    ${briefing('rythme',`<p>Plus tu attaques, plus tu vas vite, mais plus tu risques l'erreur de pilotage, qui te coûte du temps.</p><p class="fin">Sur la jauge, le trait blanc marque la limite. La zone hachurée est incertaine&nbsp;: elle est plus large avec un équipage peu fiable.</p>`)}
+    <div class="card">
+      <div class="setblock">
+        <input type="range" id="rythme" aria-label="Rythme" min="0" max="100" step="1" value="${G.sel.rythme}">
+        <div class="ends"><span>Prudent</span><span>Attaque</span></div>
+      </div>
       <div class="riskbox">
-        <div class="small" style="margin-bottom:6px">Risque d'accident</div>
+        <div class="small" style="margin-bottom:6px;color:#b6bcc4">Risque d'accident</div>
         <div class="gauge rgauge">
           <div id="riskSolid" class="rsolid"></div>
           <div id="riskHatch" class="rhatch"></div>
           <div id="riskSeuil" class="rseuil"></div>
         </div>
-        <div class="small" style="margin-top:6px;font-size:.68rem;color:#7a7a82">Le trait blanc = seuil d'erreur de pilotage. La zone hachurée est incertaine.</div>
       </div>
-      <div class="setblock">
-        <label>Transmission</label>
-        <input type="range" id="setRap" min="0" max="100" step="1" value="${G.sel.setupRap}">
-        <div class="ends"><span>Sinueux</span><span>Rapide</span></div>
-      </div>
-      <div class="setblock">
-        <label>Suspension</label>
-        <input type="range" id="setBos" min="0" max="100" step="1" value="${G.sel.setupBos}">
-        <div class="ends"><span>Lisse</span><span>Bosselé</span></div>
-      </div>
-      <div class="small">Règle au plus proche du caractère de la spéciale (tu n'as que la description, à toi de juger).</div>
     </div>
 
     <button class="btn-primary launch-btn" id="launch" disabled>
-      <span class="leds"><i data-k="crew"></i><i data-k="car"></i><i data-k="tyre"></i><i data-k="rythme"></i><i data-k="trans"></i><i data-k="susp"></i></span>
+      <span class="leds"><i data-k="crew"></i><i data-k="car"></i><i data-k="tyre"></i><i data-k="trans"></i><i data-k="susp"></i><i data-k="rythme"></i></span>
       <span id="launchLabel">Choisis un équipage et une voiture</span>
     </button>
     <div class="foot">Temps cumulé : ${fmtTime(G.cum)}</div>`;
 
   G.touched={tyre:false,rythme:false,trans:false,susp:false};
-  renderCrewList('');renderCarList('');renderTyres();
-  document.getElementById('crewSearch').oninput=e=>renderCrewList(e.target.value);
-  document.getElementById('carSearch').oninput=e=>renderCarList(e.target.value);
+  renderSlots();renderTyres();
+  document.getElementById('slotCrew').onclick=()=>ouvrirChoix('crew');
+  document.getElementById('slotCar').onclick=()=>ouvrirChoix('car');
   const bind=(id,key,tk)=>{const el=document.getElementById(id);el.oninput=()=>{G.sel[key]=+el.value;if(tk)G.touched[tk]=true;updateLaunch();if(id==='rythme')updateRisk();};};
   bind('rythme','rythme','rythme');bind('setRap','setupRap','trans');bind('setBos','setupBos','susp');
   document.getElementById('launch').onclick=launchStage;
@@ -372,43 +542,71 @@ function screenStage(){
 }
 
 function pilotKey(nom){return fmtPerson(nom.split(' - ')[0]);}
-function renderCrewList(filter){
-  const box=document.getElementById('crewList');const f=filter.toLowerCase();
-  box.innerHTML=DATA.crews.filter(c=>c.nom.toLowerCase().includes(f)).slice().sort((a,b)=>pilotKey(a.nom).localeCompare(pilotKey(b.nom),'fr')).map(c=>{
-    const used=G.usedCrews.has(c.nom);const sel=G.sel.crew&&G.sel.crew.nom===c.nom;
-    return `<div class="pick ${used?'used':''} ${sel?'sel':''}" data-crew="${c.nom.replace(/"/g,'&quot;')}">
-      <span>${fmtCrew(c.nom)}</span></div>`;
-  }).join('')||'<div class="pick" style="opacity:.5">Aucun résultat</div>';
-  box.querySelectorAll('.pick[data-crew]').forEach(el=>el.onclick=()=>{
-    const name=el.getAttribute('data-crew');if(G.usedCrews.has(name))return;
-    G.sel.crew=DATA.crews.find(c=>c.nom===name);renderCrewList(filter);
-    document.getElementById('crewPick').textContent='✓ '+fmtCrew(G.sel.crew.nom);document.getElementById('crewPick').style.color='#4ade80';
-    updateLaunch();updateRisk();
-  });
+// Les deux boutons de la page : ce qui est choisi, ou l'invitation à choisir
+function renderSlots(){
+  const c=G.sel.crew,v=G.sel.car;
+  const duo=c?c.nom.split(' - ').map(fmtPerson):null;
+  const html=(titre,l1,l2)=>`<span class="s-t">${titre}</span><span class="s-n">${l1}</span><span class="s-d">${l2}</span>`;
+  const sc=document.getElementById('slotCrew'),sv=document.getElementById('slotCar');
+  sc.classList.toggle('ok',!!c);sv.classList.toggle('ok',!!v);
+  sc.innerHTML=c?html('Équipage',duo[0],duo[1]):html('Équipage','Choisir',`${DATA.crews.length-G.usedCrews.size} disponibles`);
+  sv.innerHTML=v?html('Voiture',v.nom,v.cat):html('Voiture','Choisir',`${DATA.cars.length-G.usedCars.size} disponibles`);
 }
-function renderCarList(filter){
-  const box=document.getElementById('carList');const f=filter.toLowerCase();
-  box.innerHTML=DATA.cars.map((c,idx)=>({c,idx})).filter(o=>(o.c.nom+' '+o.c.cat).toLowerCase().includes(f)).map(({c,idx})=>{
-    const used=G.usedCars.has(idx);const sel=G.sel.carId===idx;
-    return `<div class="pick ${used?'used':''} ${sel?'sel':''}" data-id="${idx}">
-      <span>${c.nom}</span><span class="stat">${c.cat.split(' (')[0]}</span></div>`;
-  }).join('')||'<div class="pick" style="opacity:.5">Aucun résultat</div>';
-  box.querySelectorAll('.pick[data-id]').forEach(el=>el.onclick=()=>{
-    const idx=+el.getAttribute('data-id');if(G.usedCars.has(idx))return;
-    G.sel.car=DATA.cars[idx];G.sel.carId=idx;renderCarList(filter);
-    document.getElementById('carPick').textContent='✓ '+G.sel.car.nom+' ('+G.sel.car.cat.split(' (')[0]+')';document.getElementById('carPick').style.color='#4ade80';
-    updateLaunch();
+// Nationalité sportive de chaque pilote (affichage seulement, aucun effet sur les temps)
+const PILOTES={"fi": "Kalle Rovanperä|Tommi Mäkinen|Marcus Grönholm|Juha Kankkunen|Jari-Matti Latvala|Mikko Hirvonen|Esapekka Lappi|Harri Rovanperä|Teemu Suninen|Juho Hänninen|Toni Gardemeister|Jani Paasonen", "fr": "Sébastien Ogier|Sébastien Loeb|Didier Auriol|François Delecour|Adrien Fourmaux|Gilles Panizzi|Philippe Bugalski|Stéphane Sarrazin|Eric Camilli|Stéphane Lefebvre", "gb": "Colin McRae|Elfyn Evans|Richard Burns|Kris Meeke|Gus Greensmith", "ie": "Craig Breen|Joshua McErlean", "se": "Oliver Solberg|Kenneth Eriksson|Stig Blomqvist", "no": "Petter Solberg|Andreas Mikkelsen|Mads Østberg", "es": "Carlos Sainz|Dani Sordo|Jesús Puras", "be": "Thierry Neuville|François Duval|Freddy Loix", "lu": "Grégoire Munster", "ee": "Ott Tänak|Markko Märtin", "jp": "Takamoto Katsuta", "nz": "Hayden Paddon", "au": "Chris Atkinson", "cz": "Jan Kopecký", "it": "Gianluigi Galli", "de": "Armin Schwarz"};
+const NATION={};Object.entries(PILOTES).forEach(([c,l])=>l.split('|').forEach(n=>NATION[n]=c));
+// Drapeaux : flag-icons (licence MIT)
+const DRAPEAUX={"fi": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#fff\" d=\"M0 0h640v480H0z\"/><path fill=\"#002f6c\" d=\"M0 174.5h640v131H0z\"/><path fill=\"#002f6c\" d=\"M175.5 0h130.9v480h-131z\"/></svg>", "fr": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#002654\" d=\"M0 0h213.3v480H0z\"/><path fill=\"#fff\" d=\"M213.3 0h213.4v480H213.3z\"/><path fill=\"#ce1126\" d=\"M426.7 0H640v480H426.7z\"/></svg>", "gb": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#012169\" d=\"M0 0h640v480H0z\"/><path fill=\"#fff\" d=\"M0 0h80l560 420v60h-80L0 60Zm560 0h80v60L80 480H0v-60Z\"/><path fill=\"#c8102e\" d=\"M373.3 240 640 440v40L320 240ZM320 280 53.3 480H0l320-240ZM0 0l320 240h-53.3L0 40Zm586.7 0H640L320 240v-40Z\"/><path fill=\"#fff\" d=\"M240 0v480h160V0zM0 160v160h640V160z\"/><path fill=\"#c8102e\" d=\"M272 0v480h96V0zM0 192v96h640v-96z\"/></svg>", "ie": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><g fill-rule=\"evenodd\" stroke-width=\"1pt\"><path fill=\"#fff\" d=\"M0 0h640v480H0z\"/><path fill=\"#169b62\" d=\"M0 0h213.3v480H0z\"/><path fill=\"#ff883e\" d=\"M426.7 0H640v480H426.7z\"/></g></svg>", "se": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#005293\" d=\"M0 0h640v480H0z\"/><path fill=\"#fecb00\" d=\"M176 0v192H0v96h176v192h96V288h368v-96H272V0z\"/></svg>", "no": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#ba0c2f\" d=\"M0 0h640v480H0z\"/><path fill=\"#fff\" d=\"M180 0h120v480H180z\"/><path fill=\"#fff\" d=\"M0 180h640v120H0z\"/><path fill=\"#00205b\" d=\"M210 0h60v480h-60z\"/><path fill=\"#00205b\" d=\"M0 210h640v60H0z\"/></svg>", "be": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><g fill-rule=\"evenodd\" stroke-width=\"1pt\"><path fill=\"#000001\" d=\"M0 0h213.3v480H0z\"/><path fill=\"#ffd90c\" d=\"M213.3 0h213.4v480H213.3z\"/><path fill=\"#f31830\" d=\"M426.7 0H640v480H426.7z\"/></g></svg>", "lu": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#ed2939\" d=\"M0 0h640v160H0z\"/><path fill=\"#fff\" d=\"M0 160h640v160H0z\"/><path fill=\"#00a1de\" d=\"M0 320h640v160H0z\"/></svg>", "ee": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#0072ce\" d=\"M0 0h640v160H0z\"/><path fill=\"#000001\" d=\"M0 160h640v160H0z\"/><path fill=\"#fff\" d=\"M0 320h640v160H0z\"/></svg>", "jp": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><defs><clipPath id=\"a\"><path fill-opacity=\".7\" d=\"M-88 32h640v480H-88z\"/></clipPath></defs><g fill-rule=\"evenodd\" stroke-width=\"1pt\" clip-path=\"url(#a)\" transform=\"translate(88 -32)\"><path fill=\"#fff\" d=\"M-128 32h720v480h-720z\"/><circle cx=\"523.1\" cy=\"344.1\" r=\"194.9\" fill=\"#bc002d\" transform=\"translate(-168.4 8.6)scale(.76554)\"/></g></svg>", "nz": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 640 480\"><defs><g id=\"b\"><g id=\"a\"><path d=\"M0-.3v.5l1-.5z\"/><path d=\"M.2.3 0-.1l1-.2z\"/></g><use xlink:href=\"#a\" transform=\"scale(-1 1)\"/><use xlink:href=\"#a\" transform=\"rotate(72 0 0)\"/><use xlink:href=\"#a\" transform=\"rotate(-72 0 0)\"/><use xlink:href=\"#a\" transform=\"rotate(108)scale(1 -1)\"/></g></defs><path fill=\"#012169\" fill-rule=\"evenodd\" d=\"M0 0h640v480H0z\"/><g transform=\"translate(-111 36.1)scale(.66825)\"><use xlink:href=\"#b\" width=\"100%\" height=\"100%\" fill=\"#fff\" transform=\"translate(900 120)scale(45.4)\"/><use xlink:href=\"#b\" width=\"100%\" height=\"100%\" fill=\"#cc142b\" transform=\"matrix(30 0 0 30 900 120)\"/></g><g transform=\"rotate(82 525.2 114.6)scale(.66825)\"><use xlink:href=\"#b\" width=\"100%\" height=\"100%\" fill=\"#fff\" transform=\"rotate(-82 519 -457.7)scale(40.4)\"/><use xlink:href=\"#b\" width=\"100%\" height=\"100%\" fill=\"#cc142b\" transform=\"rotate(-82 519 -457.7)scale(25)\"/></g><g transform=\"rotate(82 525.2 114.6)scale(.66825)\"><use xlink:href=\"#b\" width=\"100%\" height=\"100%\" fill=\"#fff\" transform=\"rotate(-82 668.6 -327.7)scale(45.4)\"/><use xlink:href=\"#b\" width=\"100%\" height=\"100%\" fill=\"#cc142b\" transform=\"rotate(-82 668.6 -327.7)scale(30)\"/></g><g transform=\"translate(-111 36.1)scale(.66825)\"><use xlink:href=\"#b\" width=\"100%\" height=\"100%\" fill=\"#fff\" transform=\"translate(900 480)scale(50.4)\"/><use xlink:href=\"#b\" width=\"100%\" height=\"100%\" fill=\"#cc142b\" transform=\"matrix(35 0 0 35 900 480)\"/></g><path fill=\"#012169\" d=\"M0 0h320v240H0z\"/><path fill=\"#fff\" d=\"M0 0h40l280 210v30h-40L0 30Zm280 0h40v30L40 240H0v-30Z\"/><path fill=\"#c8102e\" d=\"M186.7 120 320 220v20L160 120ZM160 140 26.7 240H0l160-120ZM0 0l160 120h-26.7L0 20Zm293.3 0H320L160 120v-20Z\"/><path fill=\"#fff\" d=\"M120 0v240h80V0zM0 80v80h320V80z\"/><path fill=\"#c8102e\" d=\"M136 0v240h48V0zM0 96v48h320V96z\"/></svg>", "au": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#012169\" d=\"M0 0h640v480H0z\"/><path fill=\"#fff\" d=\"M0 0h40l280 210v30h-40L0 30Zm280 0h40v30L40 240H0v-30Z\"/><path fill=\"#e4002b\" d=\"M186.7 120 320 220v20L160 120ZM160 140 26.7 240H0l160-120ZM0 0l160 120h-26.7L0 20Zm293.3 0H320L160 120v-20Z\"/><path fill=\"#fff\" d=\"M120 0v240h80V0zM0 80v80h320V80z\"/><path fill=\"#e4002b\" d=\"M136 0v240h48V0zM0 96v48h320V96z\"/><path fill=\"#fff\" d=\"m527 396.7-20.5 2.6 2.2 20.5-14.8-14.4-14.7 14.5 2-20.5-20.5-2.4 17.3-11.2-10.9-17.5 19.6 6.5 6.9-19.5 7.1 19.4 19.5-6.7-10.7 17.6zm-3.7-117.2 2.7-13-9.8-9 13.2-1.5 5.5-12.1 5.5 12.1 13.2 1.5-9.8 9 2.7 13-11.6-6.6zm-104.1-60-20.3 2.2 1.8 20.3-14.4-14.5-14.8 14.1 2.4-20.3-20.2-2.7 17.3-10.8-10.5-17.5 19.3 6.8L387 178l6.7 19.3 19.4-6.3-10.9 17.3 17.1 11.2ZM623 186.7l-20.9 2.7 2.3 20.9-15.1-14.7-15 14.8 2.1-21-20.9-2.4 17.7-11.5-11.1-17.9 20 6.7 7-19.8 7.2 19.8 19.9-6.9-11 18zm-96.1-83.5-20.7 2.3 1.9 20.8-14.7-14.8-15.1 14.4 2.4-20.7-20.7-2.8 17.7-11L467 73.5l19.7 6.9 7.3-19.5 6.8 19.7 19.8-6.5-11.1 17.6zM234 385.7l-45.8 5.4 4.6 45.9-32.8-32.4-33 32.2 4.9-45.9-45.8-5.8 38.9-24.8-24-39.4 43.6 15 15.8-43.4 15.5 43.5 43.7-14.7-24.3 39.2 38.8 25.1Z\"/></svg>", "cz": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#fff\" d=\"M0 0h640v240H0z\"/><path fill=\"#d7141a\" d=\"M0 240h640v240H0z\"/><path fill=\"#11457e\" d=\"M360 240 0 0v480z\"/></svg>", "it": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><g fill-rule=\"evenodd\" stroke-width=\"1pt\"><path fill=\"#fff\" d=\"M0 0h640v480H0z\"/><path fill=\"#009246\" d=\"M0 0h213.3v480H0z\"/><path fill=\"#ce2b37\" d=\"M426.7 0H640v480H426.7z\"/></g></svg>", "de": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#ffce00\" d=\"M0 320h640v160H0z\"/><path fill=\"#000001\" d=\"M0 0h640v160H0z\"/><path fill=\"#d00\" d=\"M0 160h640v160H0z\"/></svg>", "es": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"><path fill=\"#aa151b\" d=\"M0 0h640v480H0z\"/><path fill=\"#f1bf00\" d=\"M0 120h640v240H0z\"/></svg>"};
+const PAYS={fi:'Finlande',fr:'France',gb:'Royaume-Uni',ie:'Irlande',se:'Suède',no:'Norvège',es:'Espagne',be:'Belgique',lu:'Luxembourg',ee:'Estonie',jp:'Japon',nz:'Nouvelle-Zélande',au:'Australie',cz:'Tchéquie',it:'Italie',de:'Allemagne'};
+function drapeau(c){return `<img class="drap" src="data:image/svg+xml,${encodeURIComponent(DRAPEAUX[c])}" alt="${PAYS[c]}">`;}
+const nationDe=c=>NATION[c.nom.split(' - ')[0]];
+// Écran de choix : une seule liste, équipages de A à Z ou voitures par marque (puis par période)
+function ouvrirChoix(quoi){
+  const dlg=document.getElementById('choix'),st=DATA.stages[G.idx],crew=quoi==='crew';
+  const ligne=(i,choisi,pris,nom,detail)=>`<button type="button" class="cx ${choisi?'sel':''}" data-id="${i}" ${pris>=0?'disabled':''}><b>${nom}</b><small>${detail}</small></button>`;
+  let lignes;
+  if(crew){
+    lignes=DATA.crews.map((c,i)=>({c,i})).sort((p,q)=>pilotKey(p.c.nom).localeCompare(pilotKey(q.c.nom),'fr')).map(({c,i})=>{
+      const [pilote,copilote]=c.nom.split(' - ').map(fmtPerson),pris=G.picks.findIndex(k=>k.crewIdx===i);
+      return ligne(i,G.sel.crew===c,pris,drapeau(nationDe(c))+pilote,pris>=0?'Utilisé en spéciale '+(pris+1):copilote);
+    });
+  }else{
+    const marque=c=>c.nom.split(' ')[0];
+    lignes=DATA.cars.map((c,i)=>({c,i})).sort((p,q)=>marque(p.c).localeCompare(marque(q.c),'fr')||p.c.cat.localeCompare(q.c.cat)||p.c.nom.localeCompare(q.c.nom,'fr')).map(({c,i})=>{
+      const pris=G.picks.findIndex(k=>k.carIdx===i);
+      return ligne(i,G.sel.carId===i,pris,c.nom,`<span class="per">${c.cat}</span>${pris>=0?`<span class="util">Utilisé en spéciale ${pris+1}</span>`:''}`);
+    });
+  }
+  dlg.innerHTML=`<div class="cx-tete">${BANNERS[G.idx]||''}<div class="cx-in">
+      <button type="button" class="cx-x" id="cxFermer">Fermer</button>
+      <div class="cx-st"><b>${st.nom}</b><span>${String(st.km).replace('.',',')} km, ${surfaceOf(st).txt.toLowerCase()}, ${weatherOf(st).txt.toLowerCase()}</span></div>
+      <div class="cx-tabs"><button type="button" class="${crew?'on':''}" data-q="crew">Équipage${G.sel.crew?' ✓':''}</button><button type="button" class="${crew?'':'on'}" data-q="car">Voiture${G.sel.car?' ✓':''}</button></div>
+    </div></div>
+    <div class="cx-in cx-corps">
+      <div class="cx-liste ${crew?'':'autos'}">${lignes.join('')}</div>
+    </div>`;
+  if(!dlg.open)dlg.showModal();
+  dlg.scrollTop=0;
+  const deja=dlg.querySelector('.cx.sel');if(deja)deja.scrollIntoView({block:'center'});
+  document.getElementById('cxFermer').onclick=()=>dlg.close();
+  dlg.querySelectorAll('.cx-tabs button').forEach(b=>b.onclick=()=>ouvrirChoix(b.dataset.q));
+  dlg.querySelectorAll('.cx').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.id;
+    if(crew)G.sel.crew=DATA.crews[i];else{G.sel.car=DATA.cars[i];G.sel.carId=i;}
+    renderSlots();updateLaunch();updateRisk();
+    // Enchaîne sur l'autre choix s'il manque, sinon retour à la spéciale
+    if(crew&&!G.sel.car)ouvrirChoix('car');
+    else if(!crew&&!G.sel.crew)ouvrirChoix('crew');
+    else dlg.close();
   });
 }
 function renderTyres(){
   const st=DATA.stages[G.idx];const box=document.getElementById('tyres');
-  const rainHint={tendre:['rh-plus','plus endurant sous la pluie'],medium:['rh-plus','plus endurant sous la pluie'],dur:['rh-moins','moins performant sous la pluie']};
   box.innerHTML=Object.keys(ENG.tyres).map(k=>{
-    const t=ENG.tyres[k];const sel=G.sel.tyre===k;const[cls,txt]=rainHint[k];
-    return `<div class="tyre ${k} ${sel?'sel':''}" data-tyre="${k}">${t.label}<small>usure dès ≈ ${t.seuil} km <i>(sur le sec)</i><br><span class="${cls}">${txt}</span></small></div>`;
+    const t=ENG.tyres[k];const sel=G.sel.tyre===k;
+    return `<div class="tyre ${k} ${sel?'sel':''}" data-tyre="${k}">${t.label}<small>usure dès ≈ ${t.seuil} km <i>(sur le sec)</i></small></div>`;
   }).join('');
   box.querySelectorAll('.tyre').forEach(el=>el.onclick=()=>{G.sel.tyre=el.getAttribute('data-tyre');G.touched.tyre=true;renderTyres();updateLaunch();});
-  document.getElementById('tyreInfo').textContent="Sous la pluie, les gommes tendres s'usent moins vite : elles restent bonnes plus longtemps, alors que le dur perd de son mordant.";
 }
 function updateRisk(){
   const solid=document.getElementById('riskSolid');if(!solid)return;
@@ -460,6 +658,7 @@ function provisionalRank(stageIdx,cum){
 }
 
 function screenResult(r){
+  hautDePage();
   const last=G.idx===DATA.stages.length-1;
   const sEnt=stageEntries(G.idx,r.stageTime);
   const cEnt=cumEntries(G.idx,G.cum);
@@ -487,18 +686,8 @@ function finishGame(){
   Store.addRun({name:G.name,total:G.cum,splits:G.splits.slice(),date:Date.now()},G.picks.slice());
   screenFinal();
 }
-function leaderboardCard(meTotal){
-  const runs=Store.runs().slice().sort((a,b)=>a.total-b.total).slice(0,10);
-  if(runs.length===0)return `<h2>Classement</h2><div class="card"><div class="small">Aucun temps enregistré pour l'instant. Sois le premier !</div></div>`;
-  const leadT=runs[0]?runs[0].total:0;
-  let rows='';runs.forEach((r,i)=>{
-    const me=meTotal!==null&&Math.abs(r.total-meTotal)<0.05;
-    const gap=i===0?'':`<span class="small" style="color:#8a8a92;margin-left:8px">+${fmtGapShort(r.total-leadT)}</span>`;
-    rows+=`<div class="lb ${me?'me':''}"><span>${i+1}. ${r.name}</span><b>${fmtTime(r.total)}${gap}</b></div>`;
-  });
-  return `<h2>Classement — meilleurs temps</h2><div class="card" style="padding:6px 14px">${rows}</div>`;
-}
 function screenFinal(){
+  hautDePage();
   const runs=Store.runs().slice().sort((a,b)=>a.total-b.total);
   const myIdx=runs.findIndex(r=>r.name===G.name);   // une seule ligne conservée par joueur
   const myBest=myIdx>=0?runs[myIdx].total:G.cum;
