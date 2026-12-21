@@ -89,9 +89,11 @@ body::before{
 .pbar.sc-pb-cur{box-shadow:0 0 10px rgba(249,115,22,.6)}
 .pbar.sc-pb-todo{background:#1f2937}
 .sc-draft-body{padding:22px 20px 40px;max-width:900px;margin:0 auto}
-.sc-tour{font-size:10px;color:var(--fog);text-transform:uppercase;letter-spacing:.14em;margin-bottom:6px}
+.sc-tour{font-size:10px;color:#b6bcc4;text-transform:uppercase;letter-spacing:.14em;margin-bottom:6px}
 .sc-consigne{font-family:var(--font-titre);font-weight:700;text-transform:uppercase;letter-spacing:.02em;font-size:22px;color:var(--paper);margin-bottom:6px}
-.sc-sub{font-size:13.5px;line-height:1.55;color:var(--paper);background:rgba(18,21,26,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--radius);padding:11px 16px;margin:10px 0 20px}
+.sc-sub{font-size:14px;line-height:1.55;color:var(--paper);margin:8px 0 22px}
+/* Voile sombre en haut de la photo : rend le titre et le conseil lisibles */
+.sc-voile{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(10,12,15,.9) 0,rgba(10,12,15,.84) 260px,rgba(10,12,15,.25) 460px)}
 .sc-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .sc-dc{position:relative;display:flex;flex-direction:column;background:rgba(18,21,26,.82);border:1px solid var(--line);border-radius:var(--radius);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:18px 20px 16px;cursor:pointer;overflow:hidden;min-height:112px;transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
 .sc-dc::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .18s ease}
@@ -720,6 +722,7 @@ function rDraft(ro){
     <div style="display:flex;gap:5px">${bars}</div>
     ${tags.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${tags.join("")}</div>`:""}
   </div>
+  <div class="sc-voile" aria-hidden="true"></div>
   <div class="sc-draft-body">
     <div class="sc-tour">Tour ${round+1} / 3</div>
     <div class="sc-consigne">${consigne}</div>
