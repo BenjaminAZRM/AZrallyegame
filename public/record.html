@@ -136,7 +136,6 @@ fieldset.conseil legend button:focus-visible{outline:2px solid #fff;outline-offs
   .rbkm2{font-weight:500;font-size:.72rem;opacity:.85;margin-left:6px}
   .rbrally2{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;opacity:.85;text-shadow:0 1px 4px #000}
   .meta{color:#9aa0aa;font-size:.8rem;margin-top:6px}
-  .big-time{font-size:2.1rem;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
   .gauge{height:10px;background:#0f1115;border-radius:6px;overflow:hidden;margin-top:6px;border:1px solid #2a2e38}
   .gauge>div{height:100%;border-radius:6px;transition:width .3s}
   .riskbox{margin:8px 0 12px}
@@ -144,9 +143,6 @@ fieldset.conseil legend button:focus-visible{outline:2px solid #fff;outline-offs
   .rsolid{position:absolute;top:0;bottom:0;left:0;border-radius:6px 0 0 6px;background:linear-gradient(90deg,#22a34a,#4ade80)}
   .rhatch{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,#4ade80 0 5px,#14532d 5px 10px)}
   .rseuil{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 5px #000;z-index:3}
-  .pill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.78rem;font-weight:800}
-  .lb{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid #2a2e38;font-size:.85rem}
-  .lb.me{color:#a78bfa;font-weight:800}
   .prog{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
   .prog span{flex:1;min-width:14px;height:6px;border-radius:3px;background:#2a2e38}
   .prog span.done{background:var(--accent)}.prog span.cur{background:#fff}
@@ -209,6 +205,48 @@ fieldset.conseil legend button:focus-visible{outline:2px solid #fff;outline-offs
     .th-bas{grid-template-columns:1fr;gap:38px;padding:28px 20px 6px}
   }
   @media(prefers-reduced-motion:reduce){.th-slide{transition:none}}
+  /* ── Résultat d'une spéciale (screenResult) ── */
+  #app:has(.rs){max-width:none;padding:0}
+  .rs-fond{position:fixed;inset:0;z-index:-1;background:#0a0c0f}
+  .rs-fond .bnr-img{width:100%;height:100%;background-size:cover}
+  .rs-fond::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,15,.62) 0,rgba(10,12,15,.42) 45%,rgba(10,12,15,.72) 100%)}
+  .rs{position:relative;max-width:980px;margin:0 auto;padding:36px 24px 28px}
+  .rs-num{font-family:var(--font-titre);font-weight:600;color:var(--accent-soft);text-shadow:0 1px 8px #000}
+  .rs h1{font-family:var(--font-titre);font-weight:700;text-transform:none;font-size:clamp(1.6rem,4.4vw,2.5rem);line-height:1.1;color:#fff;margin:4px 0;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+  .rs-lieu{color:#e3e6ea;text-shadow:0 1px 8px #000}
+  .rs-temps{font-family:var(--font-titre);font-weight:700;font-size:clamp(4rem,15vw,8rem);line-height:1;color:#fff;font-variant-numeric:tabular-nums;margin:26px 0 8px;text-shadow:0 4px 30px rgba(0,0,0,.75)}
+  .rs-verdict{font-size:1.15rem;font-weight:600;color:#fff;text-shadow:0 1px 8px #000}
+  .rs-verdict.scratch{font-family:var(--font-titre);font-weight:700;font-size:1.7rem;color:var(--accent)}
+  .rs-faute{display:inline-block;margin-top:14px;padding:9px 14px;border:1px solid;border-radius:8px;background:rgba(10,12,15,.82);color:#e3e6ea;font-size:.95rem}
+  .rs-faute b{margin-right:6px}
+  .rs-choix{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:18px;color:#e3e6ea;font-size:1rem;text-shadow:0 1px 8px #000}
+  .rs-tabs{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:34px;align-items:start}
+  .rs-tabs section{background:rgba(14,16,19,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:12px;padding:16px 18px 8px;min-width:0}
+  .rs-tabs h2{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;font-size:1.1rem;color:#fff;letter-spacing:.02em}
+  .rs-tabs h2 span{font-size:.95rem;text-transform:none;color:var(--accent-soft)}
+  .rs-tabs .th-row{padding:9px 0}
+  .rs-tabs .th-row:last-child{border-bottom:0}
+  .rs-onglets{display:none}
+  .rs-liste.complet{max-height:52vh;overflow-y:auto;overscroll-behavior:contain;position:relative;padding-right:8px}
+  .rs-tout{display:block;width:100%;background:none;color:var(--accent-soft);font-size:.92rem;font-weight:600;padding:11px 0;border-top:1px solid var(--line);border-radius:0}
+  .rs-tout:hover{color:#fff}
+  .rs-saut{text-align:center;color:#8b929c;line-height:1.2;padding:2px 0 6px;border-bottom:1px solid var(--line)}
+  .rs-suite{position:absolute;right:24px;top:196px}
+  .rs-suite .th-cta{box-shadow:0 8px 30px rgba(0,0,0,.55)}
+  @media(max-width:760px){
+    .rs{padding:22px 16px 0}
+    .rs-temps{margin-top:18px}
+    .rs-onglets{display:grid;grid-template-columns:1fr 1fr;margin-top:24px;background:rgba(14,16,19,.82);border-radius:12px 12px 0 0;border-bottom:1px solid var(--line)}
+    .rs-onglets button{background:none;border-radius:0;border-bottom:3px solid transparent;margin-bottom:-1px;color:#b6bcc4;font-family:var(--font-titre);font-weight:600;font-size:1.02rem;padding:13px 0 10px}
+    .rs-onglets button.on{color:#fff;border-bottom-color:var(--accent)}
+    .rs-onglets span{color:var(--accent-soft);margin-left:4px}
+    .rs-tabs{display:block;margin-top:0}
+    .rs-tabs section{display:none;padding:6px 14px;border-radius:0 0 12px 12px}
+    .rs-tabs section.actif{display:block}
+    .rs-tabs h2{display:none}
+    .rs-suite{position:sticky;top:auto;right:auto;bottom:0;margin:0 -16px;padding:22px 16px 14px;background:linear-gradient(0deg,rgba(10,12,15,.95) 55%,rgba(10,12,15,0))}
+    .rs-suite .th-cta{width:100%}
+  }
 </style>
 </head>
 <body>
@@ -338,16 +376,35 @@ document.addEventListener('click',e=>{
 
 // À chaque changement d'écran, on repart en haut de page (sans animation)
 function hautDePage(){window.scrollTo({top:0,left:0,behavior:'instant'});}
-function windowedBoard(entries){
-  const n=entries.length;const leader=entries[0]?entries[0].value:0;const meIdx=entries.findIndex(e=>e.me);
-  const show=new Set([0]);for(let i=meIdx-5;i<=meIdx+5;i++){if(i>=0&&i<n)show.add(i);}
-  const idxs=[...show].sort((a,b)=>a-b);let html='',prev=-1;
-  idxs.forEach(i=>{
-    if(i-prev>1)html+=`<div class="lb" style="opacity:.35;justify-content:center">⋯</div>`;
-    const e=entries[i];const gap=i===0?'':`<span class="small" style="color:#8a8a92;margin-left:8px">+${fmtGapShort(e.value-leader)}</span>`;
-    html+=`<div class="lb ${e.me?'me':''}"><span>${i+1}. ${e.name}</span><b>${fmtTime(e.value)}${gap}</b></div>`;prev=i;
+function rang(n){return n+(n===1?'er':'e');}
+const ligneClassement=(e,i,leader)=>`<div class="th-row ${e.me?'moi':''}"><span class="p">${i+1}</span><span class="n">${e.name}</span><span class="t">${fmtTime(e.value)}${i?`<span>+${fmtGapShort(e.value-leader)}</span>`:''}</span></div>`;
+// Classement resserré : la tête (« tete » premiers), puis le joueur et les 2 qui l'entourent de chaque côté.
+// Au-delà, un bouton ouvre le classement complet, qui défile dans son cadre.
+function classement(entries,tete){
+  const n=entries.length,meIdx=entries.findIndex(e=>e.me),show=new Set();
+  for(let i=0;i<Math.min(tete,n);i++)show.add(i);
+  for(let i=meIdx-2;i<=meIdx+2;i++)if(i>=0&&i<n)show.add(i);
+  let html='',prev=-1;
+  [...show].sort((a,b)=>a-b).forEach(i=>{
+    if(i-prev>1)html+='<div class="rs-saut">…</div>';
+    html+=ligneClassement(entries[i],i,entries[0].value);prev=i;
   });
-  return html;
+  return `<div class="rs-liste">${html}</div>`+(show.size<n?`<button type="button" class="rs-tout">Voir les ${n} joueurs</button>`:'');
+}
+// Onglets (téléphone) et boutons « Voir les … joueurs » ; listes = les classements complets, dans l'ordre des panneaux
+function brancherPanneaux(listes){
+  const secs=[...document.querySelectorAll('.rs-tabs section')],ongs=[...document.querySelectorAll('.rs-onglets button')];
+  ongs.forEach((o,k)=>o.onclick=()=>{ongs.forEach((x,i)=>{x.classList.toggle('on',i===k);x.setAttribute('aria-pressed',String(i===k));});secs.forEach((x,i)=>x.classList.toggle('actif',i===k));});
+  secs.forEach((sec,k)=>{
+    const b=sec.querySelector('.rs-tout'),l=sec.querySelector('.rs-liste');if(!b)return;
+    const court=l.innerHTML,texte=b.textContent;
+    b.onclick=()=>{
+      const ouvert=l.classList.toggle('complet');
+      l.innerHTML=ouvert?listes[k].map((e,i)=>ligneClassement(e,i,listes[k][0].value)).join(''):court;
+      b.textContent=ouvert?'Réduire':texte;
+      const moi=l.querySelector('.moi');if(ouvert&&moi)l.scrollTop=moi.offsetTop-l.clientHeight/2;
+    };
+  });
 }
 function stageEntries(idx,myTime){
   const arr=Store.runs().filter(r=>r.name!==G.name&&r.splits.length>idx).map(r=>({name:r.name,value:r.splits[idx],me:false}));
@@ -663,18 +720,26 @@ function screenResult(r){
   const sEnt=stageEntries(G.idx,r.stageTime);
   const cEnt=cumEntries(G.idx,G.cum);
   const sPos=sEnt.findIndex(e=>e.me)+1, cPos=cEnt.findIndex(e=>e.me)+1;
+  const N=DATA.stages.length;
+  const verdict=sEnt.length===1?'Premier temps enregistré sur cette spéciale':sPos===1?'Temps scratch !':`${rang(sPos)} temps sur ${sEnt.length}, à ${fmtGapShort(r.stageTime-sEnt[0].value)} du scratch`;
   app().innerHTML=`
-    <div class="card">
-      <div class="small">${r.st.rallye} · ${r.st.nom} (${r.st.km.toFixed(1)} km)</div>
-      <div class="big-time">${fmtTime(r.stageTime)}</div>
-      ${r.tier.pen>0?`<div style="margin-top:10px"><span class="pill" style="background:${r.tier.col}22;color:${r.tier.col}">⚠ ${r.tier.name} +${r.tier.pen}s</span></div>`:''}
-      <div class="small" style="margin-top:10px">${r.crew.nom.split(' - ')[0]} · ${r.car.nom} · ${ENG.tyres[r.tyre].label}</div>
-    </div>
-    <h2>Classement de la spéciale — ${sPos}${sPos===1?'er':'e'} sur ${sEnt.length}</h2>
-    <div class="card" style="padding:6px 14px">${windowedBoard(sEnt)}</div>
-    <h2>Classement général — ${cPos}${cPos===1?'er':'e'} sur ${cEnt.length}</h2>
-    <div class="card" style="padding:6px 14px">${windowedBoard(cEnt)}</div>
-    <button class="btn-primary" id="next">${last?'Voir le classement final':'Spéciale suivante'}</button>`;
+    <div class="rs-fond" aria-hidden="true">${BANNERS[G.idx]||''}</div>
+    <div class="rs">
+      <div class="rs-num">Spéciale ${G.idx+1} sur ${N}</div>
+      <h1>${r.st.nom}</h1>
+      <div class="rs-lieu">${r.st.rallye}, ${String(r.st.km).replace('.',',')} km</div>
+      <div class="rs-temps">${fmtTime(r.stageTime)}</div>
+      <div class="rs-verdict ${sEnt.length>1&&sPos===1?'scratch':''}">${verdict}</div>
+      ${r.tier.pen>0?`<div class="rs-faute" style="border-color:${r.tier.col}"><b style="color:${r.tier.pen>=30?'#f87171':r.tier.col}">${r.tier.name}</b> Pénalité de ${r.tier.pen} s, comprise dans ton temps</div>`:''}
+      <div class="rs-choix"><span>${r.crew.nom.split(' - ').map(x=>x.split(' ').slice(1).join(' ')).join(' / ')}</span><span>${r.car.nom}</span></div>
+      <div class="rs-onglets"><button type="button" class="on" aria-pressed="true">Spéciale <span>${rang(sPos)}</span></button><button type="button" aria-pressed="false">Général <span>${rang(cPos)}</span></button></div>
+      <div class="rs-tabs">
+        <section class="actif"><h2>Spéciale <span>${rang(sPos)} sur ${sEnt.length}</span></h2>${classement(sEnt,1)}</section>
+        <section><h2>Général <span>${rang(cPos)} sur ${cEnt.length}</span></h2>${classement(cEnt,1)}</section>
+      </div>
+      <div class="rs-suite"><button class="th-cta" id="next">${last?'Voir le classement final':'Spéciale suivante'}</button></div>
+    </div>`;
+  brancherPanneaux([sEnt,cEnt]);
   document.getElementById('next').onclick=()=>{
     if(last){finishGame();}
     else{G.idx++;G.sel={crew:null,car:null,carId:null,tyre:null,rythme:55,setupRap:50,setupBos:50};screenStage();}
@@ -683,42 +748,43 @@ function screenResult(r){
 
 /* ---------- FIN ---------- */
 function finishGame(){
+  const avant=Store.runs().find(x=>x.name===G.name);G.recordAvant=avant?avant.total:null; // record du joueur avant cette partie
   Store.addRun({name:G.name,total:G.cum,splits:G.splits.slice(),date:Date.now()},G.picks.slice());
   screenFinal();
 }
 function screenFinal(){
   hautDePage();
-  const runs=Store.runs().slice().sort((a,b)=>a.total-b.total);
-  const myIdx=runs.findIndex(r=>r.name===G.name);   // une seule ligne conservée par joueur
-  const myBest=myIdx>=0?runs[myIdx].total:G.cum;
-  const isPB=G.cum<=myBest+0.05;                     // la partie qui vient d'être jouée est la meilleure conservée
-  const leadT=runs[0]?runs[0].total:0;
-  let rows='';runs.forEach((r,i)=>{const me=i===myIdx;const gap=i===0?'':`<span class="small" style="color:#8a8a92;margin-left:8px">+${fmtGapShort(r.total-leadT)}</span>`;rows+=`<div class="lb ${me?'me':''}"><span>${i+1}. ${r.name}</span><b>${fmtTime(r.total)}${gap}</b></div>`;});
+  const ent=Store.runs().map(x=>({name:x.name,value:x.total,me:x.name===G.name})).sort((a,b)=>a.value-b.value);
+  const pos=ent.findIndex(e=>e.me)+1,n=ent.length,record=ent[pos-1].value,avant=G.recordAvant;
+  const isPB=avant===null||G.cum<avant;               // un seul temps gardé par joueur : le meilleur
+  const ecart=pos>1?`, à ${fmtGapShort(record-ent[0].value)} du premier`:'';
+  const verdict=!isPB?`Ton record tient toujours : ${fmtTime(record)}`:pos===1&&n>1?'Tu prends la tête du classement !':avant!==null?`Nouveau record personnel, ${fmtGapShort(avant-G.cum)} de mieux`:n===1?'Premier temps enregistré sur ce rallye':'Ton premier temps est enregistré';
+  const fautes=G.results.filter(r=>r.tier.pen>0),perdu=fautes.reduce((a,r)=>a+r.tier.pen,0);
+  let scratchs=0;
+  const speciales=G.results.map((r,i)=>{
+    const autres=Store.runs().filter(x=>x.name!==G.name&&x.splits.length>i).map(x=>x.splits[i]);
+    const p=autres.filter(t=>t<r.stageTime-0.0001).length+1;if(p===1&&autres.length)scratchs++;
+    return `<div class="th-row ${p===1&&autres.length?'moi':''}"><span class="p">${i+1}</span><span class="n">${r.st.nom}</span><span class="t">${fmtTime(r.stageTime)}<span>${rang(p)}</span></span></div>`;
+  }).join('');
   app().innerHTML=`
-    <div class="brand"><span class="az">Rallye</span> <span class="r">terminé</span></div>
-    <div class="card" style="text-align:center;margin-top:12px">
-      <div class="small">${G.name} — ${isPB?'temps total':'meilleur temps conservé'}</div>
-      <div class="big-time">${fmtTime(myBest)}</div>
-      ${isPB?'':`<div class="small" style="margin-top:4px">Cette partie : ${fmtTime(G.cum)}</div>`}
-      <div style="margin-top:8px"><span class="pill" style="background:#fbbf2422;color:#fbbf24">${myIdx+1}${myIdx===0?'er':'e'} sur ${runs.length}</span></div>
-    </div>
-    <h2>Classement final — meilleur temps par joueur (${runs.length})</h2>
-    <div class="card" style="padding:6px 14px;max-height:55vh;overflow-y:auto">${rows}</div>
-    <button class="btn-primary" id="replay">Rejouer</button>
-    <button class="btn-ghost" id="splits" style="width:100%;margin-top:8px">Voir mes temps par spéciale</button>
-    <div class="foot">CHRONORALLYERACE — Simulation amateur, non officielle.</div>`;
+    <div class="rs-fond" aria-hidden="true"><div class="th-slides" id="thSlides"></div></div>
+    <div class="rs">
+      <div class="rs-num">Rallye terminé</div>
+      <h1>Tour du monde</h1>
+      <div class="rs-lieu">${DATA.stages.length} spéciales, ${DATA.stages.reduce((a,st)=>a+st.km,0).toFixed(0)} km</div>
+      <div class="rs-temps">${fmtTime(G.cum)}</div>
+      <div class="rs-verdict ${isPB&&pos===1&&n>1?'scratch':''}">${verdict}</div>
+      <div class="rs-choix"><span>${rang(pos)} sur ${n}${ecart}</span>${scratchs?`<span>${scratchs} temps scratch</span>`:''}<span>${fautes.length?`${fautes.length} erreur${fautes.length>1?'s':''} de pilotage, ${perdu} s perdues`:'Aucune erreur de pilotage'}</span></div>
+      <div class="rs-onglets"><button type="button" class="on" aria-pressed="true">Classement <span>${rang(pos)}</span></button><button type="button" aria-pressed="false">Tes spéciales</button></div>
+      <div class="rs-tabs">
+        <section class="actif"><h2>Classement final <span>${rang(pos)} sur ${n}</span></h2>${classement(ent,10)}</section>
+        <section><h2>Tes spéciales <span>cette partie</span></h2><div class="rs-liste">${speciales}</div></section>
+      </div>
+      <div class="rs-suite"><button class="th-cta" id="replay">Rejouer</button></div>
+    </div>`;
+  brancherPanneaux([ent]);
+  diaporamaAccueil();
   document.getElementById('replay').onclick=()=>Store.load().then(screenHome);
-  document.getElementById('splits').onclick=()=>{
-    let h='<h2>Mes spéciales</h2><div class="card" style="padding:6px 14px">';
-    G.results.forEach((r,i)=>{
-      const times=Store.runs().filter(x=>x.name!==G.name&&x.splits.length>i).map(x=>x.splits[i]);
-      const y=times.length;const pos=times.filter(t=>t<r.stageTime-0.0001).length+1;
-      h+=`<div class="lb"><span>${i+1}. ${r.st.nom}</span><b>${fmtTime(r.stageTime)} <span class="small" style="color:#a78bfa">${pos}ᵉ/${y}</span></b></div>`;
-    });
-    h+='</div>';
-    document.getElementById('splits').insertAdjacentHTML('beforebegin',h);
-    document.getElementById('splits').remove();
-  };
 }
 
 var AZUSER=''; try{ AZUSER=localStorage.getItem('azr_user')||''; }catch(e){}
