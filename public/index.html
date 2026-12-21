@@ -44,12 +44,16 @@
   .hero-actions{position:relative;z-index:2;display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:24px}
   .rules-link{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-titre,'Chakra Petch');text-transform:uppercase;letter-spacing:.08em;font-weight:600;font-size:12px;color:var(--accent-soft,#fdba74);background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.4);border-radius:8px;padding:11px 20px;text-decoration:none;transition:background .18s,border-color .18s,color .18s,transform .12s}
   .rules-link:hover{background:rgba(249,115,22,.16);border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+  .play-btn{font-family:var(--font-titre,'Chakra Petch');text-transform:uppercase;letter-spacing:.08em;font-weight:600;font-size:13px;color:#141414;background:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:11px 24px;text-decoration:none;transition:background .18s,transform .12s}
+  .play-btn:hover{background:var(--accent-soft,#fdba74);transform:translateY(-1px)}
   .minis-label{margin:30px 0 12px;text-shadow:0 1px 10px rgba(0,0,0,.6)}
   .minis{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
   .card-hero.card-mini{display:flex;flex-direction:column;padding:24px 22px 22px}
   .card-mini h2{font-size:clamp(22px,4vw,28px);margin:0 0 10px}
   .card-mini p{font-size:13px;line-height:1.6;flex:1}
   .card-mini .hero-actions{margin-top:18px}
+  .card-mini .hero-actions{gap:12px}
+  .card-mini .play-btn{font-size:11px;padding:9px 16px}
   .card-mini .rules-link{font-size:11px;padding:9px 16px}
   @media(max-width:700px){.minis{grid-template-columns:1fr}}
   .wip.wip-wide .note{max-width:none}
@@ -106,8 +110,9 @@
       <div class="card card-hero">
         <h2>Chrono Rallye Race</h2>
         <p>Le jeu fantasy qui se joue pendant les vrais rallyes. Avec 100 crédits, compose ton écurie&nbsp;: trois équipages de classes différentes et un modèle de voiture. À chaque spéciale, leurs vrais résultats te font gagner ou perdre du temps. Pose tes jokers au bon moment&nbsp;: finiras-tu en tête du championnat&nbsp;?</p>
-        <a href="/connexion.html?next=/crr.html" class="card-link" id="crrLink" aria-label="Jouer à Chrono Rallye Race"></a>
+        <a href="/connexion.html?next=/crr.html" class="card-link" id="crrLink" tabindex="-1" aria-hidden="true"></a>
         <div class="hero-actions">
+          <a class="play-btn" href="/connexion.html?next=/crr.html" data-game="/crr.html" data-nom="Chrono Rallye Race" aria-label="Se connecter pour jouer à Chrono Rallye Race">Se connecter pour jouer</a>
           <a class="rules-link" href="/regles-chrono-rallye-race.html">📖 Règles du jeu</a>
         </div>
       </div>
@@ -118,8 +123,9 @@
       <div class="card card-hero card-mini">
         <h2>Course au Titre</h2>
         <p>Choisis un pilote, un copilote et une voiture selon leur performance sur la saison proposée. Lance-toi sur les rallyes et choisis ta stratégie. Arriveras-tu à être champion&nbsp;?</p>
-        <a href="/connexion.html?next=/championnat.html" class="card-link" id="playLink" aria-label="Jouer à Course au Titre"></a>
+        <a href="/connexion.html?next=/championnat.html" class="card-link" id="playLink" tabindex="-1" aria-hidden="true"></a>
         <div class="hero-actions">
+          <a class="play-btn" href="/connexion.html?next=/championnat.html" data-game="/championnat.html" data-nom="Course au Titre" aria-label="Se connecter pour jouer à Course au Titre">Se connecter pour jouer</a>
           <a class="rules-link" href="/regles-championnat.html">📖 Règles du jeu</a>
         </div>
       </div>
@@ -127,8 +133,9 @@
       <div class="card card-hero card-mini">
         <h2>Temps Scratch</h2>
         <p>Dispute un rallye composé de plusieurs spéciales. Avant chaque spéciale, choisis ton équipage, ta voiture, tes pneus, ton rythme et tes réglages&nbsp;: chaque équipage et chaque voiture ne servent qu'une seule fois. Signeras-tu des temps scratch&nbsp;?</p>
-        <a href="/connexion.html?next=/record.html" class="card-link" id="recordLink" aria-label="Jouer à Temps Scratch"></a>
+        <a href="/connexion.html?next=/record.html" class="card-link" id="recordLink" tabindex="-1" aria-hidden="true"></a>
         <div class="hero-actions">
+          <a class="play-btn" href="/connexion.html?next=/record.html" data-game="/record.html" data-nom="Temps Scratch" aria-label="Se connecter pour jouer à Temps Scratch">Se connecter pour jouer</a>
           <a class="rules-link" href="/regles-temps-scratch.html">📖 Règles du jeu</a>
         </div>
       </div>
@@ -163,6 +170,12 @@
     if(playLink) playLink.setAttribute('href','/championnat.html');
     if(recordLink) recordLink.setAttribute('href','/record.html');
     if(crrLink) crrLink.setAttribute('href','/crr.html');
+    // Boutons des cases : « Se connecter pour jouer » devient « Jouer »
+    document.querySelectorAll('.play-btn').forEach(function(b){
+      b.setAttribute('href',b.getAttribute('data-game'));
+      b.setAttribute('aria-label','Jouer à '+b.getAttribute('data-nom'));
+      b.textContent='Jouer';
+    });
     document.getElementById('authArea').innerHTML=
       '<span style="font-size:12px;color:var(--fog);letter-spacing:.06em;text-transform:uppercase">Connecté : '+u+
       ' <b id="logout" style="color:var(--accent);cursor:pointer;margin-left:10px">Déconnexion</b></span>';
