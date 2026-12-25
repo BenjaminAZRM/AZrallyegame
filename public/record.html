@@ -118,18 +118,6 @@ fieldset.conseil legend button:focus-visible{outline:2px solid #fff;outline-offs
   .surf.neige{background:#38bdf822;color:#7dd3fc}.surf.terre{background:#a8742022;color:#d4a574}.surf.asph{background:#88889922;color:#c3c3cb}
   .wx{display:inline-block;padding:2px 9px;border-radius:10px;font-size:.72rem;font-weight:700;margin-right:6px}
   .wx.wx-s{background:#9aa39a22;color:#c9d1c9}.wx.wx-h{background:#7dd3fc22;color:#7dd3fc}.wx.wx-m{background:#38bdf822;color:#59c3f5}.wx.wx-d{background:#3b82f633;color:#93c5fd}
-  .rbbadges{display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex:none}
-  .rbbadges .surf,.rbbadges .wx{margin:0;font-size:.6rem;padding:2px 7px}
-  .roadbook{margin-top:2px}
-  .rbbanner{position:relative;border-radius:10px;overflow:hidden;border:1px solid #2a2e38;margin-bottom:8px}
-  .rbbanner .bnr-img{display:block;width:100%;height:76px;background-size:cover;background-position:center}
-  .rbbanner .bnr-veil{height:58px}
-  .rbcap{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:9px;padding:7px 10px}
-  .rbn{font-weight:800;color:var(--accent);font-size:1rem;text-shadow:0 1px 4px #000;flex:none;width:18px;text-align:center}
-  .rbmid{flex:1;min-width:0}
-  .rbnom{font-weight:800;font-size:.92rem;color:#fff;text-shadow:0 1px 6px #000;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rbkm2{font-weight:500;font-size:.72rem;opacity:.85;margin-left:6px}
-  .rbrally2{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;opacity:.85;text-shadow:0 1px 4px #000}
   .meta{color:#9aa0aa;font-size:.8rem;margin-top:6px}
   .gauge{height:10px;background:#0f1115;border-radius:6px;overflow:hidden;margin-top:6px;border:1px solid #2a2e38}
   .gauge>div{height:100%;border-radius:6px;transition:width .3s}
@@ -211,6 +199,35 @@ body.en-jeu .mark,body.en-jeu .brand{gap:8px!important}
 body.en-jeu .menu-lien{position:relative;padding:3px 9px;border-radius:8px}
 body.en-jeu .menu-lien::before{content:"";position:absolute;inset:-9px -12px} /* zone à toucher plus grande que le bouton */
 @media(max-width:400px){.site-header{padding-left:16px;padding-right:16px;flex-wrap:nowrap}.brand-txt{font-size:14px!important;letter-spacing:.06em}.brand-logo{height:30px!important}.mark,.brand{gap:8px!important}}
+  /* ── Road book ── */
+  .rb-h{font-family:var(--font-titre);font-weight:700;font-size:1.5rem;line-height:1.1;text-transform:none;color:#fff}
+  .rb-p{margin:6px 0 12px;font-size:.92rem;color:#d5d9de}
+  .rb-p b{color:#fff}
+  .rb-tete{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:0 2px 10px;font-size:.88rem;color:#d5d9de}
+  .rb-tete>b{font-family:var(--font-titre);color:#fff}
+  .rb-b::before,.rb-s::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:#8b95a3}
+  .rb-b.terre::before,.rb-s.terre::before{background:#c08a4a}
+  .rb-b.neige::before,.rb-s.neige::before{background:#bfe3f7}
+  .rb-liste{list-style:none;border-top:1px solid var(--line);margin-bottom:18px}
+  .rb-liste li{display:grid;grid-template-columns:24px 1fr auto 82px;gap:10px;align-items:center;min-height:42px;padding:3px 6px 3px 2px;border-bottom:1px solid var(--line)}
+  .rb-n{font-family:var(--font-titre);font-weight:700;color:var(--accent);text-align:right}
+  .rb-m{min-width:0}
+  .rb-m b,.rb-m small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+  .rb-m b{color:#fff;font-size:.98rem}
+  .rb-m b{white-space:normal}
+  .rb-m small{color:#8b929c;font-size:.75rem}
+  .rb-k{font-size:.86rem;color:#d5d9de;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rb-s{font-size:.86rem;color:#d5d9de;white-space:nowrap}
+  .rb-liste li.faite{opacity:.5}
+  .rb-liste li.faite .rb-n{color:#4ade80}
+  .rb-liste li.cours{background:rgba(249,115,22,.16);border-radius:8px}
+  @media(max-width:760px){.rb-tete{gap:4px 10px;font-size:.8rem;padding-bottom:8px}.rb-b::before{margin-right:4px}.rb-liste{margin-bottom:0}.rb-liste li{grid-template-columns:22px 1fr auto 76px;gap:8px;min-height:40px}.rb-p{margin:4px 0 8px;font-size:.88rem}.rb-h{font-size:1.3rem}}
+  .rb-dlg{padding-top:14px;padding-bottom:20px}
+  .rb-haut{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .rb-haut .cx-x{float:none;border:1px solid var(--line)}
+  .rb-ouvrir{position:absolute;top:9px;left:10px;z-index:2;background:rgba(8,10,14,.72);border:1px solid rgba(255,255,255,.3);color:#fff;font-family:var(--font-titre);font-size:.8rem;font-weight:600;padding:7px 12px;border-radius:8px}
+  .rb-ouvrir::before{content:"";position:absolute;inset:-8px}
+  .rb-ouvrir:hover{border-color:var(--accent)}
   /* ── Étapes d'une spéciale ── */
   .etapes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;margin-bottom:12px;background:#14171c;border:1px solid var(--line);border-radius:14px}
   .etapes button{background:transparent;color:#b6bcc4;font-family:var(--font-titre);font-weight:600;font-size:.86rem;padding:11px 2px;border-radius:10px;white-space:nowrap}
@@ -550,8 +567,8 @@ window.addEventListener('popstate',e=>{
   const h=e.state||{};
   // Pas de partie à l'écran : on saute les étapes déjà passées (n = leur nombre), puis on sort du jeu
   if(ecran==='accueil'){if(h.n)history.go(-h.n);else history.back();return;}
-  const d=document.getElementById('choix');
-  if(d&&d.open){d.close();dansLeJeu(ecran);noterEtape();return;}  // la liste des équipages est ouverte : on la ferme
+  const d=document.querySelector('dialog[open]');
+  if(d&&d.open){d.close();dansLeJeu(ecran);noterEtape();return;}  // une liste ou le road book est ouvert : on le ferme
   if(ecran==='speciale'&&h.crrJeu&&h.sp===G.idx&&etapeOuverte(h.etape)){G.etape=h.etape;afficherEtape();return;}
   if(ecran==='final')Store.load().then(screenHome);else screenHome();
 });
@@ -629,39 +646,35 @@ function diaporamaAccueil(){
 }
 
 /* ---------- ÉCRAN SPÉCIALE ---------- */
+// Liste des spéciales : numéro, nom, rallye, kilomètres et surface.
+// La météo n'y est pas : elle se découvre au départ de chaque spéciale.
+function roadbook(){
+  const N=DATA.stages.length,pris=i=>G.picks[i]&&fmtPerson(DATA.crews[G.picks[i].crewIdx].nom.split(' - ')[0]);
+  const bilan=[['asph','Asphalte'],['terre','Terre'],['neige','Neige']].map(([k,nom])=>[nom,DATA.stages.filter(st=>surfaceOf(st).cls===k).length]);
+  return `<div class="rb-tete"><b>${N} spéciales</b><span>${DATA.stages.reduce((x,st)=>x+st.km,0).toFixed(0)} km</span>${bilan.map(([n,c],i)=>`<span class="rb-b ${['asph','terre','neige'][i]}">${n} ${c}</span>`).join('')}</div>
+    <ol class="rb-liste">${DATA.stages.map((st,i)=>{
+      const su=surfaceOf(st),faite=i<G.picks.length;
+      return `<li class="${faite?'faite':ecran==='speciale'&&i===G.idx?'cours':''}"><span class="rb-n">${i+1}</span><span class="rb-m"><b>${st.nom}</b><small>${faite?'Courue avec '+pris(i):st.rallye}</small></span><span class="rb-k">${st.km.toFixed(1).replace('.',',')} km</span><span class="rb-s ${su.cls}">${su.txt.indexOf('mixte')>0?'Mixte':su.txt}</span></li>`;
+    }).join('')}</ol>`;
+}
 function screenRoadbook(){
   dansLeJeu('roadbook');
   hautDePage();
-  const rows=DATA.stages.map((st,i)=>{
-    const su=surfaceOf(st), w=weatherOf(st);
-    return `<div class="rbbanner">
-      ${BANNERS[i]||''}
-      <div class="bnr-veil"></div>
-      <div class="rbcap">
-        <span class="rbn">${i+1}</span>
-        <div class="rbmid">
-          <div class="rbnom">${st.nom}<span class="rbkm2">${st.km} km</span></div>
-          <div class="rbrally2">${st.rallye}</div>
-        </div>
-        <div class="rbbadges">
-          <span class="surf ${su.cls}">${su.txt}</span>
-          <span class="wx ${w.cls}">${w.txt}</span>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-  const totalKm=DATA.stages.reduce((a,st)=>a+st.km,0).toFixed(1);
   app().innerHTML=`
-    
-    <div class="tag">Road book — ${DATA.stages.length} spéciales · ${totalKm} km</div>
-    <div class="card">
-      <p class="small" style="margin-bottom:10px">Voici l'itinéraire complet. Chaque équipage et chaque voiture ne servent qu'<b>une seule fois</b> : repère les surfaces et planifie tes forces sur les 13 spéciales avant de t'élancer.</p>
-      <div class="roadbook">${rows}</div>
-    </div>
-    <div class="foot tel">La difficulté de chaque spéciale, elle, se découvre en pilotant.</div>
+    <h1 class="rb-h">Road book</h1>
+    <p class="rb-p">Chaque équipage et chaque voiture ne servent qu'<b>une seule fois</b> : repère les surfaces avant de t'élancer.</p>
+    ${roadbook()}
+    <div class="foot tel">La météo se découvre au départ de chaque spéciale.</div>
     <div class="barre"><button class="btn-primary" id="go">Commencer la spéciale 1 ›</button></div>
-    <div class="foot pc">La difficulté de chaque spéciale, elle, se découvre en pilotant.</div>`;
+    <div class="foot pc">La météo se découvre au départ de chaque spéciale.</div>`;
   document.getElementById('go').onclick=()=>screenStage();
+}
+// Pendant la partie : le road book s'ouvre par-dessus la spéciale en cours
+function ouvrirRoadbook(){
+  const d=document.getElementById('rbDlg');
+  d.innerHTML=`<div class="cx-in rb-dlg"><div class="rb-haut"><h1 class="rb-h">Road book</h1><button type="button" class="cx-x">Fermer</button></div>${roadbook()}</div>`;
+  d.querySelector('.cx-x').onclick=()=>d.close();
+  d.showModal();d.scrollTop=0;
 }
 
 function screenStage(){
@@ -674,6 +687,7 @@ function screenStage(){
     <div class="banner">
       ${BANNERS[G.idx]||''}
       <div class="bnr-veil"></div>
+      <button type="button" class="rb-ouvrir" id="rbOuvrir">Road book</button>
       <div class="bnr-km">${st.km.toFixed(1)}<small>KM</small></div>
       <div class="bnr-badges">
         <span class="surf ${surf.cls}">${surf.txt}</span>
@@ -736,6 +750,7 @@ function screenStage(){
       </div>
     </div>
     </section>
+    <dialog class="choix" id="rbDlg" aria-label="Road book"></dialog>
     <dialog class="choix" id="choix" aria-label="Choix de l'équipage et de la voiture"></dialog>
     <div class="foot tel">Temps cumulé : ${fmtTime(G.cum)}</div>
     <div class="barre"><button class="btn-primary launch-btn" id="launch" disabled>
@@ -750,6 +765,7 @@ function screenStage(){
   const bind=(id,key)=>{const el=document.getElementById(id);el.oninput=()=>{G.sel[key]=+el.value;updateLaunch();if(id==='rythme')updateRisk();};};
   bind('rythme','rythme');bind('setRap','setupRap');bind('setBos','setupBos');
   document.getElementById('launch').onclick=suivant;
+  document.getElementById('rbOuvrir').onclick=ouvrirRoadbook;
   noterEtape();afficherEtape();
 }
 
