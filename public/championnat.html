@@ -341,9 +341,6 @@ const PTS=[25,18,15,12,10,8,6,4,2,1];
 function rnd(a){return a[Math.floor(Math.random()*a.length)];}
 function rndN(a,n){const c=[...a],r=[];for(let i=0;i<n&&c.length;i++){const x=Math.floor(Math.random()*c.length);r.push(c.splice(x,1)[0]);}return r;}
 function sc(e,r){return(e.asp*r.asp+e.ter*r.ter+e.nei*r.nei+e.sec*r.sec+e.plu*r.plu+e.rap*r.rap+e.sin*r.sin)/3;}
-function basePerf(d,c,v,r){return((sc(d,r)+sc(c,r)+sc(v,r))/3)*(1+(Math.random()*.04-.02));}
-function teamFib(e){const v=[];if(e.driver&&typeof e.driver.fib==="number")v.push(e.driver.fib);if(e.codr&&typeof e.codr.fib==="number")v.push(e.codr.fib);if(e.car&&typeof e.car.fib==="number")v.push(e.car.fib);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0.85;}
-function calcInc(fib,r){const risk=(1-fib)*(1+r.cas),t=Math.random();if(t>risk)return{type:"OK",pen:0};if(t>risk*.67)return{type:"Crevaison",pen:30};if(t>risk*.33)return{type:"Panne",pen:60};return{type:"Abandon",pen:Infinity};}
 function fmtG(s){if(s===0)return"-";if(s>=60){const m=Math.floor(s/60),x=(s%60).toFixed(1);return`+${m}m${x.padStart(4,"0")}s`;}return`+${s.toFixed(1)}s`;}
 function scol(s){
   if(s.includes("Neige")&&s.includes("Asp"))return"#94a3b8"; // mixte
@@ -1026,10 +1023,10 @@ function rLaunch(){
   const bars=ST.results.map((_,i)=>`<div class="pbar" style="background:${i<ST.cur?"#dc2626":i===ST.cur?"#ef4444":"#1f2937"}"></div>`).join("");
 
   const risks=[
-    {id:"tresPrudent",  label:"Très prudent",  desc:"Zéro risque", perf:"-2%", fib:"+15%", pc:"#f87171", fc:"#4ade80", bc:"#3b82f6"},
-    {id:"prudent",      label:"Prudent",       desc:"On sécurise", perf:"-1%", fib:"+8%",  pc:"#f87171", fc:"#4ade80", bc:"#60a5fa"},
-    {id:"attaque",      label:"Attaque",       desc:"On pousse",   perf:"+1%", fib:"-8%",  pc:"#4ade80", fc:"#f87171", bc:"#fb923c"},
-    {id:"grosseAttaque",label:"Grosse attaque",desc:"Tout donner", perf:"+2%", fib:"-15%", pc:"#4ade80", fc:"#f87171", bc:"#ef4444"},
+    {id:"tresPrudent",  label:"Très prudent",  desc:"Zéro risque", bc:"#3b82f6"},
+    {id:"prudent",      label:"Prudent",       desc:"On sécurise", bc:"#60a5fa"},
+    {id:"attaque",      label:"Attaque",       desc:"On pousse", bc:"#fb923c"},
+    {id:"grosseAttaque",label:"Grosse attaque",desc:"Tout donner", bc:"#ef4444"},
   ];
 
   const riskCards=risks.map(rx=>{
@@ -1053,7 +1050,7 @@ function rLaunch(){
     </div>
     <div style="margin-bottom:24px;text-align:left">
       <div style="font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px">Choisis ta stratégie</div>
-      ${briefing('strategie',`<b>Prudent&nbsp;:</b> tu roules moins vite, mais tu as plus de chances d'arriver au bout sans souci.<br><b>Attaque&nbsp;:</b> tu gagnes du temps, mais gare à la crevaison, à la panne ou à l'abandon.`)}
+      ${briefing('strategie',`<b>Prudent&nbsp;:</b> tu as plus de chances d'arriver au bout sans souci.<br><b>Attaque&nbsp;:</b> tu gagnes du temps, mais gare à la crevaison, à la panne ou à l'abandon.<br>Plus le rallye est cassant, plus attaquer est dangereux.`)}
       <div style="display:flex;gap:6px" id="riskCards">${riskCards}</div>
     </div>
     <div class="barre barre-lance"><button id="launchBtn" ${!ST.riskLevel?"disabled":""} style="width:100%;background:${ST.riskLevel?"#dc2626":"#1f2937"};border:2px solid ${ST.riskLevel?"#ef4444":"#374151"};border-radius:12px;padding:14px;font-size:16px;font-weight:900;color:${ST.riskLevel?"#fff":"#4b5563"};cursor:${ST.riskLevel?"pointer":"not-allowed"};letter-spacing:.06em;text-transform:uppercase;${ST.riskLevel?"box-shadow:0 0 24px rgba(220,38,38,.5);":""}transition:all .2s">
