@@ -331,16 +331,11 @@ body.en-jeu .menu-lien::before{content:"";position:absolute;inset:-9px -12px} /*
 .cat-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;max-width:min(92vw,420px);background:rgba(18,21,26,.95);border:1px solid #dc2626;border-radius:10px;padding:11px 16px;font-size:13px;color:#eceef1;box-shadow:0 12px 32px -10px rgba(0,0,0,.7)}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0e1013"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="ChronoRallye"></head><body>
 <div id="app"></div>
-<script src="solo-data.js"></script>
 <script src="/verif-email.js"></script>
 <script>
-const RALLYES=window.SOLO_RALLYES;
-const DATA=window.SOLO_DATA;
-const YEARS=Object.keys(DATA).map(Number);
 const PTS=[25,18,15,12,10,8,6,4,2,1];
 function rnd(a){return a[Math.floor(Math.random()*a.length)];}
 function rndN(a,n){const c=[...a],r=[];for(let i=0;i<n&&c.length;i++){const x=Math.floor(Math.random()*c.length);r.push(c.splice(x,1)[0]);}return r;}
-function sc(e,r){return(e.asp*r.asp+e.ter*r.ter+e.nei*r.nei+e.sec*r.sec+e.plu*r.plu+e.rap*r.rap+e.sin*r.sin)/3;}
 function fmtG(s){if(s===0)return"-";if(s>=60){const m=Math.floor(s/60),x=(s%60).toFixed(1);return`+${m}m${x.padStart(4,"0")}s`;}return`+${s.toFixed(1)}s`;}
 function scol(s){
   if(s.includes("Neige")&&s.includes("Asp"))return"#94a3b8"; // mixte
@@ -355,7 +350,6 @@ function scolBg(s){
   return"#1a1208";
 }
 function vCol(v){return v>=90?"#f59e0b":v>=85?"#60a5fa":"#9ca3af";}
-function coS(d){if(!d)return{asp:80,ter:80,nei:80,sec:80,plu:80,rap:80,sin:80,fib:0.85,nom:""};return{asp:d.casp||80,ter:d.cter||80,nei:d.cnei||80,sec:d.csec||80,plu:d.cplu||80,rap:d.crap||80,sin:d.csin||80,fib:d.cfib||0.85,nom:d.cop||""};}
 
 let ST={phase:"rules",draftRound:0,draftOffers:[],rerollUsed:false,riskLevel:null,sel:{},drawn:[],results:[],cur:0,champ:{},showNotes:false,revealed:0,revealing:false,maxReached:0,launching:false,playerName:"",busy:false,fin:null,classement:null,draftHist:[],partieId:null,reprise:undefined};
 function statEvent(type){
@@ -447,8 +441,9 @@ function appliquerDraft(d){
   ST.draftRound=d.round;ST.rerollUsed=!!d.rerollUsed;ST.draftOffers=d.offers||[];
   const s=d.sel||{};ST.sel={};
   if(s.driver){ST.sel.driver=s.driver;ST.sel.driverYear=s.driverYear;}
-  if(s.codr){ST.sel.codr=coS(s.codr);ST.sel.codrYear=s.codrYear;}
+  if(s.codr){ST.sel.codr=s.codr;ST.sel.codrYear=s.codrYear;}
   if(s.car){ST.sel.car=s.car;ST.sel.carYear=s.carYear;}
+  ST.force=d.force||null;
   if(d.rallyes){ST.drawn=d.rallyes;ST.results=d.rallyes.map(r=>({r,sorted:null}));ST.champ={};}
 }
 // ── Reprise d'une partie après un rechargement (la partie est gardée par le serveur) ──
@@ -916,45 +911,13 @@ function attachDraftViewEv(){
   if(b)b.addEventListener("click",()=>{ST.phase=ST.viewRet||"draft";render();});
 }
 
-const KEYS=["asp","ter","nei","sec","plu","rap","sin"];
 const LABELS={asp:"Asphalte",ter:"Terre",nei:"Neige",sec:"Sec",plu:"Pluie",rap:"Rapide",sin:"Sinueux"};
 
 function rRecap(){
   const d=ST.sel.driver,c=ST.sel.codr,v=ST.sel.car;
 
-  function getDriverStats(nom,yr){
-    const yd=DATA[yr];if(!yd)return null;
-    return yd.drivers.find(x=>x.nom===nom)||null;
-  }
-  function getCopiloteStats(nom,yr){
-    const yd=DATA[yr];if(!yd)return null;
-    const row=yd.drivers.find(x=>x.cop===nom);
-    if(!row)return null;
-    return{asp:row.casp,ter:row.cter,nei:row.cnei,sec:row.csec,plu:row.cplu,rap:row.crap,sin:row.csin};
-  }
-  function getCarStats(nom,yr){
-    const yd=DATA[yr];if(!yd)return null;
-    return yd.cars.find(x=>x.nom===nom)||null;
-  }
-
-  // Récupère les stats avec fallbacks robustes
-  const dStats=getDriverStats(d&&d.nom,ST.sel.driverYear)||d||{asp:80,ter:80,nei:80,sec:80,plu:80,rap:80,sin:80};
-  const cStats=getCopiloteStats(c&&c.nom,ST.sel.codrYear)||c||{asp:80,ter:80,nei:80,sec:80,plu:80,rap:80,sin:80};
-  const vStats=getCarStats(v&&v.nom,ST.sel.carYear)||v||{asp:80,ter:80,nei:80,sec:80,plu:80,rap:80,sin:80};
-
-  // Moyenne des 3 items sur les 7 caractéristiques
-  const avg={};
-  KEYS.forEach(k=>{
-    const dv=Number(dStats[k])||80, cv=Number(cStats[k])||80, vv=Number(vStats[k])||80;
-    avg[k]=Math.round((dv+cv+vv)/3);
-  });
-
-  // Point fort et faible de l'ensemble
-  let best=KEYS[0],worst=KEYS[0];
-  KEYS.forEach(k=>{
-    if(avg[k]>avg[best])best=k;
-    if(avg[k]<avg[worst])worst=k;
-  });
+  // Point fort et point faible : calculés par le serveur, qui garde les notes
+  const {fort:best,faible:worst}=ST.force||{};
 
   const bloc=(title,nom,annee)=>`
     <div style="background:#0f1117;border:1px solid #1f2937;border-radius:10px;padding:14px 16px;margin-bottom:12px">
@@ -981,12 +944,12 @@ function rRecap(){
       <div style="display:flex;gap:8px">
         <div style="flex:1;background:#0a1a0a;border:1px solid #166534;border-radius:8px;padding:10px 12px">
           <div style="font-size:9px;color:#4ade80;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Point fort</div>
-          <div style="font-weight:700;font-size:15px;color:#f0fdf4">${LABELS[best]}</div>
+          <div style="font-weight:700;font-size:15px;color:#f0fdf4">${LABELS[best]||"—"}</div>
           
         </div>
         <div style="flex:1;background:#1a0a0a;border:1px solid #991b1b;border-radius:8px;padding:10px 12px">
           <div style="font-size:9px;color:#f87171;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">Point faible</div>
-          <div style="font-weight:700;font-size:15px;color:#fef2f2">${LABELS[worst]}</div>
+          <div style="font-weight:700;font-size:15px;color:#fef2f2">${LABELS[worst]||"—"}</div>
           
         </div>
       </div>
