@@ -150,6 +150,20 @@ function detailVoiture(rallye, modele, ssCode) {
   return { bm, lignes };
 }
 
+// Spéciale annulée : personne n'y est classé, et au moins un équipage a un temps forfaitaire (Tf).
+// Tout le monde y prend 0 : ni abandon, ni voiture, ni joker (spéciale ou rallye).
+// (Un temps forfaitaire donné à quelques équipages seulement n'annule pas la spéciale.)
+function specialeAnnulee(rallye, ssCode) {
+  const res = rallye.resultats || {};
+  let tf = false;
+  for (const id in res) {
+    const v = res[id][ssCode];
+    if (typeof v === 'number') return false;
+    if (v === 'Tf') tf = true;
+  }
+  return tf;
+}
+
 // Chrono d'un joueur sur une spéciale.
 // temps = base + somme(3 équipages) + voiture   (règle : ADDITION, pas moyenne)
 function calculerSpeciale(rallye, ecurie, jokers, ssIndex) {
@@ -157,6 +171,7 @@ function calculerSpeciale(rallye, ecurie, jokers, ssIndex) {
   const resultats = rallye.resultats || {};
   const detail = [];
   let somme = 0;
+  const annulee = specialeAnnulee(rallye, ss.code);
 
   // Joker rallye de l'écurie (0 ou 1), actif sur toutes les spéciales.
   const jr = ecurie.jokerRallye || null;   // { joker, cible }  cible = id équipage (jamais la voiture)
@@ -169,7 +184,8 @@ function calculerSpeciale(rallye, ecurie, jokers, ssIndex) {
     if (res == null) { detail.push({ id: eid, classe: eng.classe, engages: nb, res: null, bm: 0 }); return; }
 
     // Forfait : l'équipage n'a pas couru → 0 s, aucun joker (spéciale ou rallye) ne s'applique
-    if (res === 'Fo') {
+    // (idem si la spéciale est annulée)
+    if (res === 'Fo' || annulee) {
       detail.push({ id: eid, pilote: eng.pilote, classe: eng.classe, engages: nb,
                     res, brut: 0, bmJk: 0, bm: 0, joker: null, jokerRallye: null });
       return;
@@ -195,7 +211,7 @@ function calculerSpeciale(rallye, ecurie, jokers, ssIndex) {
 
   // Voiture : moyenne des équipages du modèle. Aucun joker ne s'applique à la voiture
   // (un ancien joker rallye posé sur la voiture est ignoré).
-  const dv = detailVoiture(rallye, ecurie.voiture, ss.code);
+  const dv = annulee ? { bm: 0, lignes: [] } : detailVoiture(rallye, ecurie.voiture, ss.code);
   const bmVoit = dv.bm, jrVoit = null;
 
   const delta = r1(somme + bmVoit);
@@ -205,7 +221,7 @@ function calculerSpeciale(rallye, ecurie, jokers, ssIndex) {
   // Spéciale : meilleur temps réel (scratch) saisi en admin, sinon le temps calculé (km × 36 s).
   const vainqueur = (rallye.vainqueurs || {})[ss.code];
   const base = finale ? 0 : (vainqueur != null ? Number(vainqueur) : (Number(ss.base) || 0));
-  return { code: ss.code, nom: ss.nom, base, detail,
+  return { code: ss.code, nom: ss.nom, base, detail, annulee,
            voiture: { modele: ecurie.voiture, bm: bmVoit, bmBrut: dv.bm, lignes: dv.lignes, jokerRallye: jrVoit },
            delta, temps: r1(base + delta) };
 }
@@ -401,5 +417,5 @@ module.exports = {
   GRID, SPECIAL, BUDGET, NB_EQUIPAGES, MAX_JOKERS, JOKERS, JOKERS_RALLYE, SEUIL_POURCENT, POWER_STAGE,
   bmBrut, bmVoiture, detailVoiture, horsCourse, speciqleCourue,
   appliquerJokerRallye, calculerSpeciale, calculerRallye, classement, generalParSpeciale, points,
-  validerEcurie, validerJoker, validerJokerRallye, cloture, ecurieOuverte, pret, etat, r1,
+  specialeAnnulee, validerEcurie, validerJoker, validerJokerRallye, cloture, ecurieOuverte, pret, etat, r1,
 };

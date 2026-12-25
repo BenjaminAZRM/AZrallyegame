@@ -186,23 +186,34 @@ module.exports = function mountCRR(deps) {
     store.ecuries[cle(rallyeId, ec.user)] = ec;
     saveFile();
   }
-  async function getJokers(rallyeId, user) {
+  // Spéciales annulées d'un rallye : un joker spéciale posé dessus est rendu au joueur.
+  // Il reste en base (si l'annulation était une erreur, il revient tout seul), mais il ne compte plus :
+  // ni dans le quota de 3, ni comme joker déjà utilisé.
+  function ssAnnulees(rallyeId) {
+    const r = tousRallyes().find(x => x.id === rallyeId);
+    return r ? (r.speciales || []).map(s => s.code).filter(c => E.specialeAnnulee(r, c)) : [];
+  }
+  async function jokersBruts(rallyeId, user) {
     if (pg()) {
-      const q = await pool.query('SELECT joker,ss,equipage FROM crr_jokers WHERE rallye=$1 AND joueur=$2', [rallyeId, user]);
+      const q = await pool.query('SELECT joker,ss,equipage FROM crr_jokers WHERE rallye=$1 AND joueur=$2 ORDER BY pose', [rallyeId, user]);
       return q.rows;
     }
     return store.jokers[cle(rallyeId, user)] || [];
   }
+  async function getJokers(rallyeId, user) {
+    const an = ssAnnulees(rallyeId);
+    return (await jokersBruts(rallyeId, user)).filter(j => !an.includes(j.ss));
+  }
   async function getTousJokers(rallyeId) {
-    const par = {};
+    const par = {}, an = ssAnnulees(rallyeId);
     if (pg()) {
       const q = await pool.query('SELECT joueur,joker,ss,equipage FROM crr_jokers WHERE rallye=$1', [rallyeId]);
-      q.rows.forEach(r => { (par[r.joueur] = par[r.joueur] || []).push({ joker: r.joker, ss: r.ss, equipage: r.equipage }); });
+      q.rows.filter(r => !an.includes(r.ss)).forEach(r => { (par[r.joueur] = par[r.joueur] || []).push({ joker: r.joker, ss: r.ss, equipage: r.equipage }); });
       return par;
     }
     for (const k in store.jokers) {
       if (!k.startsWith(rallyeId + '|')) continue;
-      par[k.split('|')[1]] = store.jokers[k];
+      par[k.split('|')[1]] = store.jokers[k].filter(j => !an.includes(j.ss));
     }
     return par;
   }
@@ -224,7 +235,17 @@ module.exports = function mountCRR(deps) {
     if (apres.length !== avant.length) { store.jokers[k] = apres; saveFile(); }
     return avant.length - apres.length;
   }
+  async function retirerJoker(rallyeId, user, joker, ss) {
+    if (pg()) return pool.query('DELETE FROM crr_jokers WHERE rallye=$1 AND joueur=$2 AND joker=$3 AND ss=$4', [rallyeId, user, joker, ss]);
+    const k = cle(rallyeId, user);
+    store.jokers[k] = (store.jokers[k] || []).filter(j => !(j.joker === joker && j.ss === ss));
+  }
   async function addJoker(rallyeId, user, jk) {
+    // Un joker rendu (spéciale annulée) laisse sa place : le même s'il est reposé,
+    // sinon le plus ancien, pour ne jamais dépasser le quota même si l'annulation est corrigée.
+    const an = ssAnnulees(rallyeId), bruts = await jokersBruts(rallyeId, user), rendus = bruts.filter(j => an.includes(j.ss));
+    const laisse = rendus.find(j => j.joker === jk.joker) || (bruts.length >= E.MAX_JOKERS ? rendus[0] : null);
+    if (laisse) await retirerJoker(rallyeId, user, laisse.joker, laisse.ss);
     if (pg()) {
       await pool.query(
         'INSERT INTO crr_jokers (rallye,joueur,joker,ss,equipage,pose) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING',
@@ -372,6 +393,7 @@ module.exports = function mountCRR(deps) {
       speciales: sp.map((s, i) => ({
         code: s.code, nom: s.nom, km: s.km, depart: s.depart,
         courue: courues[i],
+        annulee: courues[i] && E.specialeAnnulee(r, s.code),
         partie: s.depart ? now >= Date.parse(s.depart) : courues[i],
       })),
       engages: (r.engages || []).map(e => ({
@@ -416,7 +438,10 @@ module.exports = function mountCRR(deps) {
       const jk = await getJokers(r.id, user);
       let course = null;
       if (ec) course = E.calculerRallye(r, ec, jk);
-      res.json({ ok: true, ecurie: ec, jokers: jk, course });
+      // jokers rendus parce que leur spéciale a été annulée (pour prévenir le joueur)
+      const an = ssAnnulees(r.id);
+      const rendus = an.length ? (await jokersBruts(r.id, user)).filter(j => an.includes(j.ss)).map(j => ({ joker: j.joker, ss: j.ss })) : [];
+      res.json({ ok: true, ecurie: ec, jokers: jk, rendus, course });
     } catch (e) {
       console.error('GET /api/crr/moi', e.message);
       res.status(500).json({ ok: false, error: 'Indisponible pour le moment.' });
@@ -684,8 +709,19 @@ module.exports = function mountCRR(deps) {
   // ══════════════════════════════════════════════════════════════════════════
 
   // Analyse un collage "46:3, 3:1, 86:Ab" → { '46':3, '3':1, '86':'Ab' } + erreurs
+  function estAnnulation(texte) { return /^\s*annul[ée]e?\s*$/i.test(String(texte || '').normalize('NFC')); }
   function analyser(texte, rallye, ssCode) {
     const out = {}, erreurs = [], vus = new Set();
+    // « Annulée » : temps forfaitaire pour tous, sauf ceux qui sont déjà hors course (ils le restent)
+    if (estAnnulation(texte)) {
+      const plein = tousRallyes().find(x => x.id === rallye.id) || rallye;   // avec les résultats déjà saisis
+      const i = (rallye.speciales || []).findIndex(s => s.code === ssCode);
+      (rallye.engages || []).forEach(e => {
+        const avant = i > 0 ? ((plein.resultats || {})[e.id] || {})[rallye.speciales[i - 1].code] : null;
+        out[String(e.id)] = (avant === 'Ab' || avant === 'Fo') && E.horsCourse(plein, e.id, i - 1) ? avant : 'Tf';
+      });
+      return { positions: out, erreurs };
+    }
     const ids = new Set((rallye.engages || []).map(e => String(e.id)));
     const morceaux = String(texte || '')
       .split(/[,;\n\r]+/).map(x => x.trim()).filter(Boolean);
@@ -789,7 +825,8 @@ module.exports = function mountCRR(deps) {
     if (!Object.keys(positions).length) return res.status(400).json({ ok: false, error: 'Aucune position lisible.' });
 
     // Sécurité : ne pas enregistrer une spéciale qui n'est pas encore partie.
-    if (sp.depart && Date.now() < Date.parse(sp.depart) && !force) {
+    // (Une spéciale annulée d'avance peut l'être : plus personne n'y posera de joker pour rien.)
+    if (sp.depart && Date.now() < Date.parse(sp.depart) && !force && !estAnnulation(texte)) {
       return res.status(400).json({ ok: false,
         error: 'Cette spéciale n\'est pas encore partie. Enregistrer maintenant verrouillerait les jokers trop tôt.' });
     }
