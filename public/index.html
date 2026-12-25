@@ -110,9 +110,9 @@
       <div class="card card-hero">
         <h2>Chrono Rallye Race</h2>
         <p>Le jeu fantasy qui se joue pendant les vrais rallyes. Avec 100 crédits, compose ton écurie&nbsp;: trois équipages de classes différentes et un modèle de voiture. À chaque spéciale, leurs vrais résultats te font gagner ou perdre du temps. Pose tes jokers au bon moment&nbsp;: finiras-tu en tête du championnat&nbsp;?</p>
-        <a href="/connexion.html?next=/crr.html" class="card-link" id="crrLink" tabindex="-1" aria-hidden="true"></a>
+        <a href="/crr.html" class="card-link" id="crrLink" tabindex="-1" aria-hidden="true"></a>
         <div class="hero-actions">
-          <a class="play-btn" href="/connexion.html?next=/crr.html" data-game="/crr.html" data-nom="Chrono Rallye Race" aria-label="Se connecter pour jouer à Chrono Rallye Race">Se connecter pour jouer</a>
+          <a class="play-btn" href="/crr.html" data-game="/crr.html" data-nom="Chrono Rallye Race" aria-label="Jouer à Chrono Rallye Race">Jouer</a>
           <a class="rules-link" href="/regles-chrono-rallye-race.html">📖 Règles du jeu</a>
         </div>
       </div>
@@ -160,15 +160,14 @@
     var recordLink=document.getElementById('recordLink');
     var crrLink=document.getElementById('crrLink');
     if(!u){
-      // Course au Titre et Temps Scratch se jouent sans compte : la connexion n'est demandée que pour enregistrer
-      if(crrLink) crrLink.setAttribute('href','/connexion.html?next=/crr.html');
+      // Les trois jeux s'ouvrent sans compte : la connexion n'est demandée que pour enregistrer ou participer
       return;
     }
     // Connecté : header + accès direct au jeu + options RGPD
     if(playLink) playLink.setAttribute('href','/championnat.html');
     if(recordLink) recordLink.setAttribute('href','/record.html');
     if(crrLink) crrLink.setAttribute('href','/crr.html');
-    // Boutons des cases : « Se connecter pour jouer » devient « Jouer »
+    // Boutons des cases
     document.querySelectorAll('.play-btn').forEach(function(b){
       b.setAttribute('href',b.getAttribute('data-game'));
       b.setAttribute('aria-label','Jouer à '+b.getAttribute('data-nom'));
