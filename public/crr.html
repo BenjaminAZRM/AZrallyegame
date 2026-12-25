@@ -246,9 +246,14 @@ body.en-jeu .menu-lien::before{content:"";position:absolute;inset:-9px -12px} /*
   .bbar{flex:1;height:6px;background:#0c0e12;border:1px solid var(--line)}
   .bbar>i{display:block;height:100%;background:var(--amber);transition:width .25s}
   .pbar .msg{margin:0 0 8px}
+  .enj b{font-weight:700;white-space:nowrap}
+  @media(max-width:600px){.enj{font-size:11px;line-height:1.5}.enj>span{display:inline-block}}
+  .pitch{margin-top:14px;padding:11px 14px;border-left:3px solid var(--amber);border-radius:0 10px 10px 0;background:rgba(249,115,22,.08);font-size:13px;line-height:1.5;color:var(--paper)}
+  .pitch b{color:var(--amber)}
+  @media(max-width:600px){.pitch{margin-top:10px;padding:9px 12px;font-size:12px}}
   .cx{color:var(--amber);text-decoration:underline;white-space:nowrap}
   .pv-b .btn{justify-content:center;text-align:center}
-  @media(min-width:601px){.asks .cx{display:none}}
+  @media(min-width:601px){.pitch .cx{display:none}}
   .pvis{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
   .pv-t{flex:1 1 300px;font-size:12.5px;line-height:1.45;color:var(--fog)}
   .pv-t b{display:block;color:var(--paper);font-size:14px}
@@ -586,10 +591,14 @@ function ec(v){
   var t=(a<60)?a.toFixed(1)+'s':fmt(a);
   return (neg?'−':'+')+t;
 }
-function enjeu(n){if(n<=3)return{b:1,t:'Bonus/Malus faibles',hi:false};
-  if(n<=6)return{b:2,t:'Bonus/Malus moyens',hi:false};return{b:3,t:'Bonus/Malus forts',hi:true};}
-function gauge(n){var e=enjeu(n),b='';for(var i=1;i<=3;i++)b+='<i class="'+(i<=e.b?'on':'')+'"></i>';
-  return '<span class="g '+(e.hi?'':'low')+'">'+b+'</span><span class="lvl '+(e.hi?'hi':'')+'">'+e.t+'</span>';}
+// Ce que rapporte une classe sur chaque spéciale : bonus maximum pour le 1er, malus maximum pour le dernier (même grille que le serveur)
+function enjeu(n){ return Math.round((Math.min(n,10)-1)*100/9)/10; }
+function gauge(n){ var x=String(enjeu(n)).replace('.',',');
+  return '<span class="enj"><span>Bonus max <b class="gn">−'+x+' s</b> · malus max <b class="rd2">+'+x+' s</b> par spéciale</span> <span>(abandon&nbsp;: <b class="rd2">+15 s</b>)</span></span>'; }
+// Le jeu en une phrase, tant que le joueur n'a jamais validé d'écurie sur cet appareil
+function dejaJoue(){ try{return !INV&&(localStorage.getItem('crr_deja')==='1'||!!(MOI&&MOI.ecurie));}catch(e){return false;} }
+function pitch(){ return dejaJoue()?'':'<div class="pitch"><b>Comment ça marche ?</b> Choisis 3 équipages de classes différentes et 1 voiture. Leurs résultats au vrai rallye font ton chrono&nbsp;: le plus rapide gagne.'
+  +(INV?' <a class="cx" href="/connexion.html?next=/crr.html">Se connecter</a>':'')+'</div>'; }
 function H(u,o){o=o||{};o.headers=o.headers||{};if(T)o.headers['Authorization']='Bearer '+T;
   if(o.body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(o.body);}
   return fetch(u,o).then(function(r){return r.json().then(function(d){d._s=r.status;return d;});});}
@@ -797,7 +806,7 @@ function rendre(){
   var a=document.getElementById('app');
   // barre d'onglets commune
   var onglets='<div class="onglets">'
-    +'<div class="og'+(_vue==='rallye'?' on':'')+'" data-v="rallye"><span class="livedot"></span>Live</div>'
+    +'<div class="og'+(_vue==='rallye'?' on':'')+'" data-v="rallye">'+(rallyesLive().some(function(c){return c.etat==='encours';})?'<span class="livedot"></span>':'')+'Rallye</div>'
     +'<div class="og'+(_vue==='champ'?' on':'')+'" data-v="champ">Championnat</div>'
     +'<div class="og'+(_vue==='cal'?' on':'')+'" data-v="cal">Calendrier</div>'
     +'</div>';
@@ -870,7 +879,7 @@ function rendreRallye(a){
   document.body.classList.remove('hasbar');document.body.style.paddingBottom='';
   var retour='';
   if(_rallyeVu){
-    retour='<div class="retour" id="retour" style="margin-top:16px">‹ Revenir au Live · '
+    retour='<div class="retour" id="retour" style="margin-top:16px">‹ Revenir à l\'onglet Rallye · '
       +'<b>tu consultes '+esc(R.nom)+'</b></div>';
   }
 
@@ -998,8 +1007,8 @@ function brancherCalendrier(root){
 function vueSansLive(a){
   document.body.classList.remove('hasbar');document.body.style.paddingBottom='';
   var next=CAL.filter(function(c){return c.etat==='attente';})[0];
-  a.innerHTML='<div class="panel" style="margin-top:20px"><div class="wait">'
-   +'<h3>Aucun rallye en direct</h3>'
+  a.innerHTML=pitch()+'<div class="panel" style="margin-top:20px"><div class="wait">'
+   +'<h3>Aucun rallye en ce moment</h3>'
    +(next?'<p>Prochain rallye : <b style="color:var(--paper)">'+esc(next.nom)+'</b>'
           +(next.dates?' · '+esc(next.dates):'')+(next.champNom?' · '+esc(next.champNom):'')+'</p>'
         :'<p>Le prochain rallye apparaîtra ici dès sa publication.</p>')
@@ -1013,7 +1022,7 @@ function vueSansLive(a){
 
 function vueAttente(b){
   document.body.classList.remove('hasbar');document.body.style.paddingBottom='';
-  b.innerHTML='<h2 class="sec">Engagés</h2>'
+  b.innerHTML=pitch()+'<h2 class="sec">Engagés</h2>'
    +'<div class="panel"><div class="wait"><div class="ic">⏳</div>'
    +'<h3>Informations en attente</h3>'
    +'<p>La liste des engagés et le programme horaire de ce rallye ne sont pas encore publiés. '
@@ -1165,9 +1174,10 @@ function vueCompo(b){
   var tabs=CLS.concat(['Voiture']);
   var tk=prises(), full=S.crews.length>=3;
 
-  var h='<div class="ask pc">Sélection de l\'<em>équipe</em></div>'
-    +'<div class="asks">'+(MOI.ecurie&&!INV?'Écurie validée, modifiable jusqu\'au départ de l\'ES1':'3 équipages de classes différentes + 1 voiture')
-    +'<span class="pc"> · '+(R.budget-cout())+' crédits restants</span>'+(INV?' · <a class="cx" href="/connexion.html?next=/crr.html">Se connecter</a>':'')+'</div>'
+  var P=MOI.ecurie?'':pitch();   // la phrase remplace la consigne
+  var h=P+'<div class="ask pc">Sélection de l\'<em>équipe</em></div>'
+    +'<div class="asks'+(P?' pc':'')+'">'+(P?'':(MOI.ecurie&&!INV?'Écurie validée, modifiable jusqu\'au départ de l\'ES1':'3 équipages de classes différentes + 1 voiture'))
+    +'<span class="pc">'+(P?'':' · ')+(R.budget-cout())+' crédits restants</span>'+'</div>'
     +flash();
   h+='<div class="ctabs">'+tabs.map(function(t){
     var pick=(t==='Voiture')?S.car:S.crews.filter(function(c){return c.classe===t;})[0];
@@ -1192,7 +1202,7 @@ function vueCompo(b){
     h+='</div>';
   }else{
     var n=R.classes[_tab], done=tk.indexOf(_tab)>=0;
-    h+='<div class="clin">'+n+' engagés · '+gauge(n)+'</div>';
+    h+='<div class="clin">'+gauge(n)+'</div>';
     if(full&&!done){
       h+='<div class="lockm">Tu as déjà tes 3 équipages. Retire-en un dans la barre du bas pour choisir en '+esc(_tab)+'.</div>';
     }else{
@@ -1280,6 +1290,7 @@ function valider(){
   .then(function(d){
     if(!d.ok){document.getElementById('err').innerHTML='<div class="msg err">'+esc(d.error)+'</div>';btn.disabled=false;return;}
     var modif=!!MOI.ecurie&&!INV;
+    if(!INV)try{localStorage.setItem('crr_deja','1');}catch(e){}
     try{localStorage.removeItem(cleBrouillon());}catch(e){}
     S={crews:[],car:null}; _tab=null; _edit=false;
     if(modif){
@@ -1344,7 +1355,7 @@ function vueTropTard(b){
   for(var i=0;i<CAL.length;i++){
     if(CAL[i].id===R.id){ suivant=CAL[i+1]||null; break; }
   }
-  b.innerHTML='<div class="panel" style="margin-top:16px"><div class="late"><div class="ic">🏁</div>'
+  b.innerHTML=pitch()+'<div class="panel" style="margin-top:16px"><div class="late"><div class="ic">🏁</div>'
    +'<h3>Trop tard, le rallye a commencé</h3>'
    +'<p>Les écuries ont été closes au départ de la première spéciale. '
    +(INV?'Il faut un compte et une écurie validée avant ce départ pour participer. <a class="cx" href="/connexion.html?creer=1&next=/crr.html">Créer mon compte</a> pour le prochain rallye.</p>'
