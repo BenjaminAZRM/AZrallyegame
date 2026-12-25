@@ -521,8 +521,13 @@ app.post('/api/recover/reset', async (req, res) => {
 });
 
 // Se connecter — par e-mail OU par pseudo (champ `identifier`; `username` accepté pour compat)
+// Par adresse réseau et par quart d'heure : seuls les échecs comptent dans la première limite (une même
+// adresse peut être partagée par beaucoup de joueurs) ; la seconde, large, arrête un robot.
+const MAX_ECHECS_CONNEXION = 40;
+const MAX_ESSAIS_CONNEXION = 300;
 app.post('/api/login', async (req, res) => {
-  if (!rateLimit('login:' + req.ip, 20, 900000)) {
+  const echecReseau = () => rateLimit('login:' + req.ip, MAX_ECHECS_CONNEXION, 900000);
+  if (dejaComptes('login:' + req.ip, 900000) >= MAX_ECHECS_CONNEXION || !rateLimit('loginessai:' + req.ip, MAX_ESSAIS_CONNEXION, 900000)) {
     return res.status(429).json({ ok: false, error: 'Trop de tentatives. Réessaie dans quelques minutes.' });
   }
   const b = req.body || {};
@@ -542,10 +547,10 @@ app.post('/api/login', async (req, res) => {
       return res.status(429).json({ ok: false, error: 'Compte temporairement bloqué (trop d’essais). Réessaie plus tard.' });
     }
     // Message générique (on ne révèle pas si l'identifiant existe)
-    if (!acc) { if (key) noteLoginFail(key); return res.status(401).json({ ok: false, error: 'Identifiant ou mot de passe incorrect.' }); }
+    if (!acc) { echecReseau(); if (key) noteLoginFail(key); return res.status(401).json({ ok: false, error: 'Identifiant ou mot de passe incorrect.' }); }
     const h = hashCode(code, acc.salt);
     const ok = h.length === acc.hash.length && crypto.timingSafeEqual(Buffer.from(h), Buffer.from(acc.hash));
-    if (!ok) { noteLoginFail(key); return res.status(401).json({ ok: false, error: 'Identifiant ou mot de passe incorrect.' }); }
+    if (!ok) { echecReseau(); noteLoginFail(key); return res.status(401).json({ ok: false, error: 'Identifiant ou mot de passe incorrect.' }); }
     delete failedLogins[key];
     res.json({ ok: true, username: acc.name, aEmail: !!acc.email, email_verifie: !!acc.email_verifie, token: signToken(acc.name) });
   } catch (e) {
