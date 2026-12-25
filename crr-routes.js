@@ -10,7 +10,7 @@ const E = require('./crr-engine.js');
 const { RALLYES } = require('./crr-rallyes.js');
 
 module.exports = function mountCRR(deps) {
-  const { app, pool, isDbReady, tokenFrom, rateLimit, DATA_DIR } = deps;
+  const { app, pool, isDbReady, tokenFrom, rateLimit, DATA_DIR, visiblesPour } = deps;
 
   // ── Stockage ────────────────────────────────────────────────────────────────
   const FILE = path.join(DATA_DIR, 'crr.json');
@@ -248,7 +248,9 @@ module.exports = function mountCRR(deps) {
     } catch (e) { console.error('CRR sauvegarde résultats:', e.message); }
   }
   async function chargerResultatsDb() {
-    if (!pg()) return;
+    // Appelé dès que nos tables sont prêtes, souvent AVANT que server.js ne déclare la base prête :
+    // on ne passe donc pas par pg(), sinon rien n'était chargé.
+    if (!pool || !tablesPretes) return;
     try {
       const { rows } = await pool.query('SELECT rallye, data FROM crr_resultats');
       for (const r of rows) {
@@ -536,7 +538,7 @@ module.exports = function mountCRR(deps) {
     try {
       const r = trouverRallye(req.query.rallye);
       if (!r || !E.pret(r)) return res.json({ ok: true, general: [], parSpeciale: {}, generalParSS: {}, joueurs: 0 });
-      const ecuries = await getEcuries(r.id);
+      const ecuries = await visiblesPour(tokenFrom(req), await getEcuries(r.id), x => x.user);
       const jokers = await getTousJokers(r.id);
       if (!ecuries.length) return res.json({ ok: true, general: [], parSpeciale: {}, generalParSS: {}, joueurs: 0 });
 
@@ -644,7 +646,7 @@ module.exports = function mountCRR(deps) {
           enCours.push({ id: r.id, nom: r.nom, courues: nbCourues, speciales: r.speciales.length });
           continue;
         }
-        const ecuries = await getEcuries(r.id);
+        const ecuries = await visiblesPour(tokenFrom(req), await getEcuries(r.id), x => x.user);
         if (!ecuries.length) continue;
         const jokers = await getTousJokers(r.id);
         const cl = E.classement(r, ecuries, jokers);
@@ -887,7 +889,9 @@ module.exports = function mountCRR(deps) {
     } catch (e) { console.error('CRR sauvegarde rallyes:', e.message); }
   }
   async function chargerRallyesDb() {
-    if (!pg()) return;
+    // Appelé dès que nos tables sont prêtes, souvent AVANT que server.js ne déclare la base prête :
+    // on ne passe donc pas par pg(), sinon rien n'était chargé.
+    if (!pool || !tablesPretes) return;
     try {
       const { rows } = await pool.query(`SELECT data FROM crr_config WHERE cle='rallyes'`);
       if (rows.length) {

@@ -146,6 +146,24 @@ async function dbGetRecords() {
   }
   return records;
 }
+// Comptes dont l'adresse e-mail reste à vérifier (les anciens comptes sans adresse n'en font pas partie).
+// Règle commune aux trois jeux : ils jouent et enregistrent leurs résultats, mais eux seuls se voient
+// dans les classements tant que l'adresse n'est pas vérifiée.
+async function comptesNonVerifies() {
+  if (dbReady) {
+    const r = await pool.query("SELECT key FROM accounts WHERE email IS NOT NULL AND email <> '' AND NOT email_verifie");
+    return new Set(r.rows.map(x => x.key));
+  }
+  return new Set(Object.keys(accounts).filter(k => accounts[k].email && !accounts[k].email_verifie));
+}
+// Garde les lignes qui peuvent être montrées à ce lecteur. nomDe(ligne) = pseudo de la ligne.
+async function visiblesPour(lecteur, lignes, nomDe) {
+  let caches;
+  try { caches = await comptesNonVerifies(); }
+  catch (e) { console.error('comptes non vérifiés', e.message); return lignes; }
+  const norme = n => String(n || '').trim().toLowerCase(), moi = norme(lecteur);
+  return lignes.filter(l => { const k = norme(nomDe(l)); return k === moi || !caches.has(k); });
+}
 async function dbAddRecord(rec) {
   // On ne conserve que le meilleur temps final de chaque joueur.
   if (dbReady) {
@@ -354,7 +372,7 @@ function noteLoginFail(key){
 
 // Tous les essais déjà enregistrés (le jeu s'en sert pour classer le joueur)
 app.get('/api/records', async (req, res) => {
-  try { res.json(await dbGetRecords()); }
+  try { res.json(await visiblesPour(tokenFrom(req), await dbGetRecords(), r => r.name)); }
   catch (e) { console.error('GET /api/records', e.message); res.json(records); }
 });
 
@@ -1105,6 +1123,7 @@ crrRgpd = require('./crr-routes.js')({
   tokenFrom,
   rateLimit,
   DATA_DIR,
+  visiblesPour,
 });
 
 // Course au Titre (championnat.html) : draft + simulation côté serveur, top 10 par saison
@@ -1117,6 +1136,7 @@ catRgpd = require('./cat-routes.js')({
   DATA_DIR,
   SOLO_DATA_JS,
   dbGetAccount,
+  visiblesPour,
 });
 
 const PORT = process.env.PORT || 3000;

@@ -15,7 +15,7 @@ const vm = require('vm');
 const crypto = require('crypto');
 
 module.exports = function mountCourseAuTitre(deps) {
-  const { app, pool, isDbReady, tokenFrom, rateLimit, DATA_DIR, SOLO_DATA_JS, dbGetAccount } = deps;
+  const { app, pool, isDbReady, tokenFrom, rateLimit, DATA_DIR, SOLO_DATA_JS, dbGetAccount, visiblesPour } = deps;
 
   // ── Données de jeu : exactement celles servies au navigateur (/solo-data.js) ──
   const bac = { window: {} };
@@ -197,6 +197,10 @@ module.exports = function mountCourseAuTitre(deps) {
     }
     p.maj = Date.now(); store.parties[key] = p; saveFile();
   }
+  async function effacerPartie(key) {
+    if (pg()) { await pool.query('DELETE FROM cat_parties WHERE joueur_key=$1', [key]); return; }
+    delete store.parties[key]; saveFile();
+  }
   async function ajouterResultat(res) {
     if (pg()) {
       const r = await pool.query(`INSERT INTO cat_resultats (joueur_key,joueur,saison,pts,rang,equipage,date)
@@ -250,7 +254,7 @@ module.exports = function mountCourseAuTitre(deps) {
   // Une seule ligne par joueur : son meilleur total sur la saison.
   // Égalité de points : le premier à avoir réalisé le score passe devant.
   async function classement(saison, key, partieId) {
-    const tous = await resultatsSaison(saison);
+    const tous = await visiblesPour(key, await resultatsSaison(saison), x => x.joueur_key);
     tous.sort((a, b) => b.pts - a.pts || a.date - b.date || Number(a.id) - Number(b.id));
     // Meilleur championnat de chaque joueur (le premier rencontré, la liste étant triée)
     const vus = new Set(), meilleurs = [];
@@ -293,29 +297,54 @@ module.exports = function mountCourseAuTitre(deps) {
   }
 
   // ── Garde-fous communs ──────────────────────────────────────────────────────
-  async function joueurAutorise(req, res) {
+  // Visiteur sans compte : sa partie est rangée sous un identifiant tiré au hasard, gardé par son navigateur.
+  // Son résultat n'est enregistré que s'il se connecte ou s'inscrit (route /api/cat/adopter).
+  // (un pseudo ne peut pas contenir « : », donc aucune confusion possible avec un joueur)
+  const cleVisiteur = id => (/^[a-f0-9]{32}$/.test(String(id || '')) ? 'visiteur:' + id : null);
+  async function joueurAutorise(req, res, creerVisiteur) {
     const user = tokenFrom(req);
+    if (!user && !String(req.headers.authorization || '').trim()) {
+      let id = String(req.headers['x-visiteur'] || ''), key = cleVisiteur(id);
+      if (!key && creerVisiteur) {
+        if (!rateLimit('catvisiteur:' + req.ip, 200, 3600000)) { res.status(429).json({ ok: false, error: 'Trop de parties lancées depuis ce réseau. Réessaie plus tard.' }); return null; }
+        id = crypto.randomBytes(16).toString('hex'); key = cleVisiteur(id);
+      }
+      if (key) {
+        if (!rateLimit('cat:' + key, 400, 3600000)) { res.status(429).json({ ok: false, error: 'Trop de requêtes. Réessaie plus tard.' }); return null; }
+        return { user: null, key, visiteur: id };
+      }
+    }
     if (!user) { res.status(401).json({ ok: false, error: 'Session expirée. Reconnecte-toi.' }); return null; }
     const key = String(user).trim().toLowerCase();
     if (!rateLimit('cat:' + key, 400, 3600000)) { res.status(429).json({ ok: false, error: 'Trop de requêtes. Réessaie plus tard.' }); return null; }
     try {
       const acc = await dbGetAccount(key);
-      if (acc && acc.email && !acc.email_verifie) { res.status(403).json({ ok: false, error: 'Vérifie ton adresse e-mail pour jouer.' }); return null; }
       return { user: acc && acc.name ? acc.name : String(user), key };
     } catch (e) { return { user: String(user), key }; }
   }
   const erreur = (res, code, msg) => res.status(code).json({ ok: false, error: msg });
 
+  // Enregistre une saison terminée au nom du joueur et renvoie l'identifiant du résultat
+  async function enregistrerSaison(p, J) {
+    const ordre = Object.entries(p.champ).sort((a, b) => b[1] - a[1]);
+    const rang = ordre.findIndex(([id]) => id === 'JOUEUR') + 1;
+    return ajouterResultat({
+      joueur_key: J.key, joueur: J.user, saison: p.sel.carYear, pts: p.champ.JOUEUR || 0, rang,
+      equipage: { pilote: p.sel.driver.nom, pilote_saison: p.sel.driverYear, copilote: p.sel.codr.nom, copilote_saison: p.sel.codrYear, voiture: p.sel.car.nom, voiture_saison: p.sel.carYear },
+      date: Date.now(),
+    });
+  }
+
   // ── Routes ──────────────────────────────────────────────────────────────────
   // 1) Début du draft : nouvelle partie (remplace une partie non terminée)
   app.post('/api/cat/draft/debut', async (req, res) => {
-    const J = await joueurAutorise(req, res); if (!J) return;
+    const J = await joueurAutorise(req, res, true); if (!J) return;
     if (!rateLimit('catdebut:' + J.key, 120, 3600000)) return erreur(res, 429, 'Trop de parties lancées. Réessaie plus tard.');
     try {
       await avecVerrou(J.key, async () => {
         const p = { id: crypto.randomBytes(8).toString('hex'), round: 0, rerollUsed: false, offers: propositions(0), hist: [], sel: {}, cree: Date.now() };
         await ecrirePartie(J.key, p);
-        res.json(vueDraft(p));
+        res.json(J.visiteur ? { ...vueDraft(p), visiteur: J.visiteur } : vueDraft(p));
       });
     } catch (e) { console.error('POST /api/cat/draft/debut', e.message); erreur(res, 500, 'Serveur indisponible. Réessaie.'); }
   });
@@ -325,6 +354,30 @@ module.exports = function mountCourseAuTitre(deps) {
     const J = await joueurAutorise(req, res); if (!J) return;
     try { res.set('Cache-Control', 'no-store').json({ ok: true, partie: vueReprise(await lirePartie(J.key)) }); }
     catch (e) { console.error('GET /api/cat/partie', e.message); erreur(res, 500, 'Serveur indisponible. Réessaie.'); }
+  });
+
+  // 1 ter) Un visiteur vient de se connecter : sa partie passe sur son compte.
+  //    Saison terminée : le résultat est enregistré. Saison en cours : elle remplace celle du compte
+  //    seulement si elle est au moins aussi avancée.
+  app.post('/api/cat/adopter', async (req, res) => {
+    if (!tokenFrom(req)) return erreur(res, 401, 'Session expirée. Reconnecte-toi.');
+    const J = await joueurAutorise(req, res); if (!J) return;
+    const vk = cleVisiteur((req.body || {}).visiteur), finie = !!(req.body || {}).finie;
+    if (!vk) return erreur(res, 400, 'Partie inconnue.');
+    try {
+      await avecVerrou(vk, () => avecVerrou(J.key, async () => {
+        const v = await lirePartie(vk);
+        if (!v) return res.json({ ok: true, enregistre: false });
+        if (v.fini && !finie) { await effacerPartie(vk); return res.json({ ok: true, enregistre: false }); } // résultat laissé de côté par le visiteur
+        const avance = x => (x && !x.fini ? x.round + (x.next || 0) : -1);
+        const mienne = await lirePartie(J.key);
+        if (v.fini) v.resultatId = await enregistrerSaison(v, J);
+        const remplace = v.fini ? avance(mienne) < 0 : avance(v) >= avance(mienne);
+        await effacerPartie(vk);                     // une partie ne passe qu'une fois sur un compte
+        if (remplace) await ecrirePartie(J.key, v);
+        res.json({ ok: true, enregistre: !!v.fini, reprise: remplace });
+      }));
+    } catch (e) { console.error('POST /api/cat/adopter', e.message); erreur(res, 500, 'Enregistrement impossible pour le moment. Réessaie.'); }
   });
 
   // 2) Relance des propositions (une seule fois par partie)
@@ -392,7 +445,7 @@ module.exports = function mountCourseAuTitre(deps) {
         // Rallye déjà couru (réponse perdue en route) : on renvoie le même résultat, sans le rejouer
         if (p && p.rallyes && Number.isInteger(num) && num >= 0 && num < p.next && p.resultats && !p.resultats.slice(0, num + 1).includes(null) && couru(p, num)) {
           const deja = { ok: true, num, sorted: couru(p, num), champ: champApres(p, num) };
-          if (num === NB_RALLYES - 1 && p.resultatId) deja.resultatId = p.resultatId;
+          if (num === NB_RALLYES - 1) { deja.fini = true; if (p.resultatId) deja.resultatId = p.resultatId; }
           return res.json(deja);
         }
         if (!p || !p.rallyes || p.fini) return erreur(res, 409, 'Aucune saison en cours.');
@@ -405,15 +458,8 @@ module.exports = function mountCourseAuTitre(deps) {
         const out = { ok: true, num, sorted, champ: p.champ };
         if (p.next >= NB_RALLYES) {
           p.fini = true;
-          const ordre = Object.entries(p.champ).sort((a, b) => b[1] - a[1]);
-          const rang = ordre.findIndex(([id]) => id === 'JOUEUR') + 1;
-          const resultatId = await ajouterResultat({
-            joueur_key: J.key, joueur: J.user, saison: p.sel.carYear, pts: p.champ.JOUEUR || 0, rang,
-            equipage: { pilote: p.sel.driver.nom, pilote_saison: p.sel.driverYear, copilote: p.sel.codr.nom, copilote_saison: p.sel.codrYear, voiture: p.sel.car.nom, voiture_saison: p.sel.carYear },
-            date: Date.now(),
-          });
-          p.resultatId = resultatId;
-          out.resultatId = resultatId;
+          out.fini = true;
+          if (!J.visiteur) out.resultatId = p.resultatId = await enregistrerSaison(p, J);
         }
         await ecrirePartie(J.key, p);
         res.json(out);
@@ -427,13 +473,24 @@ module.exports = function mountCourseAuTitre(deps) {
     const saison = Number(req.query.saison);
     if (!DATA[saison]) return erreur(res, 400, 'Saison inconnue.');
     const partieId = /^\d+$/.test(String(req.query.partie || '')) ? String(req.query.partie) : null;
-    try { res.json(await classement(saison, J.key, partieId)); }
+    try {
+      const c = await classement(saison, J.key, partieId);
+      if (J.visiteur) { // la place qu'aurait sa partie, s'il l'enregistrait
+        const v = await lirePartie(J.key);
+        if (v && v.fini && v.sel.carYear === saison) {
+          const tous = await visiblesPour(null, await resultatsSaison(saison), x => x.joueur_key), pts = v.champ.JOUEUR || 0;
+          c.partie = { pts, rang: 1 + tous.filter(x => x.pts > pts).length, nbParties: tous.length + 1 };
+        }
+      }
+      res.json(c);
+    }
     catch (e) { console.error('GET /api/cat/classement', e.message); erreur(res, 500, 'Classement indisponible.'); }
   });
 
   // 6) Palmarès du joueur connecté : son meilleur résultat sur chaque saison
   app.get('/api/cat/palmares', async (req, res) => {
     const J = await joueurAutorise(req, res); if (!J) return;
+    if (J.visiteur) return erreur(res, 401, 'Connecte-toi pour voir ton palmarès.');
     try { res.json(await palmares(J.key)); }
     catch (e) { console.error('GET /api/cat/palmares', e.message); erreur(res, 500, 'Palmarès indisponible.'); }
   });
