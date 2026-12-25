@@ -181,6 +181,11 @@
   .ask em{font-style:normal;color:var(--amber)}
   .asks{font-size:12px;color:var(--fog);margin-top:5px;line-height:1.5}
   .hero .cd{margin-top:12px}
+  .hc{margin-top:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .hc-n{font-family:var(--font-titre);font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.03em;line-height:1.2;color:var(--paper)}
+  .hc-l{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 14px;margin-top:4px;font-size:12px;color:var(--fog)}
+  .hc .cd{gap:6px;font-size:12px}.hc .cd .t{font-size:14px}
+  .hc~#body .ask{margin-top:14px}
   .mini{display:flex;align-items:center;gap:10px;margin-top:20px;font-family:var(--font-titre);font-weight:700;
     font-size:17px;text-transform:uppercase;letter-spacing:.05em}
   .mini .live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-family:"Space Mono",monospace;
@@ -409,7 +414,12 @@
     /* cartes arrondies, zones tactiles plus grandes */
     .hero{border-radius:14px;padding:16px}
     .hero h1{font-size:22px}
-    .it{min-height:58px;padding:12px 14px}
+    .hc{margin-top:12px;padding-bottom:10px}.hc-n{font-size:17px}.hc-l,.hc .cd{font-size:11px}.hc .cd .t{font-size:13px}
+    .hc~#body .ask{font-size:18px;margin-top:12px}.hc~#body .asks{font-size:11px;margin-top:2px}
+    .pc{display:none}   /* déjà dit par la barre du bas */
+    .hc~#body .ask.pc+.asks{margin-top:10px}
+    .hc~#body .ctabs{margin-top:10px}.hc~#body .clin{margin:8px 0}
+    .it{min-height:52px;padding:8px 14px}
     .wc{padding:15px 16px}
     .btn{border-radius:12px;min-height:48px}
 
@@ -720,6 +730,12 @@ function heroComplet(){
     +(R.ouvert&&R.etat!=='attente'?'<div class="cd" id="cd"></div>':'')
     +'</div>';
 }
+// Écurie et Jokers : le rallye tient sur deux lignes, pour voir les équipages dès l'ouverture
+function heroCourt(){
+  return '<div class="hc"><div class="hc-l"><span class="hc-n">'+esc(R.nom)+'</span><span>'+esc(R.surface)+'</span></div>'
+    +'<div class="hc-l"><span>'+esc(R.dates)+'</span>'
+    +(R.ouvert?'<span class="cd" id="cd"></span>':'')+'</div></div>';
+}
 function heroMini(sansMaj){
   return '<div class="mini"><span>'+esc(R.nom)+'</span>'+(sansMaj?'':'<span class="live" id="maj"></span>')+'</div>';
 }
@@ -769,7 +785,7 @@ function rendreRallye(a){
   }
 
   if(!_etape||!etapeDispo(_etape))_etape=etapeParDefaut();
-  a.innerHTML=(_etape==='course'?heroMini():heroComplet())+'<div id="body"></div>';
+  a.innerHTML=(_etape==='course'?heroMini():heroCourt())+'<div id="body"></div>';
   var b=document.getElementById('body');
   if(_etape!=='ecurie'&&_edit&&!ecurieModifiee())_edit=false;   // onglet quitté sans rien changer
   if(!R.ouvert)_edit=false;                                      // ES1 partie : plus de modification
@@ -1023,9 +1039,9 @@ function vueCompo(b){
   var tabs=CLS.concat(['Voiture']);
   var tk=prises(), full=S.crews.length>=3;
 
-  var h='<div class="ask">Sélection de l\'<em>équipe</em></div>'
+  var h='<div class="ask pc">Sélection de l\'<em>équipe</em></div>'
     +'<div class="asks">'+(MOI.ecurie?'Écurie validée, modifiable jusqu\'au départ de l\'ES1':'3 équipages de classes différentes + 1 voiture')
-    +' · '+(R.budget-cout())+' crédits restants</div>'
+    +'<span class="pc"> · '+(R.budget-cout())+' crédits restants</span></div>'
     +(_flash?'<div class="msg ok" style="margin-top:12px">'+_flash+'</div>':'');
   _flash='';
   h+='<div class="ctabs">'+tabs.map(function(t){
@@ -1379,7 +1395,7 @@ function lancerCompte(){
         m=Math.floor(d%3600000/60000), sec=Math.floor(d%60000/1000);
     var txt = j>0 ? (j+'j '+p2(h)+':'+p2(m)+':'+p2(sec)) : (p2(h)+':'+p2(m)+':'+p2(sec));
     el.className='cd'+(d<600000?' urgent':'');      // rouge sous 10 min
-    el.innerHTML='Clôture des écuries dans <span class="t">'+txt+'</span>';
+    el.innerHTML='Clôture dans <span class="t">'+txt+'</span>';
   }
   function p2(n){return (n<10?'0':'')+n;}
   maj(); _tick=setInterval(maj,1000);
