@@ -109,12 +109,35 @@ module.exports = function mountCourseAuTitre(deps) {
     if (p.sel.codrRow) { sel.codr = p.sel.codrRow; sel.codrYear = p.sel.codrYear; }
     if (p.sel.car) { sel.car = p.sel.car; sel.carYear = p.sel.carYear; }
     return {
-      ok: true, round: p.round, rerollUsed: p.rerollUsed,
+      ok: true, partieId: p.id, round: p.round, rerollUsed: p.rerollUsed,
+      hist: p.hist || null, // tours déjà joués (cartes proposées + carte choisie)
       offers: (p.offers || []).map(o => ({ type: o.type, nom: o.nom, annee: o.annee })),
       sel,
       rallyes: p.rallyes ? p.rallyes.map(i => RALLYES[i]) : null,
     };
   }
+
+  // Résultat du rallye n° num déjà couru (null s'il n'est pas conservé)
+  const couru = (p, num) => (p.resultats && p.resultats[num]) || null;
+  // Points au championnat après le rallye n° num
+  function champApres(p, num) {
+    const champ = {};
+    for (let i = 0; i <= num; i++) p.resultats[i].forEach(e => { champ[e.id] = (champ[e.id] || 0) + e.pts; });
+    return champ;
+  }
+  // Tout ce qu'il faut au navigateur pour reprendre la partie après un rechargement.
+  // null si elle ne peut pas être reprise (ex. commencée avant l'ajout de la reprise).
+  function vueReprise(p) {
+    if (!p) return null;
+    if (p.round <= 2) return p.offers && p.offers.length ? vueDraft(p) : null;
+    if (!p.rallyes || !DATA[p.sel.carYear] || p.rallyes.some(i => !RALLYES[i])) return null;
+    const courus = [];
+    for (let i = 0; i < p.next; i++) { const r = couru(p, i); if (!r) return null; courus.push(r); }
+    return { ...vueDraft(p), courus, champ: p.champ, fini: !!p.fini, resultatId: p.resultatId || null };
+  }
+  // Le navigateur joue-t-il une partie remplacée depuis (autre onglet, autre appareil) ?
+  const perimee = (p, b) => !!(p && b && b.partieId && b.partieId !== p.id);
+  const MSG_PERIMEE = 'Une nouvelle partie a été lancée ailleurs. Recharge la page pour la reprendre.';
 
   // ── Stockage : Postgres si dispo, sinon fichier sur le disque ───────────────
   const FILE = path.join(DATA_DIR, 'course-au-titre.json');
@@ -290,11 +313,18 @@ module.exports = function mountCourseAuTitre(deps) {
     if (!rateLimit('catdebut:' + J.key, 120, 3600000)) return erreur(res, 429, 'Trop de parties lancées. Réessaie plus tard.');
     try {
       await avecVerrou(J.key, async () => {
-        const p = { id: crypto.randomBytes(8).toString('hex'), round: 0, rerollUsed: false, offers: propositions(0), sel: {}, cree: Date.now() };
+        const p = { id: crypto.randomBytes(8).toString('hex'), round: 0, rerollUsed: false, offers: propositions(0), hist: [], sel: {}, cree: Date.now() };
         await ecrirePartie(J.key, p);
         res.json(vueDraft(p));
       });
     } catch (e) { console.error('POST /api/cat/draft/debut', e.message); erreur(res, 500, 'Serveur indisponible. Réessaie.'); }
+  });
+
+  // 1 bis) Partie en cours du joueur, pour la reprendre (partie = null s'il n'y en a pas)
+  app.get('/api/cat/partie', async (req, res) => {
+    const J = await joueurAutorise(req, res); if (!J) return;
+    try { res.set('Cache-Control', 'no-store').json({ ok: true, partie: vueReprise(await lirePartie(J.key)) }); }
+    catch (e) { console.error('GET /api/cat/partie', e.message); erreur(res, 500, 'Serveur indisponible. Réessaie.'); }
   });
 
   // 2) Relance des propositions (une seule fois par partie)
@@ -303,7 +333,10 @@ module.exports = function mountCourseAuTitre(deps) {
     try {
       await avecVerrou(J.key, async () => {
         const p = await lirePartie(J.key);
+        if (perimee(p, req.body)) return erreur(res, 409, MSG_PERIMEE);
         if (!p || p.round > 2) return erreur(res, 409, 'Aucun draft en cours.');
+        // Relance déjà faite pour cette partie (réponse perdue en route) : on renvoie l'état réel
+        if (p.rerollUsed && (req.body || {}).partieId) return res.json(vueDraft(p));
         if (p.rerollUsed) return erreur(res, 409, 'Relance déjà utilisée.');
         p.rerollUsed = true; p.offers = propositions(p.round);
         await ecrirePartie(J.key, p);
@@ -319,19 +352,25 @@ module.exports = function mountCourseAuTitre(deps) {
     try {
       await avecVerrou(J.key, async () => {
         const p = await lirePartie(J.key);
+        if (perimee(p, req.body)) return erreur(res, 409, MSG_PERIMEE);
+        // Choix déjà pris en compte (réponse perdue en route) : on renvoie l'état réel, sans rejouer le choix
+        const tour = (req.body || {}).tour;
+        if (p && Number.isInteger(tour) && tour < p.round) return res.json(vueDraft(p));
         if (!p || p.round > 2) return erreur(res, 409, 'Aucun draft en cours.');
         const o = Number.isInteger(idx) ? p.offers[idx] : null;
         if (!o) return erreur(res, 400, 'Choix invalide.');
         if (o.type === 'driver') { p.sel.driver = o.item; p.sel.driverYear = o.annee; }
         else if (o.type === 'codr') { p.sel.codrRow = o.item; p.sel.codr = coS(o.item); p.sel.codrYear = o.annee; }
         else { p.sel.car = o.item; p.sel.carYear = o.annee; }
+        if (!p.hist) p.hist = [];
+        p.hist[p.round] = { offers: p.offers.map(x => ({ type: x.type, nom: x.nom, annee: x.annee })), idx };
         p.round++;
         if (p.round <= 2) p.offers = propositions(p.round);
         else {
           p.offers = [];
           p.rallyes = rndN(RALLYES.map((_, i) => i), NB_RALLYES);
           p.rivaux = concurrents(p.sel.carYear);
-          p.next = 0; p.champ = {};
+          p.next = 0; p.champ = {}; p.resultats = [];
         }
         await ecrirePartie(J.key, p);
         res.json(vueDraft(p));
@@ -349,10 +388,19 @@ module.exports = function mountCourseAuTitre(deps) {
     try {
       await avecVerrou(J.key, async () => {
         const p = await lirePartie(J.key);
+        if (perimee(p, b)) return erreur(res, 409, MSG_PERIMEE);
+        // Rallye déjà couru (réponse perdue en route) : on renvoie le même résultat, sans le rejouer
+        if (p && p.rallyes && Number.isInteger(num) && num >= 0 && num < p.next && p.resultats && !p.resultats.slice(0, num + 1).includes(null) && couru(p, num)) {
+          const deja = { ok: true, num, sorted: couru(p, num), champ: champApres(p, num) };
+          if (num === NB_RALLYES - 1 && p.resultatId) deja.resultatId = p.resultatId;
+          return res.json(deja);
+        }
         if (!p || !p.rallyes || p.fini) return erreur(res, 409, 'Aucune saison en cours.');
         if (num !== p.next) return erreur(res, 409, 'Ce rallye n\'est pas le prochain au programme.');
         const sorted = simulerRallye(p, num, risque);
         sorted.forEach(e => { p.champ[e.id] = (p.champ[e.id] || 0) + e.pts; });
+        if (!p.resultats) p.resultats = [];
+        p.resultats[num] = sorted; // conservé pour pouvoir reprendre la saison
         p.next++;
         const out = { ok: true, num, sorted, champ: p.champ };
         if (p.next >= NB_RALLYES) {
@@ -364,6 +412,7 @@ module.exports = function mountCourseAuTitre(deps) {
             equipage: { pilote: p.sel.driver.nom, pilote_saison: p.sel.driverYear, copilote: p.sel.codr.nom, copilote_saison: p.sel.codrYear, voiture: p.sel.car.nom, voiture_saison: p.sel.carYear },
             date: Date.now(),
           });
+          p.resultatId = resultatId;
           out.resultatId = resultatId;
         }
         await ecrirePartie(J.key, p);

@@ -336,6 +336,11 @@ function rateLimit(key, max, windowMs){
   rl[key] = arr;
   return arr.length <= max;
 }
+// Nombre de passages déjà comptés pour une clé, sans en ajouter un
+function dejaComptes(key, windowMs){
+  const now = Date.now();
+  return (rl[key] || []).filter(t => now - t < windowMs).length;
+}
 setInterval(() => { const now = Date.now(); for (const k in rl){ rl[k] = rl[k].filter(t => now - t < 3600000); if (!rl[k].length) delete rl[k]; } }, 3600000).unref();
 
 // Blocage temporaire d'un compte après trop d'échecs de connexion
@@ -429,9 +434,14 @@ function normAnswer(a) {
 }
 
 // Créer un compte (e-mail + pseudo + mot de passe). Un mail de vérification est envoyé.
+// Limites par adresse réseau et par heure. Une même adresse peut être partagée par beaucoup de
+// joueurs (4G/5G, Wi-Fi d'un parc d'assistance) : seuls les comptes réellement créés comptent dans
+// la première ; la seconde, large, ne sert qu'à arrêter un robot.
+const MAX_COMPTES_HEURE = 30;
+const MAX_ESSAIS_INSCRIPTION_HEURE = 150;
 app.post('/api/register', async (req, res) => {
-  if (!rateLimit('reg:' + req.ip, 5, 3600000)) {
-    return res.status(429).json({ ok: false, error: 'Trop de créations de compte depuis ce réseau. Réessaie plus tard.' });
+  if (dejaComptes('reg:' + req.ip, 3600000) >= MAX_COMPTES_HEURE || !rateLimit('regessai:' + req.ip, MAX_ESSAIS_INSCRIPTION_HEURE, 3600000)) {
+    return res.status(429).json({ ok: false, error: 'Trop d’inscriptions depuis ce réseau. Réessaie dans une heure ou change de réseau (Wi-Fi ou 4G/5G).' });
   }
   const b = req.body || {};
   const username = (typeof b.username === 'string' ? b.username : '').trim().slice(0, 20);
@@ -460,6 +470,7 @@ app.post('/api/register', async (req, res) => {
       created: Date.now()
     });
     if (!created) return res.status(409).json({ ok: false, error: 'Ce pseudo est déjà pris.' });
+    rateLimit('reg:' + req.ip, MAX_COMPTES_HEURE, 3600000); // compte créé : on le décompte
     mailer.envoyerVerification(email, PUBLIC_URL + '/verifier.html?token=' + vtoken)
       .catch(e => console.error('mail vérif (register):', e.message));
     res.json({ ok: true, username, email_verifie: false, token: signToken(username) });
