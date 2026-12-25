@@ -273,6 +273,15 @@ fieldset.conseil.reduit legend button::after{transform:translateY(-1px) rotate(4
 }
 .menu-lien{display:inline-block;flex-shrink:0;margin-left:auto;padding:8px 11px;border:1px solid var(--line);border-radius:10px;color:#c3c8cf;text-decoration:none;font-family:"Space Mono",monospace;font-weight:400;font-size:10px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .menu-lien:hover{color:var(--accent);border-color:var(--accent)}
+/* En-tête réduit une fois dans la partie */
+body.en-jeu .hdr{padding-top:7px!important;padding-bottom:7px!important}
+body.en-jeu .hdr>div:first-child{margin-bottom:7px!important}
+body.en-jeu .hdr>div:only-child{margin-bottom:0!important}
+body.en-jeu .brand-logo{height:22px!important}
+body.en-jeu .brand-txt{font-size:12px!important}
+body.en-jeu .mark,body.en-jeu .brand{gap:8px!important}
+body.en-jeu .menu-lien{position:relative;padding:3px 9px;border-radius:8px}
+body.en-jeu .menu-lien::before{content:"";position:absolute;inset:-9px -12px} /* zone à toucher plus grande que le bouton */
 @media(max-width:400px){.brand-txt{font-size:14px!important;letter-spacing:.06em}.brand-logo{height:30px!important}.mark,.brand{gap:8px!important}}
 .redessin .sc-card{animation:none!important}
 .sc-encours{margin-top:22px;padding:13px 16px;border:1px solid var(--accent);border-radius:var(--radius);background:rgba(249,115,22,.1);font-size:13px;line-height:1.55;color:#d5d9de}
@@ -657,6 +666,7 @@ let phaseAffichee=null;
 function render(){
   const app=document.getElementById("app");
   const nouvelEcran=ST.phase!==phaseAffichee;phaseAffichee=ST.phase;
+  document.body.classList.toggle("en-jeu",ST.phase!=="rules");
   app.classList.toggle("redessin",!nouvelEcran); // même écran redessiné : pas de nouvelle animation d'entrée
   if(ST.phase==="rules"){app.innerHTML=rRules();attachRulesEv();}
   else if(ST.phase==="draft"){app.innerHTML=rDraft();attachDraftEv();}

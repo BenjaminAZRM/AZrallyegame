@@ -208,6 +208,13 @@ fieldset.conseil legend button:focus-visible{outline:2px solid #fff;outline-offs
   /* ── Téléphone : bouton d'action toujours visible en bas de l'écran ── */
   .menu-lien{display:inline-block;flex-shrink:0;margin-left:auto;padding:8px 11px;border:1px solid var(--line);border-radius:10px;color:#c3c8cf;text-decoration:none;font-family:"Space Mono",monospace;font-weight:400;font-size:10px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
   .menu-lien:hover{color:var(--accent);border-color:var(--accent)}
+/* En-tête réduit une fois dans la partie */
+body.en-jeu .site-header{padding-top:7px!important;padding-bottom:7px!important}
+body.en-jeu .brand-logo{height:22px!important}
+body.en-jeu .brand-txt{font-size:12px!important}
+body.en-jeu .mark,body.en-jeu .brand{gap:8px!important}
+body.en-jeu .menu-lien{position:relative;padding:3px 9px;border-radius:8px}
+body.en-jeu .menu-lien::before{content:"";position:absolute;inset:-9px -12px} /* zone à toucher plus grande que le bouton */
 @media(max-width:400px){.site-header{padding-left:16px;padding-right:16px;flex-wrap:nowrap}.brand-txt{font-size:14px!important;letter-spacing:.06em}.brand-logo{height:30px!important}.mark,.brand{gap:8px!important}}
   .foot.tel{display:none}
   @media(max-width:760px){
@@ -512,7 +519,7 @@ function cumEntries(idx,myCum){
 // du jeu (où la partie peut être reprise) au lieu de quitter le site.
 let ecran='accueil';
 function dansLeJeu(nom){
-  ecran=nom;
+  ecran=nom;document.body.classList.add('en-jeu');
   try{if(!(history.state&&history.state.crrJeu))history.pushState({crrJeu:1},'');}catch(e){}
 }
 window.addEventListener('popstate',e=>{
@@ -525,7 +532,7 @@ window.addEventListener('popstate',e=>{
 
 /* ---------- ÉCRAN ACCUEIL ---------- */
 function screenHome(){
-  ecran='accueil';
+  ecran='accueil';document.body.classList.remove('en-jeu');
   hautDePage();
   const N=DATA.stages.length, km=DATA.stages.reduce((a,st)=>a+st.km,0);
   // Répartition des surfaces (surface dominante de chaque spéciale)
