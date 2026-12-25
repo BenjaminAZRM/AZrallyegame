@@ -249,6 +249,15 @@ body.en-jeu .menu-lien::before{content:"";position:absolute;inset:-9px -12px} /*
   .pbar .msg{margin:0 0 8px}
   .pas{margin-top:14px}.pas .ask{margin-top:2px!important}.pas-l{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:22px;margin-bottom:8px}.pas-n{font-size:11px;color:var(--amber);letter-spacing:.06em;text-transform:uppercase}.rst{font-size:12px;color:var(--fog);white-space:nowrap}.rst b{color:var(--paper);font-size:15px}.chg{color:var(--amber);font-size:12px;text-decoration:underline}
   .ilist.voit,.ilist.recl{margin-top:14px}.btn.large{flex:1;justify-content:center;text-align:center}.pas-n{margin-left:auto}.pas-l>.pas-n:first-child{margin-left:0}
+  .pos{margin-top:14px;padding:14px 16px;border:1px solid var(--amber);border-radius:12px;background:var(--card-hi)}
+  .pos-t{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--fog)}.pos-t span:first-child{color:var(--amber)}
+  .pos-m{display:flex;align-items:baseline;gap:10px;margin-top:4px;flex-wrap:wrap}
+  .pos-r{font-family:var(--font-titre);font-size:44px;line-height:1.1;color:var(--paper)}.pos-s{color:var(--fog);font-size:15px}
+  .pos-m .ev{margin-left:auto;font-size:13px}
+  .pos-e{font-size:13px;color:var(--fog);margin-top:2px}.pos-e b,.pos-n b{color:var(--paper)}
+  .pos-n{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:12px;color:var(--fog)}
+  .pos-n u{color:var(--amber);cursor:pointer}
+  .seg+.tblp+.mec{margin-top:18px;border-color:var(--line)}
   .enj b{font-weight:700;white-space:nowrap}
   @media(max-width:600px){.enj{font-size:11px;line-height:1.5}}
   .pitch{margin-top:14px;padding:11px 14px;border-left:3px solid var(--amber);border-radius:0 10px 10px 0;background:rgba(249,115,22,.08);font-size:13px;line-height:1.5;color:var(--paper)}
@@ -407,6 +416,7 @@ body.en-jeu .menu-lien::before{content:"";position:absolute;inset:-9px -12px} /*
   .bnav .bn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .bnav .bn.off{opacity:.35}
   .bnav .bn.ok span::after{content:" ✓";color:var(--green)}
+  .bnav .bn.cours span::after{content:"";display:inline-block;width:9px;height:9px;margin-left:6px;vertical-align:-1px;box-sizing:border-box;border:1.5px solid var(--amber);border-radius:50%;background:linear-gradient(90deg,var(--amber) 50%,transparent 50%)}   /* jokers encore posables */
   .bnav .bn.on{color:var(--amber);background:rgba(249,115,22,.10)}
   .bnav .bn:not(.off):not(.on):hover{color:var(--paper)}
   @media(min-width:601px){.bnav .bn{font-size:12px}}
@@ -760,7 +770,8 @@ function jour(iso){
   if(isNaN(d))return '';
   return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
 }
-function courues(){return R.speciales.filter(function(s){return s.courue;});}
+// Annulée d'avance : elle n'apparaît dans les résultats qu'à son heure de départ
+function courues(){return R.speciales.filter(function(s){return s.courue&&!(s.annulee&&!s.partie);});}
 
 // ── bouton retour (téléphone, navigateur) ─────────────────────────────────────
 // Chaque changement d'écran fait par le joueur devient une étape de l'historique :
@@ -826,7 +837,7 @@ function rendre(){
   if(etapesActives()){
     if(!_etape||!etapeDispo(_etape))_etape=etapeParDefaut();
     bnav='<nav class="bnav">'+[['ecurie','Écurie'],['strategie','Jokers'],['course','Classement']].map(function(x){
-      return '<div class="og bn'+(_vue==='rallye'&&_etape===x[0]?' on':'')+(etapeFaite(x[0])?' ok':'')+(etapeDispo(x[0])?'':' off')
+      return '<div class="og bn'+(_vue==='rallye'&&_etape===x[0]?' on':'')+(x[0]==='strategie'&&jokersAPoser()?' cours':etapeFaite(x[0])?' ok':'')+(etapeDispo(x[0])?'':' off')
         +'" data-e="'+x[0]+'">'+ICO[x[0]]+'<span>'+x[1]+'</span></div>';
     }).join('')+'</nav>';
   }
@@ -1364,6 +1375,14 @@ function cibleCout(c){
   if(c==='voiture'){var v=R.voitures.filter(function(x){return x.modele===MOI.ecurie.voiture;})[0];return v?v.cout:null;}
   var e=eng(c);return e?e.cout:null;
 }
+// Jokers spéciale encore posables : il en reste, et il reste une spéciale et un équipage pour les recevoir
+function jokersLibres(){
+  if(!MOI.ecurie)return 0;
+  var ss=ssAVenir().map(function(s){return s.code;}), eq=MOI.ecurie.equipages.filter(function(id){return !abandonne(id);});
+  var pris=MOI.jokers.filter(function(j){return ss.indexOf(j.ss)>=0&&eq.indexOf(j.equipage)>=0;}).length;
+  return Math.max(0,Math.min(R.maxJokers-MOI.jokers.length, ss.length*eq.length-pris));
+}
+function jokersAPoser(){ return !!MOI.ecurie&&((R.ouvert&&!MOI.ecurie.jokerRallye)||jokersLibres()>0); }
 function ssAVenir(){return R.speciales.filter(function(s){return !s.partie&&!s.courue;});}
 
 function vueStrategie(b){
@@ -1372,7 +1391,8 @@ function vueStrategie(b){
   var jr=MOI.ecurie.jokerRallye, max=R.maxJokers;
   var h='<div class="ask">Choix des <em>jokers</em></div>'
     +'<div class="asks">1 joker rallye + '+max+' jokers spéciale. Tous facultatifs.'
-    +(R.ouvert||ssAVenir().length?' Touche une case pour poser un joker.':'')+'</div>'+flash();
+    +(R.ouvert||ssAVenir().length?' Touche une case pour poser un joker.':'')+'</div>'+flash()
+    +(MOI.jokers.length<max?(MOI.rendus||[]).map(function(j){return '<div class="msg ok" style="margin-top:12px">'+esc(j.ss)+' annulée : ton joker '+esc(jkInfo(j.joker).t)+' t\'est rendu.</div>';}).join(''):'');
 
   // case joker rallye
   if(jr){
@@ -1526,12 +1546,14 @@ function estFinale(code){ return !/^ES\s*\d+$/i.test(String(code||'').trim()); }
 function libSS(code){return estFinale(code)?'CF':code;}
 function ssLigne(s){
   var fin=estFinale(s.code), memeNom=fin&&/^classement final$/i.test(String(s.nom||'').trim());
-  return '<b>'+esc(fin?'Classement final':s.code)+'</b>'+(memeNom?'':' · '+esc(s.nom))
+  return '<b>'+esc(fin?'Classement final':s.code)+'</b>'+(s.annulee?' · <b class="rd2">Annulée</b>':'')+(memeNom?'':' · '+esc(s.nom))
     +(s.km&&!estFinale(s.code)?' · '+s.km+' km':'')+(s.depart?' · '+jour(s.depart)+' · '+heure(s.depart):'');
 }
 function rg(n){return n===1?'1er':n+'ᵉ';}   // 1er, 2ᵉ, 3ᵉ…
 function clsBm(v){return v<0?'gn':(v>0?'rd2':'');}
+function ssAnnulee(code){ return R.speciales.some(function(x){return x.code===code&&x.annulee;}); }
 function posTxt(d){
+  if(ssAnnulee(_ssSel))return esc(d.classe||'')+' · annulée';
   if(d.res==='Ab')return '<span class="abd">'+esc(d.classe||'')+' · Abandon</span>';
   if(d.res==='Fo')return '<span class="abd">'+esc(d.classe||'')+' · Forfait</span>';
   if(d.res==='Tf')return esc(d.classe||'')+' · Temps forf.';
@@ -1540,11 +1562,27 @@ function posTxt(d){
 }
 
 // root : conteneur ; avecMoi : afficher « Mes résultats » si j'ai une écurie
+// Ma position au général après la dernière spéciale courue, et ce que je peux encore faire
+function maPosition(cour){
+  var der=cour[cour.length-1], gn=(CL.generalParSS||{})[der.code]||[], moi=gn.filter(function(x){return x.user===U;})[0];
+  if(!moi)return '';
+  var fin=estFinale(der.code), e=moi.evol||0, n=Math.abs(e), s=n>1?'s':'', lib=jokersLibres();
+  var es=R.speciales.filter(function(x){return !estFinale(x.code);}), faites=cour.filter(function(x){return !estFinale(x.code);}).length;
+  var suiv=ssAVenir().filter(function(x){return !estFinale(x.code);})[0], sec=function(v){return Math.abs(v).toFixed(1).replace('.',',')+' s';};
+  var autre=gn.filter(function(x){return x.user!==U;})[0];
+  return '<div class="pos"><div class="pos-t"><span>'+(fin?'Général final':'Général après '+esc(der.code))+'</span><span>'+faites+' / '+es.length+' spéciales</span></div>'
+    +'<div class="pos-m"><b class="pos-r">'+rg(moi.rang)+'</b><span class="pos-s">sur '+gn.length+'</span>'
+      +(e?'<span class="ev '+(e>0?'up':'dn')+'">'+(e>0?'▲ ':'▼ ')+n+' place'+s+(e>0?' gagnée':' perdue')+s+'</span>':'')+'</div>'
+    +(moi.rang>1?'<div class="pos-e">À <b>'+sec(moi.total-gn[0].total)+'</b> du 1er</div>'
+      :autre?'<div class="pos-e">'+(autre.total===moi.total?'À égalité en tête':'<b>'+sec(autre.total-moi.total)+'</b> d\'avance sur le 2ᵉ')+'</div>':'')
+    +(R.etat!=='termine'&&(suiv||lib)?'<div class="pos-n">'+(suiv?'Prochaine : <b>'+esc(suiv.code)+'</b>'+(suiv.depart?' à '+heure(suiv.depart):''):'')
+      +(lib?(suiv?' · ':'')+'<u id="posjk">'+lib+' joker'+(lib>1?'s':'')+' à poser</u>':'')+'</div>':'')+'</div>';
+}
 var _tscCle=null;   // spéciale affichée dans le tableau la dernière fois (pour garder la position)
 function blocCourse(root,avecMoi){
   var sc0=document.getElementById('tsc'), scroll0=sc0?sc0.scrollTop:null;
   var sps=R.speciales||[];
-  var cour=sps.filter(function(s){return s.courue;});
+  var cour=courues();
   if(!cour.length){
     root.innerHTML=barreSpeciales(null)+'<div class="msg">Aucune spéciale courue pour l\'instant. Les résultats apparaîtront dès les premiers temps.</div>';
     brancherBarre(root,avecMoi);
@@ -1555,7 +1593,7 @@ function blocCourse(root,avecMoi){
   var s=sps.filter(function(x){return x.code===_ssSel;})[0];
   var sp=(CL.parSpeciale||{})[_ssSel]||[], gn=(CL.generalParSS||{})[_ssSel]||[];
 
-  var h=barreSpeciales(s);
+  var h=(avecMoi?maPosition(cour):'')+barreSpeciales(s), hMoi='';   // hMoi : mes résultats, sous les classements
 
   // mes résultats sur la spéciale
   var mine=avecMoi&&MOI.course?((MOI.course.speciales||[]).filter(function(x){return x.code===_ssSel;})[0]):null;
@@ -1563,10 +1601,10 @@ function blocCourse(root,avecMoi){
     var rs=sp.filter(function(x){return x.user===U;})[0], rgn=gn.filter(function(x){return x.user===U;})[0];
     var fin=estFinale(_ssSel);
     var ouv=mecOuvert();
-    h+='<div class="mec'+(ouv?'':' ferme')+'"><div class="mec-h" id="mech"><span class="k">Mes résultats</span>'
+    hMoi='<div class="mec'+(ouv?'':' ferme')+'"><div class="mec-h" id="mech"><span class="k">Mes résultats</span>'
       +(fin?'<span class="tt '+clsBm(mine.delta)+'">'+sg(mine.delta)+' s</span>'
            :'<span class="tt">'+fmt(mine.temps)+'</span><span class="dl '+clsBm(mine.delta)+'">'+sg(mine.delta)+' s</span>')
-      +'<span class="rk">'+(fin?'Classement final':'Spéciale')+' <b>'+(rs?rg(rs.rang):'—')+'</b> · Général <b>'+(rgn?rg(rgn.rang):'—')+'</b></span>'
+      +'<span class="rk">'+(fin?'Classement final':'Spéciale')+' <b>'+(rs&&!ssAnnulee(_ssSel)?rg(rs.rang):'—')+'</b> · Général <b>'+(rgn?rg(rgn.rang):'—')+'</b></span>'
       +'<span class="chev">'+(ouv?'▴':'▾')+'</span></div>'
       +'<div class="mec-d">'
       +mine.detail.map(function(d,k){
@@ -1611,9 +1649,10 @@ function blocCourse(root,avecMoi){
        +(liste.length>10?' · '+liste.length+' joueurs, glisse pour voir la suite':'')+'</div>'
      :(liste.length>10?'<div class="tcount">'+liste.length+' joueurs · glisse pour voir la suite</div>':''))
     +'</div>';
-  root.innerHTML=h;
+  root.innerHTML=h+hMoi;
 
   brancherBarre(root,avecMoi);
+  var pj=document.getElementById('posjk'); if(pj)pj.onclick=function(){allerEtape('strategie');};
   var mh=document.getElementById('mech');
   if(mh)mh.onclick=function(e){
     if(e.target.closest('.jkh'))return;
@@ -1854,6 +1893,7 @@ function signature(){
     o:R?R.ouvert:null,
     c:CL?CL.general.map(function(l){return l.user+':'+l.total;}):null,
     s:R?R.speciales.filter(function(x){return x.courue;}).length:0,
+    d:R?R.speciales.filter(function(x){return x.partie;}).length:0,   // départ d'une spéciale : prochaine et jokers posables changent
     j:MOI?MOI.jokers.length:0,
     p:CHP&&CHP.classement?CHP.classement.map(function(l){return l.user+':'+l.points;}).join(','):'',
   });

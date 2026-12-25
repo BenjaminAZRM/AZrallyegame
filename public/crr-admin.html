@@ -246,11 +246,13 @@
         Format : <code>numéro:position</code>, séparés par des virgules ou des retours à la ligne.<br>
         Statuts acceptés : <code>Ab</code> (abandon) · <code>Tf</code> (temps forfaitaire) ·
         <code>Fo</code> (forfait, n'a pas pris le départ).<br>
-        Tout équipage absent de la liste sera considéré comme <b>abandon</b> par le moteur.
+        Spéciale annulée : le bouton remplit tout, il reste à enregistrer. Tout le monde prend 0, sans joker.<br>
+        Un équipage absent de la liste compte <b>0</b>. Pour un abandon, écris bien <code>Ab</code> (+15 s).
       </div>
       <div class="btns" style="margin-top:14px">
         <button class="btn ghost" id="apercu">Vérifier</button>
         <button class="btn" id="enreg" disabled>Enregistrer la spéciale</button>
+        <button class="btn ghost" id="annulee">Spéciale annulée</button>
         <button class="btn dang" id="effacer">Effacer cette spéciale</button>
       </div>
       <div id="retour"></div>
@@ -586,8 +588,8 @@ el('apercu').onclick=function(){
         +c.saisis+' / '+c.total+(c.complet?' ✓':' ⚠')+'</div>';
     }).join('')+'</div>';
     if(incomplet.length){
-      h+='<div class="msg warn">Il manque des équipages. Ceux qui ne sont pas saisis seront comptés '
-        +'comme <b>abandon (+15 s)</b> par le moteur. Vérifie que c\'est bien voulu.</div>';
+      h+='<div class="msg warn">Il manque des équipages. Ceux qui ne sont pas saisis compteront <b>0</b>. '
+        +'S\'ils ont abandonné, ajoute-les avec <b>Ab</b> (+15 s).</div>';
     } else {
       h+='<div class="msg ok">Toutes les classes sont complètes. '+d.total+' équipages prêts à enregistrer.</div>';
     }
@@ -629,6 +631,11 @@ el('enreg').onclick=function(){
 };
 
 // ── Effacement ──
+// Spéciale annulée : le serveur comprend « Annulée » ; on montre l'aperçu, reste à enregistrer
+el('annulee').onclick=function(){
+  if(!RID||!SS)return;
+  el('texte').value='Annulée'; el('apercu').click();
+};
 el('effacer').onclick=function(){
   if(!RID||!SS){el('retour').innerHTML='<div class="msg warn">Choisis une spéciale.</div>';return;}
   if(!confirm('Effacer les résultats de '+SS+' ? Les classements seront recalculés sans cette spéciale.'))return;

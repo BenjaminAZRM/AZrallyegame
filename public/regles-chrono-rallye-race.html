@@ -67,6 +67,19 @@
   .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .tbl table{min-width:520px}
   .tbl th,.tbl td{white-space:nowrap}
+  .bref{border:1px solid var(--accent);border-radius:var(--radius);background:rgba(249,115,22,.06);padding:18px 20px 16px;margin:26px 0 8px}
+  .bref h2{font-size:18px;margin:0 0 10px;color:var(--accent)}
+  .bref ol li{border:0!important}
+  .bref ol{margin:0;padding:0;list-style:none;counter-reset:n}
+  .bref li{counter-increment:n;position:relative;padding:0 0 10px 30px;line-height:1.5}
+  .bref ol li::before{content:counter(n)!important;display:block!important;width:auto!important;height:auto!important;background:none!important;transform:none!important;position:absolute;left:0;top:0;font-family:var(--font-titre);font-weight:700;color:var(--accent);font-size:17px}
+  .bref p{margin:4px 0 0;padding-top:11px;border-top:1px solid var(--line);font-size:14px;color:var(--fog)}
+  .places{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:12px 0 18px}
+  .places div{border:1px solid var(--line);border-radius:8px;padding:7px 2px;text-align:center}
+  .places small{display:block;color:var(--fog);font-size:11px}.places b{font-family:var(--font-titre);font-size:15px;white-space:nowrap}
+  .places .g{color:#4ade80}.places .m{color:#f87171}
+  @media(max-width:360px){.hdr .brand-txt{font-size:13px}}
+  @media(max-width:700px){.places{grid-template-columns:repeat(5,1fr)}.places b{font-size:14px}}
   .closing{background:linear-gradient(180deg,var(--asphalt-2),#111418);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;margin-top:34px;text-align:center}
   .closing p{color:var(--paper);font-size:15px;margin-bottom:18px}
   footer{border-top:1px solid var(--line);padding:24px 22px 40px;text-align:center;color:var(--fog);font-size:12px}
@@ -88,66 +101,70 @@
   </div>
 
   <main>
+    <div class="bref">
+      <h2>L'essentiel</h2>
+      <ol>
+        <li><strong>Compose ton écurie</strong> avant le départ&nbsp;: 3 équipages et 1 voiture, pour 100 crédits.</li>
+        <li><strong>Leurs vrais résultats</strong> te font gagner ou perdre du temps à chaque spéciale.</li>
+        <li><strong>Pose des jokers</strong> si tu veux&nbsp;: ils sont facultatifs.</li>
+        <li><strong>Le meilleur temps total</strong> gagne le rallye. Tes points s'additionnent d'un rallye à l'autre&nbsp;: le premier à la fin de la saison est <strong>champion</strong>.</li>
+      </ol>
+      <p>Tu peux tout essayer sans compte. Il en faut un, gratuit, pour participer au rallye, et une adresse e-mail vérifiée pour que les autres te voient dans les classements.</p>
+    </div>
     <section>
-      <h2><span class="num">01</span> Le but</h2>
-      <p>Chrono Rallye Race se joue sur de <strong>vrais rallyes</strong>. À chaque manche, tu engages ton écurie. Spéciale après spéciale, ses vrais résultats font avancer ou reculer ton chrono. Le <strong>meilleur temps total</strong> remporte le rallye.</p>
-      <p>Tes points s'additionnent d'un rallye à l'autre, et le premier au classement final est <strong>champion</strong>.</p>
-    </section>
-
-    <section>
-      <h2><span class="num">02</span> Compose ton écurie</h2>
-      <p>Avant le départ de la première spéciale, tu choisis :</p>
+      <h2><span class="num">01</span> Compose ton écurie</h2>
+      <p>Avant le départ de la première spéciale, tu choisis&nbsp;:</p>
       <ul>
-        <li><strong>3 équipages, chacun dans une classe différente</strong> ;</li>
+        <li><strong>3 équipages, chacun dans une classe différente</strong>&nbsp;;</li>
         <li><strong>1 modèle de voiture</strong>.</li>
       </ul>
-      <p>Chaque équipage et chaque voiture coûte entre 10 et 40 crédits, et ton budget total est de <strong>100 crédits</strong>. Un équipage de pointe coûte cher : tu dois trouver le bon équilibre entre les classes.</p>
-      <p>Les écuries se ferment au <strong>départ de l'ES1</strong>. Les écuries des autres joueurs ne sont visibles qu'à partir de ce moment, ce qui empêche de copier les meilleurs.</p>
+      <p>Chaque équipage et chaque voiture coûte entre 10 et 40 crédits, et ton budget total est de <strong>100 crédits</strong>. Un équipage de pointe coûte cher&nbsp;: tu dois trouver le bon équilibre entre les classes.</p>
+      <p>Tu peux modifier ton écurie, même validée, jusqu'au <strong>départ de l'ES1</strong>. Ensuite, elle est figée. Les écuries des autres joueurs ne sont visibles qu'à partir de ce moment, ce qui empêche de copier les meilleurs.</p>
     </section>
 
     <section>
-      <h2><span class="num">03</span> Ton chrono, spéciale par spéciale</h2>
-      <p>Sur chaque spéciale, tous les joueurs partent d'un <strong>même temps de référence</strong>, calculé selon la longueur de la spéciale. Ce qui vous départage, ce sont les <strong>bonus et malus</strong> de ton écurie, qui s'additionnent.</p>
+      <h2><span class="num">02</span> Ton chrono, spéciale par spéciale</h2>
+      <p>Sur chaque spéciale, tous les joueurs partent du <strong>même temps</strong>&nbsp;: le meilleur temps réel de la spéciale. Ce qui vous départage, ce sont les <strong>bonus et malus</strong> de ton écurie, qui s'additionnent.</p>
       <h3>Tes 3 équipages</h3>
-      <p>Chacun reçoit un bonus ou un malus selon <strong>sa place dans sa classe</strong>. Plus la classe compte d'engagés, plus une bonne place rapporte. Exemple dans une classe de 10 équipages :</p>
-      <div class="tbl"><table class="pts-table">
-        <thead><tr><th>Place</th><th>1ᵉ</th><th>2ᵉ</th><th>3ᵉ</th><th>4ᵉ</th><th>5ᵉ</th><th>6ᵉ</th><th>7ᵉ</th><th>8ᵉ</th><th>9ᵉ</th><th>10ᵉ</th></tr></thead>
-        <tbody><tr><td>Effet</td><td>−10 s</td><td>−6,7 s</td><td>−3,3 s</td><td>0</td><td>+1,7 s</td><td>+3,3 s</td><td>+5 s</td><td>+6,7 s</td><td>+8,3 s</td><td>+10 s</td></tr></tbody>
-      </table></div>
+      <p>Chacun reçoit un bonus ou un malus selon <strong>sa place dans sa classe</strong>. Plus la classe compte d'engagés, plus une bonne place rapporte, jusqu'à 10 s. Exemple dans une classe de 10 équipages&nbsp;:</p>
+      <div class="places"><div><small>1er</small><b class="g">−10 s</b></div><div><small>2ᵉ</small><b class="g">−6,7 s</b></div><div><small>3ᵉ</small><b class="g">−3,3 s</b></div><div><small>4ᵉ</small><b class="">0</b></div><div><small>5ᵉ</small><b class="m">+1,7 s</b></div><div><small>6ᵉ</small><b class="m">+3,3 s</b></div><div><small>7ᵉ</small><b class="m">+5 s</b></div><div><small>8ᵉ</small><b class="m">+6,7 s</b></div><div><small>9ᵉ</small><b class="m">+8,3 s</b></div><div><small>10ᵉ</small><b class="m">+10 s</b></div></div>
       <ul>
-        <li><strong>Abandon</strong> : +15 s sur la spéciale.</li>
-        <li><strong>Spéciale annulée</strong> : 0 pour tout le monde.</li>
+        <li><strong>Abandon</strong>&nbsp;: +15 s sur la spéciale.</li>
+        <li><strong>Forfait</strong> (équipage qui ne prend pas le départ)&nbsp;: 0.</li>
+        <li><strong>Spéciale annulée</strong>&nbsp;: 0 pour tout le monde, et aucun joker n'y compte. Un joker de spéciale posé dessus t'est rendu.</li>
         <li>Un équipage <strong>seul dans sa classe</strong> ne rapporte rien.</li>
       </ul>
+      <p>À l'arrivée, le <strong>classement final du rallye</strong> rapporte une dernière fois&nbsp;: la place finale de tes équipages dans leur classe donne encore un bonus ou un malus.</p>
       <h3>Ta voiture</h3>
       <p>Elle reçoit la <strong>moyenne des bonus et malus de tous les équipages qui pilotent ce modèle</strong> sur le rallye. Plus un modèle est représenté, plus sa moyenne est stable.</p>
     </section>
 
     <section>
-      <h2><span class="num">04</span> Les jokers de spéciale</h2>
-      <p>Tu disposes de <strong>3 jokers par rallye</strong>, à choisir parmi 5. Chaque joker ne peut servir qu'une fois.</p>
+      <h2><span class="num">03</span> Les jokers de spéciale</h2>
+      <p>Tu disposes de <strong>3 jokers par rallye</strong>, à choisir parmi 5. Ils sont <strong>facultatifs</strong>, et chacun ne peut servir qu'une fois.</p>
       <table>
         <thead><tr><th>Joker</th><th>Effet sur l'équipage visé</th></tr></thead>
         <tbody>
           <tr><td>Flat Out</td><td>Double son bonus ou son malus</td></tr>
           <tr><td>Tête froide</td><td>Annule son bonus ou son malus</td></tr>
           <tr><td>Temps forfaitaire</td><td>Lui attribue une place tirée au hasard dans sa classe</td></tr>
-          <tr><td>Power stage</td><td>Bonus en plus s'il finit dans le top 5 de sa classe : −5 s au 1er, −4 s au 2e, −3 s au 3e, −2 s au 4e, −1 s au 5e</td></tr>
+          <tr><td>Power stage</td><td>Bonus en plus s'il finit dans le top 5 de sa classe&nbsp;: de −5 s pour le 1er à −1 s pour le 5ᵉ</td></tr>
           <tr><td>Bons réglages</td><td>Lui fait gagner une place dans sa classe</td></tr>
         </tbody>
       </table>
       <h3>Règles de pose</h3>
       <ul>
-        <li>avant le départ de la spéciale ;</li>
-        <li>sur un de tes équipages, jamais sur la voiture ;</li>
-        <li>pas deux jokers sur le même équipage dans la même spéciale ;</li>
+        <li>avant le départ de la spéciale&nbsp;;</li>
+        <li>une fois posé, il est définitif&nbsp;;</li>
+        <li>sur un de tes équipages, jamais sur la voiture&nbsp;;</li>
+        <li>pas deux jokers sur le même équipage dans la même spéciale&nbsp;;</li>
         <li>impossible sur un équipage qui a abandonné.</li>
       </ul>
     </section>
 
     <section>
-      <h2><span class="num">05</span> Le joker rallye</h2>
-      <p>En plus, tu peux poser <strong>un joker rallye</strong>, avant le départ de l'ES1. Il vise un de tes 3 équipages (jamais la voiture) et agit sur <strong>toutes les spéciales</strong> :</p>
+      <h2><span class="num">04</span> Le joker rallye</h2>
+      <p>En plus, tu peux poser <strong>un joker rallye</strong>, facultatif lui aussi. Tu peux le changer ou le retirer jusqu'au départ de l'ES1. Il vise un de tes 3 équipages (jamais la voiture) et agit sur <strong>toutes les spéciales</strong>&nbsp;:</p>
       <table>
         <thead><tr><th>Joker</th><th>Effet sur toutes les spéciales</th></tr></thead>
         <tbody>
@@ -162,25 +179,23 @@
     </section>
 
     <section>
-      <h2><span class="num">06</span> Le classement et les points</h2>
+      <h2><span class="num">05</span> Le classement et les points</h2>
       <p>À la fin du rallye, les écuries sont classées par <strong>temps total</strong>, et seuls les joueurs qui ont engagé une écurie marquent des points.</p>
       <h3>Moins de 15 joueurs</h3>
-      <div class="tbl"><table class="pts-table">
-        <thead><tr><th>Place</th><th>1ᵉ</th><th>2ᵉ</th><th>3ᵉ</th><th>4ᵉ</th><th>5ᵉ</th><th>6ᵉ</th><th>7ᵉ</th><th>8ᵉ</th><th>9ᵉ</th><th>10ᵉ</th><th>Au-delà</th></tr></thead>
-        <tbody><tr><td>Points</td><td>35</td><td>27</td><td>23</td><td>19</td><td>16</td><td>13</td><td>10</td><td>7</td><td>4</td><td>2</td><td>1</td></tr></tbody>
-      </table></div>
+      <div class="places"><div><small>1er</small><b class="">35</b></div><div><small>2ᵉ</small><b class="">27</b></div><div><small>3ᵉ</small><b class="">23</b></div><div><small>4ᵉ</small><b class="">19</b></div><div><small>5ᵉ</small><b class="">16</b></div><div><small>6ᵉ</small><b class="">13</b></div><div><small>7ᵉ</small><b class="">10</b></div><div><small>8ᵉ</small><b class="">7</b></div><div><small>9ᵉ</small><b class="">4</b></div><div><small>10ᵉ</small><b class="">2</b></div></div>
+      <p>À partir de la 11ᵉ place&nbsp;: 1 point.</p>
       <h3>15 joueurs ou plus</h3>
-      <p>Tes points dépendent de ta place en pourcentage du classement (des 10 % premiers aux 10 % derniers) : 25, 18, 15, 12, 10, 8, 6, 4, 2 puis 1 point. Les <strong>10 premiers</strong> reçoivent en plus un bonus de 10, 9, 8… jusqu'à 1 point.</p>
+      <p>Tes points dépendent de ta place en pourcentage du classement (des 10 % premiers aux 10 % derniers)&nbsp;: 25, 18, 15, 12, 10, 8, 6, 4, 2 puis 1 point. Les <strong>10 premiers</strong> reçoivent en plus un bonus de 10, 9, 8… jusqu'à 1 point.</p>
       <p>Les points de chaque rallye s'additionnent au <strong>championnat</strong>.</p>
     </section>
 
     <section>
-      <h2><span class="num">07</span> Fais les bons choix</h2>
-      <p>Ce jeu récompense ta connaissance du rallye. Avant de valider, pose-toi ces questions :</p>
+      <h2><span class="num">06</span> Fais les bons choix</h2>
+      <p>Ce jeu récompense ta connaissance du rallye. Avant de valider, pose-toi ces questions&nbsp;:</p>
       <ul>
-        <li><strong>Quelle classe est la plus fournie ?</strong> C'est là qu'une victoire de classe rapporte le plus.</li>
-        <li><strong>Quel modèle est le plus fiable sur ce terrain ?</strong> Ta voiture compte pour tous les équipages qui la pilotent.</li>
-        <li><strong>Où se jouera le rallye ?</strong> Garde Flat Out ou Power stage pour la spéciale où ton équipage peut briller, et Tête froide pour une spéciale piégeuse.</li>
+        <li><strong>Quelle classe est la plus fournie&nbsp;?</strong> C'est là qu'une victoire de classe rapporte le plus.</li>
+        <li><strong>Quel modèle est le plus fiable sur ce terrain&nbsp;?</strong> Ta voiture compte pour tous les équipages qui la pilotent.</li>
+        <li><strong>Où se jouera le rallye&nbsp;?</strong> Garde Flat Out ou Power stage pour la spéciale où ton équipage peut briller, et Tête froide pour une spéciale piégeuse.</li>
       </ul>
     </section>
 
