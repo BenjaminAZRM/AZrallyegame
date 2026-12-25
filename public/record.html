@@ -22,12 +22,7 @@
   .btn-primary{background:var(--accent);color:#141414;padding:14px 20px;font-size:1rem;width:100%}
   .launch-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 20px}
   .launch-btn[disabled]{opacity:.5;cursor:not-allowed}
-  .leds{display:flex;gap:6px}
-  .leds i{width:9px;height:9px;border-radius:50%;background:#1f5f36;transition:background .15s,box-shadow .15s}
-  .leds i.on{background:#37ee66;box-shadow:0 0 7px #37ee66}
-  @keyframes ledOn{from{background:#1f5f36;box-shadow:none}to{background:#37ee66;box-shadow:0 0 7px #37ee66}}
   #launchLabel{font-weight:800;letter-spacing:.04em}
-  @media(prefers-reduced-motion:reduce){.launch-btn:not([disabled]) .leds i{animation:none}}
   .btn-primary:disabled{background:#3a2020;color:#8a6a6a;cursor:not-allowed}
   .btn-ghost{background:#2a2e38;color:#e8e8ea;padding:10px 16px;font-size:.85rem;border:1px solid #3a3f4b}
   input[type=text]{font-family:inherit;width:100%;background:#0f1115;border:1px solid #2a2e38;border-radius:8px;color:#fff;padding:10px;font-size:.95rem}
@@ -216,9 +211,25 @@ body.en-jeu .mark,body.en-jeu .brand{gap:8px!important}
 body.en-jeu .menu-lien{position:relative;padding:3px 9px;border-radius:8px}
 body.en-jeu .menu-lien::before{content:"";position:absolute;inset:-9px -12px} /* zone à toucher plus grande que le bouton */
 @media(max-width:400px){.site-header{padding-left:16px;padding-right:16px;flex-wrap:nowrap}.brand-txt{font-size:14px!important;letter-spacing:.06em}.brand-logo{height:30px!important}.mark,.brand{gap:8px!important}}
+  /* ── Étapes d'une spéciale ── */
+  .etapes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;margin-bottom:12px;background:#14171c;border:1px solid var(--line);border-radius:14px}
+  .etapes button{background:transparent;color:#b6bcc4;font-family:var(--font-titre);font-weight:600;font-size:.86rem;padding:11px 2px;border-radius:10px;white-space:nowrap}
+  .etapes button.ok{color:#4ade80}
+  .etapes button.ok::after{content:" ✓"}
+  .etapes button.on{background:var(--accent);color:#141414}
+  .etapes button:disabled{color:#59616d;cursor:default}
+  .etapes button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+  .recap-ch{color:#d5d9de;font-size:.92rem;font-weight:600;text-align:center;margin-bottom:10px}
+  .recap-ch:empty{display:none}
+  .etp[hidden]{display:none}
+  .etp .conseil{margin-top:4px}
+  .etp .tyre{padding:18px 6px;font-size:.95rem}
   .foot.tel{display:none}
   @media(max-width:760px){
     .foot.tel{display:block}.foot.pc{display:none}
+    /* écran d'une spéciale : le bouton reste au même endroit d'une étape à l'autre */
+    #app:has(.etapes){display:flex;flex-direction:column;min-height:calc(100vh - 37px);min-height:calc(100dvh - 37px)}
+    #app:has(.etapes) .barre{margin-top:auto}
     .barre{position:sticky;bottom:0;z-index:20;margin:0 -16px -16px;padding:20px 16px 14px;background:linear-gradient(0deg,rgba(10,12,15,.97) 72%,rgba(10,12,15,0))}
     .barre .launch-btn[disabled]{opacity:1;background:#1d2128;color:#fff;box-shadow:inset 0 0 0 1px var(--accent)}
   }
@@ -404,9 +415,9 @@ function newGame(name){
 const EMPREINTE=(()=>{const t=JSON.stringify([DATA,ENG]);let h=5381;for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h;})();
 // Enregistre les choix faits (les temps se recalculent à l'identique : le jeu n'a pas de hasard)
 function garderPartie(){
-  const s=G.sel,t=G.touched||{};
-  if(!G.picks.length&&!s.crew&&!s.car&&!Object.values(t).some(Boolean))return; // rien de choisi : rien à reprendre
-  Store.garderPartie(G.name,{empreinte:EMPREINTE,picks:G.picks,idx:G.idx,touched:t,
+  const s=G.sel;
+  if(!G.picks.length&&!s.crew&&!s.car)return; // rien de choisi : rien à reprendre
+  Store.garderPartie(G.name,{empreinte:EMPREINTE,picks:G.picks,idx:G.idx,etape:G.etape,vues:G.vues,
     sel:{crewIdx:s.crew?DATA.crews.indexOf(s.crew):null,carId:s.carId,tyre:s.tyre,rythme:s.rythme,setupRap:s.setupRap,setupBos:s.setupBos}});
 }
 // Partie qui peut être reprise, ou null
@@ -430,7 +441,7 @@ function reprendrePartie(p){
   if(p.picks.length>p.idx){screenResult(G.results[p.idx]);return;} // spéciale déjà courue : son résultat
   const s=p.sel;
   G.sel={crew:DATA.crews[s.crewIdx]||null,car:DATA.cars[s.carId]||null,carId:DATA.cars[s.carId]?s.carId:null,tyre:ENG.tyres[s.tyre]?s.tyre:null,rythme:s.rythme,setupRap:s.setupRap,setupBos:s.setupBos};
-  G.touched=p.touched;
+  G.etape=G.sel.crew&&G.sel.car?(G.sel.tyre?p.etape||0:Math.min(p.etape||0,1)):0;G.vues=p.vues||0;
   screenStage();
 }
 
@@ -520,13 +531,28 @@ function cumEntries(idx,myCum){
 let ecran='accueil';
 function dansLeJeu(nom){
   ecran=nom;document.body.classList.add('en-jeu');
-  try{if(!(history.state&&history.state.crrJeu))history.pushState({crrJeu:1},'');}catch(e){}
+  try{if(!(history.state&&history.state.crrJeu))history.pushState({crrJeu:1,n:1},'');}catch(e){}
+}
+// Chaque étape d'une spéciale est notée dans l'historique : le retour ramène à l'étape précédente
+function noterEtape(){
+  const h=history.state||{};
+  if(h.crrJeu&&h.sp===G.idx&&h.etape===G.etape)return;
+  try{history.pushState({crrJeu:1,n:(h.n||0)+1,sp:G.idx,etape:G.etape},'');}catch(e){}
+}
+// Spéciale courue : ses étapes sont retirées de l'historique (le navigateur n'en garde que 50)
+let nettoyage=false;
+function oublierEtapes(){
+  const n=(history.state||{}).n||0;
+  if(n>1){nettoyage=true;history.go(1-n);}
 }
 window.addEventListener('popstate',e=>{
-  if(e.state&&e.state.crrJeu)return;                 // bouton « suivant » : rien à faire
-  if(ecran==='accueil'){history.back();return;}      // pas de partie à l'écran : retour normal
+  if(nettoyage){nettoyage=false;return;}
+  const h=e.state||{};
+  // Pas de partie à l'écran : on saute les étapes déjà passées (n = leur nombre), puis on sort du jeu
+  if(ecran==='accueil'){if(h.n)history.go(-h.n);else history.back();return;}
   const d=document.getElementById('choix');
-  if(d&&d.open){d.close();dansLeJeu(ecran);return;}  // la liste des équipages est ouverte : on la ferme
+  if(d&&d.open){d.close();dansLeJeu(ecran);noterEtape();return;}  // la liste des équipages est ouverte : on la ferme
+  if(ecran==='speciale'&&h.crrJeu&&h.sp===G.idx&&etapeOuverte(h.etape)){G.etape=h.etape;afficherEtape();return;}
   if(ecran==='final')Store.load().then(screenHome);else screenHome();
 });
 
@@ -659,6 +685,9 @@ function screenStage(){
       </div>
     </div>
 
+    <nav class="etapes" id="etapes" aria-label="Étapes de la spéciale"></nav>
+    <div class="recap-ch" id="recapCh"></div>
+    <section class="etp" data-k="0" hidden>
     ${briefing('scratch',`<div class="deux">
         <p><b>Équipage</b>Il est noté à sa meilleure période, au sommet de sa carrière. Choisis celui qui était alors le plus fort sur ce type de route.</p>
         <p><b>Voiture</b>Elle est notée face à ses rivales de la période indiquée. Une ancienne qui dominait peut valoir mieux qu'une récente.</p>
@@ -668,15 +697,14 @@ function screenStage(){
       <button class="slot" type="button" id="slotCrew"></button>
       <button class="slot" type="button" id="slotCar"></button>
     </div>
-    <dialog class="choix" id="choix" aria-label="Choix de l'équipage et de la voiture"></dialog>
-
-    <h2>Pneu</h2>
+    </section>
+    <section class="etp" data-k="1" hidden>
     ${briefing('pneus',`Sous la pluie, les gommes tendres s'usent moins vite : elles restent bonnes plus longtemps, alors que le dur perd de son mordant.`)}
     <div class="card">
       <div class="tyres" id="tyres"></div>
     </div>
-
-    <h2>Réglages</h2>
+    </section>
+    <section class="etp" data-k="2" hidden>
     ${briefing('reglages',`Fais parler ta connaissance de la spéciale&nbsp;: plus tes réglages collent à son vrai profil, plus tu vas vite.`)}
     <div class="card">
       <div class="setblock">
@@ -690,8 +718,8 @@ function screenStage(){
         <div class="ends"><span>Lisse</span><span>Bosselé</span></div>
       </div>
     </div>
-
-    <h2>Rythme</h2>
+    </section>
+    <section class="etp" data-k="3" hidden>
     ${briefing('rythme',`<p>Plus tu attaques, plus tu vas vite, mais plus tu risques l'erreur de pilotage, qui te coûte du temps.</p><p class="fin">Sur la jauge, le trait blanc marque la limite. La zone hachurée est incertaine&nbsp;: elle est plus large avec un équipage peu fiable.</p>`)}
     <div class="card">
       <div class="setblock">
@@ -707,22 +735,22 @@ function screenStage(){
         </div>
       </div>
     </div>
-
+    </section>
+    <dialog class="choix" id="choix" aria-label="Choix de l'équipage et de la voiture"></dialog>
     <div class="foot tel">Temps cumulé : ${fmtTime(G.cum)}</div>
     <div class="barre"><button class="btn-primary launch-btn" id="launch" disabled>
-      <span class="leds"><i data-k="crew"></i><i data-k="car"></i><i data-k="tyre"></i><i data-k="trans"></i><i data-k="susp"></i><i data-k="rythme"></i></span>
       <span id="launchLabel">Choisis un équipage et une voiture</span>
     </button></div>
     <div class="foot pc">Temps cumulé : ${fmtTime(G.cum)}</div>`;
 
-  G.touched=G.touched||{tyre:false,rythme:false,trans:false,susp:false};
-  renderSlots();renderTyres();
+  if(!(G.etape>0&&G.etape<ETAPES.length))G.etape=0;
+  G.vues=Math.max(G.vues||0,G.etape);
   document.getElementById('slotCrew').onclick=()=>ouvrirChoix('crew');
   document.getElementById('slotCar').onclick=()=>ouvrirChoix('car');
-  const bind=(id,key,tk)=>{const el=document.getElementById(id);el.oninput=()=>{G.sel[key]=+el.value;if(tk)G.touched[tk]=true;updateLaunch();if(id==='rythme')updateRisk();};};
-  bind('rythme','rythme','rythme');bind('setRap','setupRap','trans');bind('setBos','setupBos','susp');
-  document.getElementById('launch').onclick=launchStage;
-  updateLaunch();updateRisk();
+  const bind=(id,key)=>{const el=document.getElementById(id);el.oninput=()=>{G.sel[key]=+el.value;updateLaunch();if(id==='rythme')updateRisk();};};
+  bind('rythme','rythme');bind('setRap','setupRap');bind('setBos','setupBos');
+  document.getElementById('launch').onclick=suivant;
+  noterEtape();afficherEtape();
 }
 
 function pilotKey(nom){return fmtPerson(nom.split(' - ')[0]);}
@@ -790,7 +818,7 @@ function renderTyres(){
     const t=ENG.tyres[k];const sel=G.sel.tyre===k;
     return `<div class="tyre ${k} ${sel?'sel':''}" data-tyre="${k}">${t.label}<small>usure dès ≈ ${t.seuil} km <i>(sur le sec)</i></small></div>`;
   }).join('');
-  box.querySelectorAll('.tyre').forEach(el=>el.onclick=()=>{G.sel.tyre=el.getAttribute('data-tyre');G.touched.tyre=true;renderTyres();updateLaunch();});
+  box.querySelectorAll('.tyre').forEach(el=>el.onclick=()=>{G.sel.tyre=el.getAttribute('data-tyre');renderTyres();updateLaunch();});
 }
 function updateRisk(){
   const solid=document.getElementById('riskSolid');if(!solid)return;
@@ -812,19 +840,45 @@ function updateRisk(){
 }
 function updateLaunch(){
   garderPartie();
-  const s=G.sel,t=G.touched||{};
-  const states={crew:!!s.crew,car:!!s.car,tyre:!!t.tyre,rythme:!!t.rythme,trans:!!t.trans,susp:!!t.susp};
-  document.querySelectorAll('#launch .leds i').forEach(led=>led.classList.toggle('on',!!states[led.dataset.k]));
-  const done=Object.values(states).filter(Boolean).length;
-  const ok=done===6;
+  const s=G.sel;
+  const e=G.etape,ok=etapeFaite(e),dernier=e===ETAPES.length-1;
   const b=document.getElementById('launch');if(b)b.disabled=!ok;
-  const lbl=document.getElementById('launchLabel');if(lbl)lbl.textContent=ok?'PARTEZ ›››':('Complète tes choix — '+done+'/6');
+  const lbl=document.getElementById('launchLabel');
+  if(lbl)lbl.textContent=!ok?(e===0?(!s.crew&&!s.car?'Choisis un équipage et une voiture':s.crew?'Choisis une voiture':'Choisis un équipage'):'Choisis tes pneus'):dernier?'PARTEZ ›››':'Suivant : '+ETAPES[e+1].suite;
+  const nav=document.getElementById('etapes');
+  if(nav){
+    nav.innerHTML=ETAPES.map((x,k)=>`<button type="button" class="${k===e?'on':''} ${k!==e&&k<=G.vues&&etapeFaite(k)?'ok':''}" data-k="${k}" ${etapeOuverte(k)?'':'disabled'} ${k===e?'aria-current="step"':''}>${x.nom}</button>`).join('');
+    nav.querySelectorAll('button').forEach(x=>x.onclick=()=>allerEtape(+x.dataset.k));
+  }
+  const rc=document.getElementById('recapCh');
+  if(rc)rc.textContent=e===0?'':[s.crew&&fmtPerson(s.crew.nom.split(' - ')[0]),s.car&&s.car.nom,e>1&&s.tyre&&ENG.tyres[s.tyre].label].filter(Boolean).join(' · ');
+}
+
+/* ---------- ÉTAPES D'UNE SPÉCIALE ---------- */
+// Une spéciale se prépare en quatre écrans courts. Les réglages et le rythme ont une valeur de départ :
+// passer à la suite (ou partir) vaut validation, sans obliger à toucher chaque curseur.
+const ETAPES=[{nom:'Équipe',suite:''},{nom:'Pneus',suite:'les pneus'},{nom:'Réglages',suite:'les réglages'},{nom:'Rythme',suite:'le rythme'}];
+function etapeFaite(k){const s=G.sel;return k===0?!!(s.crew&&s.car):k===1?!!s.tyre:true;}
+function etapeOuverte(k){if(k>G.vues+1&&k!==G.etape)return false;for(let i=0;i<k;i++)if(!etapeFaite(i))return false;return true;}
+function allerEtape(k){
+  if(k===G.etape||!etapeOuverte(k))return;
+  G.etape=k;noterEtape();afficherEtape();
+}
+function afficherEtape(){
+  G.vues=Math.max(G.vues,G.etape);
+  document.querySelectorAll('.etp').forEach(x=>{x.hidden=+x.dataset.k!==G.etape;});
+  renderSlots();renderTyres();updateRisk();updateLaunch();hautDePage();
+}
+function suivant(){
+  if(!etapeFaite(G.etape))return;
+  if(G.etape===ETAPES.length-1)launchStage();else allerEtape(G.etape+1);
 }
 
 /* ---------- LANCEMENT & RÉSULTAT ---------- */
 function launchStage(){
   courirSpeciale();
   garderPartie();
+  oublierEtapes();
   screenResult(G.results[G.results.length-1]);
 }
 // Calcule la spéciale en cours avec les choix faits et l'ajoute à la partie
@@ -876,7 +930,7 @@ function screenResult(r){
   brancherPanneaux([sEnt,cEnt]);
   document.getElementById('next').onclick=()=>{
     if(last){finishGame();}
-    else{G.idx++;G.touched=null;G.sel={crew:null,car:null,carId:null,tyre:null,rythme:55,setupRap:50,setupBos:50};screenStage();}
+    else{G.idx++;G.etape=0;G.vues=0;G.sel={crew:null,car:null,carId:null,tyre:null,rythme:55,setupRap:50,setupBos:50};screenStage();}
   };
 }
 
