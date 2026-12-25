@@ -184,6 +184,7 @@
   .hc{margin-top:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
   .hc-n{font-family:var(--font-titre);font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.03em;line-height:1.2;color:var(--paper)}
   .hc-l{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 14px;margin-top:4px;font-size:12px;color:var(--fog)}
+  .hc-c{color:var(--amber)}
   .hc .cd{gap:6px;font-size:12px}.hc .cd .t{font-size:14px}
   .hc~#body .ask{margin-top:14px}
   .mini{display:flex;align-items:center;gap:10px;margin-top:20px;font-family:var(--font-titre);font-weight:700;
@@ -732,7 +733,7 @@ function heroComplet(){
 }
 // Écurie et Jokers : le rallye tient sur deux lignes, pour voir les équipages dès l'ouverture
 function heroCourt(){
-  return '<div class="hc"><div class="hc-l"><span class="hc-n">'+esc(R.nom)+'</span><span>'+esc(R.surface)+'</span></div>'
+  return '<div class="hc"><div class="hc-l"><span class="hc-n">'+esc(R.nom)+'</span><span class="hc-c">'+esc(R.champNom||'')+'</span></div>'
     +'<div class="hc-l"><span>'+esc(R.dates)+'</span>'
     +(R.ouvert?'<span class="cd" id="cd"></span>':'')+'</div></div>';
 }
