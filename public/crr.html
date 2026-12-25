@@ -393,6 +393,10 @@
     .bnav .bn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     .bnav .bn.on{color:var(--amber);background:rgba(249,115,22,.10)}
     .pbar{border-radius:16px 16px 0 0}
+    /* pose d'un joker : bouton toujours visible, au-dessus de la barre d'onglets */
+    .act{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;padding:12px 16px;
+      background:rgba(18,21,26,.96);border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+    .act .btn{width:100%;justify-content:center;text-align:center}
 
     /* cartes arrondies, zones tactiles plus grandes */
     .hero{border-radius:14px;padding:16px}
@@ -1278,6 +1282,11 @@ function assistant(b){
     el.onclick=function(){if(el.classList.contains('used'))return;W.cible=el.getAttribute('data-c');suite();};
   });
   var ok=document.getElementById('wok');
+  if(ok&&estTel.matches){   // téléphone : la barre se pose juste au-dessus des onglets
+    var bn=document.querySelector('.bnav'), bnH=bn?bn.offsetHeight:0, act=ok.parentNode;
+    act.style.bottom=bnH+'px';
+    document.body.style.paddingBottom=(act.offsetHeight+bnH+24)+'px';
+  }else document.body.style.paddingBottom='';
   if(ok)ok.onclick=function(){
     ok.disabled=true;
     var req=isJr?H('/api/crr/joker-rallye',{method:'POST',body:{rallye:R.id,joker:W.joker,cible:W.cible}})

@@ -255,6 +255,22 @@ fieldset.conseil.reduit legend button::after{transform:translateY(-1px) rotate(4
 .ts-go:hover{background:#fdba74;transform:translateY(-1px)}
 @media(max-width:480px){.ts-main{flex-wrap:wrap;gap:10px 14px}.ts-pts{font-size:34px}.ts-mid{flex:1 1 170px}}
 .t10-sep{text-align:center;color:#6b7280;font-size:12px;letter-spacing:.3em;line-height:1;padding:2px 0}
+/* ── Téléphone : bouton d'action toujours visible en bas de l'écran ── */
+@media(max-width:760px){
+  .barre,#simNav,.champ-actions{position:sticky;bottom:0;z-index:20;background:linear-gradient(0deg,rgba(10,12,15,.97) 72%,rgba(10,12,15,0))}
+  .barre{margin:0 -20px -24px;padding:20px 20px 14px}
+  .barre-lance{margin-bottom:-32px}
+  .barre-lance button:disabled{color:#c3c8cf!important;border-color:#59616d!important}
+  #simNav{padding:20px 20px 14px}
+  .champ-actions{margin:0 -20px -40px;padding:20px 20px 14px}
+  /* pendant la révélation, le bouton pour passer prend la même place */
+  #skipRow{position:fixed;left:0;right:0;bottom:0;z-index:21;padding:20px 20px 14px!important;background:linear-gradient(0deg,rgba(10,12,15,.97) 72%,rgba(10,12,15,0))}
+  #skipRow .skip-btn{width:100%;padding:15px 22px;color:#eceef1}
+  .barre-fin{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:20px 20px 14px;background:linear-gradient(0deg,rgba(10,12,15,.97) 72%,rgba(10,12,15,0))}
+  .barre-fin .ts-go{margin-top:0}
+  .bas-page{height:104px!important}
+  .cat-toast{bottom:96px}
+}
 .redessin .sc-card{animation:none!important}
 .sc-encours{margin-top:22px;padding:13px 16px;border:1px solid var(--accent);border-radius:var(--radius);background:rgba(249,115,22,.1);font-size:13px;line-height:1.55;color:#d5d9de}
 .sc-encours b{display:block;font-family:var(--font-titre);font-size:15px;color:#fff;margin-bottom:2px}
@@ -648,7 +664,11 @@ function render(){
   else if(ST.phase==="champ"){app.innerHTML=rChamp();attachChampEv();}
   else{app.innerHTML=rResults();attachEv();}
   // Changement d'écran : on repart toujours du haut de la page
-  if(nouvelEcran)window.scrollTo(0,0);
+  if(nouvelEcran){
+    window.scrollTo(0,0);
+    // Les boutons d'action sont tous au même endroit : un double appui ne doit pas sauter l'écran suivant
+    app.style.pointerEvents="none";setTimeout(()=>{app.style.pointerEvents="";},350);
+  }
   // Partie en cours : le bouton retour reste dans le jeu
   if(ST.phase!=="rules")armerRetour();
 }
@@ -939,9 +959,9 @@ function rRecap(){
       <span style="font-weight:900;font-size:22px;color:#ef4444">${ST.sel.carYear}</span>
     </div>
 
-    <button id="startSeason" style="width:100%;background:#f97316;border:2px solid #fdba74;border-radius:12px;padding:15px;font-size:16px;font-weight:900;color:#141414;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 0 24px rgba(249,115,22,.5)">
+    <div class="barre"><button id="startSeason" style="width:100%;background:#f97316;border:2px solid #fdba74;border-radius:12px;padding:15px;font-size:16px;font-weight:900;color:#141414;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 0 24px rgba(249,115,22,.5)">
       ${ST.results.some(x=>x.sorted)?"Reprendre la saison":"Démarrer la saison"}
-    </button>
+    </button></div>
   </div>`;
 }
 
@@ -995,9 +1015,9 @@ function rLaunch(){
       ${briefing('strategie',`<b>Prudent&nbsp;:</b> tu roules moins vite, mais tu as plus de chances d'arriver au bout sans souci.<br><b>Attaque&nbsp;:</b> tu gagnes du temps, mais gare à la crevaison, à la panne ou à l'abandon.`)}
       <div style="display:flex;gap:6px" id="riskCards">${riskCards}</div>
     </div>
-    <button id="launchBtn" ${!ST.riskLevel?"disabled":""} style="width:100%;background:${ST.riskLevel?"#dc2626":"#1f2937"};border:2px solid ${ST.riskLevel?"#ef4444":"#374151"};border-radius:12px;padding:14px;font-size:16px;font-weight:900;color:${ST.riskLevel?"#fff":"#4b5563"};cursor:${ST.riskLevel?"pointer":"not-allowed"};letter-spacing:.06em;text-transform:uppercase;${ST.riskLevel?"box-shadow:0 0 24px rgba(220,38,38,.5);":""}transition:all .2s">
+    <div class="barre barre-lance"><button id="launchBtn" ${!ST.riskLevel?"disabled":""} style="width:100%;background:${ST.riskLevel?"#dc2626":"#1f2937"};border:2px solid ${ST.riskLevel?"#ef4444":"#374151"};border-radius:12px;padding:14px;font-size:16px;font-weight:900;color:${ST.riskLevel?"#fff":"#4b5563"};cursor:${ST.riskLevel?"pointer":"not-allowed"};letter-spacing:.06em;text-transform:uppercase;${ST.riskLevel?"box-shadow:0 0 24px rgba(220,38,38,.5);":""}transition:all .2s">
       Lancer le rallye
-    </button>
+    </button></div>
   </div>`;
 }
 
@@ -1021,8 +1041,8 @@ function attachLaunchEv(){
   });
   const btn=document.getElementById("launchBtn");
   if(btn){
-    btn.addEventListener("mouseenter",()=>{btn.style.background="#ef4444";});
-    btn.addEventListener("mouseleave",()=>{btn.style.background="#dc2626";});
+    btn.addEventListener("mouseenter",()=>{if(!btn.disabled)btn.style.background="#ef4444";});
+    btn.addEventListener("mouseleave",()=>{if(!btn.disabled)btn.style.background="#dc2626";});
     btn.addEventListener("click",()=>{
       if(!ST.riskLevel||ST.busy)return;
       ST.busy=true;btn.disabled=true;btn.textContent="Départ…";
@@ -1197,7 +1217,7 @@ function rTaSaison(){
     </div>
     ${rec}
   </div>
-  <button id="restart" class="ts-go">Nouvelle saison <span>→</span></button></div>`;
+  <div class="barre-fin"><button id="restart" class="ts-go">Nouvelle saison <span>→</span></button></div></div>`;
 }
 function rTop10(){
   const C=ST.classement,saison=ST.sel.carYear;
@@ -1229,7 +1249,7 @@ function rResults(){
   ${rTaSaison()}
   ${rTop10()}
   ${ST.palmares&&ST.palmares.saisons?`<div class="cl-sec">${rPalmares(ST.sel.carYear)}</div>`:""}
-  <div style="height:32px"></div>`;
+  <div class="bas-page" style="height:32px"></div>`;
 }
 
 function attachEv(){
