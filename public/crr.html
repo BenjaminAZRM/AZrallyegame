@@ -238,6 +238,7 @@ body.en-jeu .menu-lien::before{content:"";position:absolute;inset:-9px -12px} /*
   .pk{border:1px dashed var(--line);padding:6px 8px;min-width:0}
   .pk .l{font-family:var(--font-titre);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--fog)}
   .pk .v{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#5b616b}
+  @media(max-width:600px){.pk .l{letter-spacing:.04em;white-space:nowrap;overflow:hidden}}
   .pk.on{border-style:solid;border-color:var(--green);cursor:pointer}.pk.on .l{color:var(--green)}.pk.on .v{color:var(--paper)}
   .pk.now{border-style:solid;border-color:var(--amber)}.pk.now .l{color:var(--amber)}
   .brow{display:flex;align-items:center;gap:12px;margin-top:9px}
@@ -246,6 +247,8 @@ body.en-jeu .menu-lien::before{content:"";position:absolute;inset:-9px -12px} /*
   .bbar{flex:1;height:6px;background:#0c0e12;border:1px solid var(--line)}
   .bbar>i{display:block;height:100%;background:var(--amber);transition:width .25s}
   .pbar .msg{margin:0 0 8px}
+  .pas{margin-top:14px}.pas .ask{margin-top:2px!important}.pas-l{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:22px;margin-bottom:8px}.pas-n{font-size:11px;color:var(--amber);letter-spacing:.06em;text-transform:uppercase}.rst{font-size:12px;color:var(--fog);white-space:nowrap}.rst b{color:var(--paper);font-size:15px}.chg{color:var(--amber);font-size:12px;text-decoration:underline}
+  .ilist.voit,.ilist.recl{margin-top:14px}.btn.large{flex:1;justify-content:center;text-align:center}.pas-n{margin-left:auto}.pas-l>.pas-n:first-child{margin-left:0}
   .enj b{font-weight:700;white-space:nowrap}
   @media(max-width:600px){.enj{font-size:11px;line-height:1.5}}
   .pitch{margin-top:14px;padding:11px 14px;border-left:3px solid var(--amber);border-radius:0 10px 10px 0;background:rgba(249,115,22,.08);font-size:13px;line-height:1.5;color:var(--paper)}
@@ -733,7 +736,7 @@ function rallyesLive(){ return CAL.filter(function(c){return c.etat==='ouvert'||
 // changer de rallye dans l'onglet Live : on repart d'un état propre
 function choisirLive(id){
   _liveId=id; _rallyeVu=null; _vue='rallye';
-  _etape=null; S={crews:[],car:null}; _tab=null; _wiz=null; _edit=false;
+  _etape=null; S={crews:[],car:null}; _tab=null; _pas=0; _wiz=null; _edit=false;
   _ssSel=null; _ssAuto=true; _openU=null; _openBm=null;
   window.scrollTo(0,0);
   return charger();
@@ -766,14 +769,14 @@ var _nav=false;       // première étape déjà notée
 var _restaure=false;  // on est en train de revenir en arrière
 var _wizFinis={};     // jokers déjà posés : leurs écrans sont sautés au retour
 function ici(){
-  return {crr:1,vue:_vue,etape:_vue==='rallye'?_etape:null,vu:_rallyeVu,live:_liveId,wiz:_wiz?JSON.parse(JSON.stringify(_wiz)):null};
+  return {crr:1,vue:_vue,etape:_vue==='rallye'?_etape:null,pas:_vue==='rallye'&&_etape==='ecurie'?_pas:0,vu:_rallyeVu,live:_liveId,wiz:_wiz?JSON.parse(JSON.stringify(_wiz)):null};
 }
-function cleNav(s){ return s&&s.crr?JSON.stringify([s.vue,s.etape,s.vu,s.live,s.wiz&&[s.wiz.id,s.wiz.step]]):''; }
+function cleNav(s){ return s&&s.crr?JSON.stringify([s.vue,s.etape,s.pas||0,s.vu,s.live,s.wiz&&[s.wiz.id,s.wiz.step]]):''; }
 function noter(){
   var s=ici();
   try{
-    if(!_nav||_restaure)history.replaceState(s,'');
-    else if(cleNav(s)!==cleNav(history.state))history.pushState(s,'');
+    if(!_nav||_restaure){ s.de=(history.state||{}).de; history.replaceState(s,''); }
+    else if(cleNav(s)!==cleNav(history.state)){ s.de=(history.state||{}).pas; history.pushState(s,''); }
   }catch(e){}
   _nav=true;
 }
@@ -782,6 +785,9 @@ window.addEventListener('popstate',function(e){
   if(!s||!s.crr||!R)return;
   // joker déjà posé, ou même écran qu'à l'instant : on recule d'une étape de plus
   if((s.wiz&&_wizFinis[s.wiz.id])||cleNav(s)===cleNav(ici())){ history.back(); return; }
+  // écurie déjà validée : on ne repasse pas par chacun de ses choix
+  if(s.pas&&s.pas<5&&MOI.ecurie){ history.back(); return; }
+  if((s.pas||0)!==_pas){ _pas=s.pas||0; _tab=null; }   // rouvre la classe du pilote déjà choisi
   var recharge=s.vu!==_rallyeVu||s.live!==_liveId;
   if(s.live!==_liveId){ S={crews:[],car:null}; _tab=null; _edit=false; }
   if(recharge){ _ssSel=null; _ssAuto=true; _openU=null; _openBm=null; }
@@ -854,7 +860,7 @@ function etapesActives(){
 }
 function allerEtape(e){
   if(!etapeDispo(e)||(_vue==='rallye'&&e===_etape&&!_wiz))return;
-  _vue='rallye'; _etape=e; _wiz=null; rendre(); window.scrollTo(0,0);
+  _vue='rallye'; _etape=e; _wiz=null; if(e==='ecurie')_pas=0; rendre(); window.scrollTo(0,0);
 }
 
 function heroComplet(){
@@ -1167,120 +1173,96 @@ function lireBrouillon(){
   if(v&&cout()+v.cout<=R.budget)S.car=v;
 }
 
+// ── un choix par écran : 3 équipages, la voiture, puis le récapitulatif ──────
+var _pas=0;   // 1 à 3 = équipage, 4 = voiture, 5 = récapitulatif ; 0 = à déterminer
+var NOMS=['Ton premier équipage','Ton deuxième équipage','Ton troisième équipage','Ta voiture'];
+function pasSuivant(){ return S.crews.length<3?S.crews.length+1:(S.car?5:4); }
+// crédits disponibles pour l'étape p (tout sauf ce que cette étape a déjà pris)
+function resteAu(p){
+  var s=0; S.crews.forEach(function(c,i){if(i!==p-1)s+=c.cout;});
+  return R.budget-s-(S.car&&p!==4?S.car.cout:0);
+}
+// crédits à garder pour finir l'écurie, au moins cher, si l'étape p prend la classe donnée
+function aGarder(p,classe){
+  var pris={}, n=2, s=0; if(classe)pris[classe]=1;
+  S.crews.forEach(function(c,i){ if(i!==p-1){pris[c.classe]=1;n--;} });
+  if(p===4)n=0;
+  var min={}; R.engages.forEach(function(e){ if(!pris[e.classe]&&(min[e.classe]==null||e.cout<min[e.classe]))min[e.classe]=e.cout; });
+  Object.keys(min).map(function(k){return min[k];}).sort(function(x,y){return x-y;}).slice(0,Math.max(0,n)).forEach(function(c){s+=c;});
+  if(p!==4&&!S.car&&R.voitures.length)s+=Math.min.apply(null,R.voitures.map(function(v){return v.cout;}));
+  return s;
+}
+function allerPas(p,b){ _pas=p; _tab=null; vueCompo(b); noter(); window.scrollTo(0,0); }
+
 function vueCompo(b){
   lireBrouillon();
-  var CLS=Object.keys(R.classes);
-  if(!_tab)_tab=CLS[0];
-  var tabs=CLS.concat(['Voiture']);
-  var tk=prises(), full=S.crews.length>=3;
-
-  var P=MOI.ecurie?'':pitch();   // la phrase remplace la consigne
-  var h=P+'<div class="ask pc">Sélection de l\'<em>équipe</em></div>'
-    +'<div class="asks'+(P?' pc':'')+'">'+(P?'':(MOI.ecurie&&!INV?'Écurie validée, modifiable jusqu\'au départ de l\'ES1':'3 équipages de classes différentes + 1 voiture'))
-    +'<span class="pc">'+(P?'':' · ')+(R.budget-cout())+' crédits restants</span>'+'</div>'
-    +flash();
-  h+='<div class="ctabs">'+tabs.map(function(t){
-    var pick=(t==='Voiture')?S.car:S.crews.filter(function(c){return c.classe===t;})[0];
-    var off=t!=='Voiture'&&full&&!pick;
-    var sub=pick?(t==='Voiture'?pick.modele.split(' ')[0]:nomCourt(pick.pilote))
-               :(off?'—':(t==='Voiture'?R.voitures.length+' modèles':R.classes[t]+' eng.'));
-    return '<div class="ct'+(_tab===t?' on':'')+(pick?' done':'')+(off?' off':'')+'" data-t="'+esc(t)+'">'
-      +esc(t)+'<small>'+esc(sub)+'</small></div>';
-  }).join('')+'</div>';
-
-  if(_tab==='Voiture'){
-    h+='<div class="clin">'+R.voitures.length+' modèles · la voiture compte pour tous tes équipages</div><div class="ilist">';
-    R.voitures.slice().sort(function(a,z){return z.cout-a.cout;}).forEach(function(v){
+  _pas=Math.min(_pas||9,pasSuivant());
+  if(_pas===5)return vueRecap(b);
+  var complet=pasSuivant()===5, moi=_pas<4?S.crews[_pas-1]:null, autres=S.crews.filter(function(c,i){return i!==_pas-1;}).map(function(c){return c.classe;});
+  var CLS=Object.keys(R.classes).filter(function(c){return autres.indexOf(c)<0;});
+  if(_pas<4&&(!_tab||CLS.indexOf(_tab)<0))_tab=moi?moi.classe:CLS[0];
+  var reste=resteAu(_pas), garde=aGarder(_pas,_pas<4?_tab:null), max=reste-garde, bloque=0, libre=0;
+  function ligne(attr,id,sel,nom,sous,prix){
+    var lock=!sel&&prix>max; if(lock){ if(prix<=reste)bloque++; } else libre++;
+    return '<div class="it'+(sel?' sel':'')+(lock?' lock':'')+'" '+attr+'="'+esc(id)+'"><div class="nm"><b>'+esc(nom)+'</b><small>'+esc(sous)+'</small></div><div class="cc">'+prix+'<i>cr</i></div></div>';
+  }
+  var liste=_pas<4
+    ?R.engages.filter(function(e){return e.classe===_tab;})
+      .sort(function(x,y){return moi?((y.id===moi.id)-(x.id===moi.id)||y.cout-x.cout):y.cout-x.cout;})
+      .map(function(e){return ligne('data-id',e.id,!!moi&&moi.id===e.id,e.pilote,e.modele,e.cout);}).join('')
+    :R.voitures.slice().sort(function(x,y){return y.cout-x.cout;}).map(function(v){
       var pil=R.engages.filter(function(e){return e.modele===v.modele;});
-      var sel=S.car&&S.car.modele===v.modele;
-      var lock=!sel&&(cout()-(S.car?S.car.cout:0)+v.cout>R.budget);
       var noms=pil.slice(0,3).map(function(e){return nomCourt(e.pilote);}).join(', ')+(pil.length>3?' +'+(pil.length-3):'');
-      h+='<div class="it'+(sel?' sel':'')+(lock?' lock':'')+'" data-car="'+esc(v.modele)+'"><div class="nm"><b>'+esc(v.modele)+'</b>'
-        +'<small>'+pil.length+' équipage'+(pil.length>1?'s':'')+' · '+esc(noms)+'</small></div>'
-        +'<div class="cc">'+v.cout+'<i>cr</i></div></div>';
-    });
-    h+='</div>';
-  }else{
-    var n=R.classes[_tab], done=tk.indexOf(_tab)>=0;
-    h+='<div class="clin">'+gauge(n)+'</div>';
-    if(full&&!done){
-      h+='<div class="lockm">Tu as déjà tes 3 équipages. Retire-en un dans la barre du bas pour choisir en '+esc(_tab)+'.</div>';
-    }else{
-      var selId=(S.crews.filter(function(c){return c.classe===_tab;})[0]||{}).id;
-      h+='<div class="ilist">';
-      R.engages.filter(function(e){return e.classe===_tab;})
-        .sort(function(a,z){return (z.id===selId)-(a.id===selId)||z.cout-a.cout;})
-        .forEach(function(e){
-          var sel=e.id===selId;
-          var lock=!sel&&(done||cout()+e.cout>R.budget);
-          h+='<div class="it'+(sel?' sel':'')+(lock?' lock':'')+'" data-id="'+esc(e.id)+'"><div class="nm"><b>'+esc(e.pilote)+'</b>'
-            +'<small>'+esc(e.modele)+'</small></div>'
-            +'<div class="cc">'+e.cout+(e.estim?'?':'')+'<i>cr</i></div></div>';
-        });
-      h+='</div>';
-    }
-  }
-  b.innerHTML=h;
-  Array.prototype.forEach.call(b.querySelectorAll('.ct'),function(el){
-    el.onclick=function(){_tab=el.getAttribute('data-t');vueCompo(b);};
-  });
-  Array.prototype.forEach.call(b.querySelectorAll('[data-id]'),function(el){
-    el.onclick=function(){choisirEquipage(el.getAttribute('data-id'),b);};
-  });
-  Array.prototype.forEach.call(b.querySelectorAll('[data-car]'),function(el){
-    el.onclick=function(){choisirVoiture(el.getAttribute('data-car'),b);};
-  });
-  barreEcurie(b);
+      return ligne('data-car',v.modele,!!S.car&&S.car.modele===v.modele,v.modele,pil.length+' équipage'+(pil.length>1?'s':'')+(noms?' · '+noms:''),v.cout);}).join('');
+  var note=!libre?'<div class="lockm">Pas assez de crédits '+(_pas<4?'dans cette classe':'pour une voiture')+'. '+(_pas<4&&CLS.length>1?'Essaie une autre classe, ou change':'Change')+' un de tes choix dans la barre du bas.</div>'
+    :bloque?'<div class="clin">Garde au moins '+garde+' crédits pour finir ton écurie.</div>':'';
+  b.innerHTML=(_pas===1&&!MOI.ecurie?pitch():'')+flash()
+    +'<div class="pas"><div class="pas-l">'+(complet||_pas>1?'<span class="back2" id="pret">‹ '+(complet?'Mon écurie':'Retour')+'</span>':'')
+    +'<span class="pas-n">'+(complet?'Modification':'Étape '+_pas+' sur 4')+'</span></div>'
+    +'<div class="ask">'+NOMS[_pas-1]+'</div><div class="asks">'
+    +(_pas===4?'Elle rapporte la moyenne de tous les équipages qui la conduisent.'
+      :autres.length?'Dans une autre classe que '+esc(autres.join(' et '))+'.':'Choisis une classe, puis un pilote.')+'</div></div>'
+    +(_pas<4?'<div class="ctabs">'+CLS.map(function(t){return '<div class="ct'+(_tab===t?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'<small>'+R.classes[t]+' eng.</small></div>';}).join('')+'</div>'
+      +'<div class="clin">'+gauge(R.classes[_tab])+'</div>':'')
+    +note+'<div class="ilist'+(_pas===4?' voit':'')+'">'+liste+'</div>';
+  function tous(s,f){ Array.prototype.forEach.call(b.querySelectorAll(s),f); }
+  tous('.ct',function(el){ el.onclick=function(){ _tab=el.getAttribute('data-t'); vueCompo(b); }; });
+  tous('.it:not(.lock)[data-id]',function(el){ el.onclick=function(){ S.crews[_pas-1]=eng(el.getAttribute('data-id')); allerPas(pasSuivant(),b); }; });
+  tous('.it:not(.lock)[data-car]',function(el){ el.onclick=function(){
+    var m=el.getAttribute('data-car'); S.car=R.voitures.filter(function(v){return v.modele===m;})[0]; allerPas(pasSuivant(),b); }; });
+  var r=document.getElementById('pret');
+  if(r)r.onclick=function(){
+    var vers=complet?5:_pas-1;
+    if(history.state&&history.state.de===vers)history.back(); else allerPas(vers,b);   // même effet que le bouton retour
+  };
+  barreEcurie(b,reste);
 }
-function choisirEquipage(id,b){
-  var e=eng(id), i=-1;
-  S.crews.forEach(function(c,k){if(c.id===id)i=k;});
-  if(i>=0){S.crews.splice(i,1);return vueCompo(b);}
-  if(prises().indexOf(e.classe)>=0||S.crews.length>=3||cout()+e.cout>R.budget)return;
-  S.crews.push(e);
-  // on passe tout seul à la suite : la classe libre suivante, ou la voiture
-  var CLS=Object.keys(R.classes);
-  if(S.crews.length>=3){ if(!S.car)_tab='Voiture'; }
-  else{
-    var tk=prises(), libres=CLS.filter(function(c){return tk.indexOf(c)<0;});
-    var apres=libres.filter(function(c){return CLS.indexOf(c)>CLS.indexOf(e.classe);});
-    _tab=apres[0]||libres[0];
-  }
-  vueCompo(b);
-}
-function choisirVoiture(m,b){
-  var v=R.voitures.filter(function(x){return x.modele===m;})[0];
-  if(S.car&&S.car.modele===m){S.car=null;return vueCompo(b);}
-  if(cout()-(S.car?S.car.cout:0)+v.cout>R.budget)return;
-  S.car=v; vueCompo(b);
-}
-function barreEcurie(b){
+// Barre du bas pendant le choix : où on en est et ce qu'il reste à dépenser
+function barreEcurie(b,reste){
   garderBrouillon();
-  var s=cout(), ready=S.crews.length===3&&!!S.car;
-  var modif=!!MOI.ecurie, change=INV||!modif||ecurieModifiee();   // sans compte : « Continuer » est toujours permis
-  var perte=modif&&ready&&change?jokersPerdus():'';
-  var old=document.getElementById('pbar'); if(old)old.parentNode.removeChild(old);
-  var slots=[0,1,2].map(function(i){var c=S.crews[i];
-      var now=!c&&i===S.crews.length&&_tab!=='Voiture';
-      return '<div class="pk'+(c?' on':(now?' now':''))+'" data-x="'+i+'"><div class="l">'+(c?esc(c.classe)+' · '+c.cout:'Équipage '+(i+1))+'</div>'
-        +'<div class="v">'+(c?esc(nomCourt(c.pilote)):'—')+'</div></div>';}).join('')
-    +'<div class="pk'+(S.car?' on':(_tab==='Voiture'?' now':''))+'" data-x="car"><div class="l">'+(S.car?'Voiture · '+S.car.cout:'Voiture')+'</div>'
-    +'<div class="v">'+(S.car?esc(S.car.modele):'—')+'</div></div>';
-  var d=document.createElement('div');
-  d.className='pbar'; d.id='pbar';
-  d.innerHTML='<div class="pbin"><div id="err"></div>'+(perte?'<div class="perte">'+perte+'</div>':'')+'<div class="picks">'+slots+'</div>'
-    +'<div class="brow"><div class="budv">'+s+'<span> / '+R.budget+'</span></div>'
-    +'<div class="bbar"><i style="width:'+Math.min(100,s/R.budget*100)+'%"></i></div>'
-    +'<button class="btn" id="ok"'+(ready&&change?'':' disabled')+'>'+(INV?'Continuer':modif?'Enregistrer':'Valider')+'</button></div></div>';
-  b.appendChild(d);
-  placerBarre(d);
-  // toucher un choix dans la barre le retire et rouvre sa classe
-  Array.prototype.forEach.call(d.querySelectorAll('.pk.on'),function(el){
-    el.onclick=function(){var x=el.getAttribute('data-x');
-      if(x==='car'){S.car=null;_tab='Voiture';}
-      else{_tab=S.crews[+x].classe;S.crews.splice(+x,1);}
-      vueCompo(b);};
-  });
+  var d=document.createElement('div'); d.className='pbar'; d.id='pbar';
+  d.innerHTML='<div class="pbin"><div class="picks">'+[1,2,3,4].map(function(p){
+      var c=p<4?S.crews[p-1]:S.car;
+      return '<div class="pk'+(p===_pas?' now':(c?' on':''))+'" data-p="'+p+'"><div class="l">'+(c?(p<4?esc(c.classe):'Voiture')+' · '+c.cout:(p<4?'Équipage '+p:'Voiture'))+'</div>'
+        +'<div class="v">'+(c?esc(p<4?nomCourt(c.pilote):c.modele):'—')+'</div></div>'; }).join('')
+    +'</div><div class="brow"><span class="rst">Il te reste <b>'+reste+'</b> crédits</span><div class="bbar"><i style="width:'+Math.max(0,Math.min(100,(R.budget-reste)/R.budget*100))+'%"></i></div></div></div>';
+  b.appendChild(d); placerBarre(d);
+  Array.prototype.forEach.call(d.querySelectorAll('.pk.on'),function(el){ el.onclick=function(){ allerPas(+el.getAttribute('data-p'),b); }; });
+}
+// Récapitulatif : on relit son écurie, on change une ligne si besoin, puis on valide
+function vueRecap(b){
+  garderBrouillon();
+  var modif=!!MOI.ecurie, change=INV||!modif||ecurieModifiee(), perte=modif&&change?jokersPerdus():'';
+  var L=S.crews.map(function(c,i){return {p:i+1,n:c.pilote,s:c.classe+' · '+c.modele,c:c.cout};}).concat([{p:4,n:S.car.modele,s:'Voiture',c:S.car.cout}]);
+  b.innerHTML=flash()+'<div class="pas"><div class="ask">Ton <em>écurie</em></div><div class="asks">'
+    +(modif&&!INV?'Écurie validée, modifiable jusqu\'au départ de l\'ES1.':'Vérifie tes choix. Tu pourras les modifier jusqu\'au départ de l\'ES1.')+'</div></div><div class="ilist recl">'
+    +L.map(function(l){return '<div class="it" data-p="'+l.p+'"><div class="nm"><b>'+esc(l.n)+'</b><small>'+esc(l.s)+' · '+l.c+' crédits</small></div><span class="chg">Changer</span></div>';}).join('')+'</div>';
+  Array.prototype.forEach.call(b.querySelectorAll('[data-p]'),function(el){ el.onclick=function(){ allerPas(+el.getAttribute('data-p'),b); }; });
+  var d=document.createElement('div'); d.className='pbar'; d.id='pbar';
+  d.innerHTML='<div class="pbin"><div id="err"></div>'+(perte?'<div class="perte">'+perte+'</div>':'')
+    +'<div class="brow"><div class="budv">'+cout()+'<span> / '+R.budget+'</span></div>'
+    +'<button class="btn large" id="ok"'+(change?'':' disabled')+'>'+(INV?'Choisir mes jokers':modif?(change?'Enregistrer':'Aucun changement'):'Valider mon écurie')+'</button></div></div>';
+  b.appendChild(d); placerBarre(d);
   document.getElementById('ok').onclick=valider;
 }
 function valider(){
@@ -1292,7 +1274,7 @@ function valider(){
     var modif=!!MOI.ecurie&&!INV;
     if(!INV)try{localStorage.setItem('crr_deja','1');}catch(e){}
     try{localStorage.removeItem(cleBrouillon());}catch(e){}
-    S={crews:[],car:null}; _tab=null; _edit=false;
+    S={crews:[],car:null}; _tab=null; _pas=0; _edit=false;
     if(modif){
       var n=d.jokersRetires||0, msg='Écurie modifiée.';
       if(n)msg+=' '+n+' joker'+(n>1?'s':'')+' spéciale annulé'+(n>1?'s':'')+' (équipage retiré).';
@@ -1308,7 +1290,7 @@ function valider(){
 function chargerSelection(){
   S={crews:MOI.ecurie.equipages.map(eng).filter(Boolean),
      car:R.voitures.filter(function(v){return v.modele===MOI.ecurie.voiture;})[0]||null};
-  _tab=null; _edit=true;
+  _tab=null; _pas=0; _edit=true;
 }
 function ecurieModifiee(){
   if(!MOI||!MOI.ecurie)return false;
