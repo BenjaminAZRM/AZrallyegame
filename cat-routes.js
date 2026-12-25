@@ -17,7 +17,7 @@ const crypto = require('crypto');
 module.exports = function mountCourseAuTitre(deps) {
   const { app, pool, isDbReady, tokenFrom, rateLimit, DATA_DIR, SOLO_DATA_JS, dbGetAccount, visiblesPour } = deps;
 
-  // ── Données de jeu : exactement celles servies au navigateur (/solo-data.js) ──
+  // ── Données de jeu (notes comprises) : elles restent sur le serveur ──
   const bac = { window: {} };
   vm.runInNewContext(SOLO_DATA_JS, bac);
   const DATA = bac.window.SOLO_DATA;
@@ -108,18 +108,29 @@ module.exports = function mountCourseAuTitre(deps) {
     }));
   }
 
-  // Ce que le navigateur reçoit de l'état du draft (les items ne servent qu'à l'affichage)
+  // Point fort et point faible de l'équipage (moyenne pilote / copilote / voiture), sans les notes
+  const CLES = ['asp', 'ter', 'nei', 'sec', 'plu', 'rap', 'sin'];
+  function force(p) {
+    if (!p.sel.driver || !p.sel.codr || !p.sel.car) return null;
+    const m = k => Math.round(((Number(p.sel.driver[k]) || 80) + (Number(p.sel.codr[k]) || 80) + (Number(p.sel.car[k]) || 80)) / 3);
+    let fort = CLES[0], faible = CLES[0];
+    CLES.forEach(k => { if (m(k) > m(fort)) fort = k; if (m(k) < m(faible)) faible = k; });
+    return { fort, faible };
+  }
+
+  // Ce que le navigateur reçoit de l'état du draft : des noms, jamais les notes ni les profils
   function vueDraft(p) {
     const sel = {};
-    if (p.sel.driver) { sel.driver = p.sel.driver; sel.driverYear = p.sel.driverYear; }
-    if (p.sel.codrRow) { sel.codr = p.sel.codrRow; sel.codrYear = p.sel.codrYear; }
-    if (p.sel.car) { sel.car = p.sel.car; sel.carYear = p.sel.carYear; }
+    if (p.sel.driver) { sel.driver = { nom: p.sel.driver.nom }; sel.driverYear = p.sel.driverYear; }
+    if (p.sel.codrRow) { sel.codr = { nom: p.sel.codrRow.cop }; sel.codrYear = p.sel.codrYear; }
+    if (p.sel.car) { sel.car = { nom: p.sel.car.nom }; sel.carYear = p.sel.carYear; }
     return {
       ok: true, partieId: p.id, round: p.round, rerollUsed: p.rerollUsed,
       hist: p.hist || null, // tours déjà joués (cartes proposées + carte choisie)
       offers: (p.offers || []).map(o => ({ type: o.type, nom: o.nom, annee: o.annee })),
       sel,
-      rallyes: p.rallyes ? p.rallyes.map(i => RALLYES[i]) : null,
+      force: force(p),
+      rallyes: p.rallyes ? p.rallyes.map(i => ({ name: RALLYES[i].name, surface: RALLYES[i].surface })) : null,
     };
   }
 

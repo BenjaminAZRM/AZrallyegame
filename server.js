@@ -6,7 +6,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const mailer = require('./mailer.js');
 const { RALLYES, DATA, construireSoloData } = require('./wrc-data.js');
-const SOLO_DATA_JS = construireSoloData(); // notes par saison servies au navigateur (source unique : wrc-data.js)
+const SOLO_DATA_JS = construireSoloData(); // notes par saison, pour cat-routes.js (source unique : wrc-data.js)
 // Moteur du contre-la-montre (pour recalculer les temps côté serveur = anti-triche)
 let RECORD = null;
 try { RECORD = require('./record-data.js'); }
@@ -15,10 +15,19 @@ catch (e) { console.error('record-data.js manquant → anti-triche inactif :', e
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
-// Notes par saison pour Course au Titre / Solo Carrière, générées depuis wrc-data.js
-app.get('/solo-data.js', (req, res) => {
-  res.type('application/javascript').set('Cache-Control', 'no-cache').send(SOLO_DATA_JS);
+// Les notes ne sortent jamais du serveur : la page de Temps Scratch ne reçoit que les noms, les
+// kilomètres et les surfaces ; Course au Titre n'a besoin de rien (tout passe par /api/cat).
+const TS_DATA_JS = RECORD ? 'window.TS_DATA=' + JSON.stringify(RECORD.vuePublique()) + ';' : '';
+app.get('/ts-data.js', (req, res) => {
+  res.type('application/javascript').set('Cache-Control', 'no-cache').send(TS_DATA_JS);
 });
+// Ancienne adresse des notes : il n'en reste que la liste des saisons (choix des années du multijoueur)
+const SAISONS_JS = 'window.SOLO_DATA=' + JSON.stringify(Object.fromEntries(Object.keys(DATA).map(a => [a, 1]))) + ';';
+app.get('/solo-data.js', (req, res) => {
+  res.type('application/javascript').set('Cache-Control', 'no-cache').send(SAISONS_JS);
+});
+// Ancien mode solo, qui calculait tout dans le navigateur : remplacé par Course au Titre
+app.get('/solo.html', (req, res) => res.redirect(302, '/championnat.html'));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json({ limit: '200kb' }));
 
@@ -377,6 +386,29 @@ app.get('/api/records', async (req, res) => {
 });
 
 // Enregistre un nouvel essai terminé (identité vérifiée + temps RECALCULÉ par le serveur)
+// Pendant la partie : la jauge de risque de l'équipage choisi, puis le temps de la spéciale.
+// Limite par joueur (ou par réseau sans compte) : large pour jouer, trop courte pour chercher
+// la meilleure combinaison en essayant tout avec un robot.
+function limiteTs(req, quoi, joueur, reseau) {
+  const u = tokenFrom(req);
+  return u ? rateLimit(quoi + ':' + u, joueur, 3600000) : rateLimit(quoi + ':ip:' + req.ip, reseau, 3600000);
+}
+app.get('/api/ts/jauge', (req, res) => {
+  if (!RECORD) return res.status(500).json({ ok: false, error: 'Moteur indisponible.' });
+  const st = RECORD.DATA.stages[parseInt(req.query.i, 10)], crew = RECORD.DATA.crews[parseInt(req.query.equipage, 10)];
+  if (!st || !crew) return res.status(400).json({ ok: false, error: 'Choix invalide.' });
+  if (!limiteTs(req, 'tsj', 400, 2000)) return res.status(429).json({ ok: false, error: 'Trop de demandes. Réessaie plus tard.' });
+  res.json({ ok: true, jauge: RECORD.jauge(st, crew) });
+});
+app.post('/api/ts/speciale', (req, res) => {
+  if (!RECORD) return res.status(500).json({ ok: false, error: 'Moteur indisponible.' });
+  const b = req.body || {};
+  const c = Number.isInteger(b.i) ? RECORD.chrono(b.i, b) : null;
+  if (!c) return res.status(400).json({ ok: false, error: 'Choix invalides.' });
+  if (!limiteTs(req, 'tss', 150, 1000)) return res.status(429).json({ ok: false, error: 'Trop de spéciales en une heure. Réessaie plus tard.' });
+  res.json({ ok: true, temps: c.temps, tier: c.tier });
+});
+
 // Le client envoie ses CHOIX, pas son temps : le serveur recalcule tout et ignore
 // les valeurs annoncées. Un temps truqué est donc impossible à enregistrer.
 app.post('/api/records', async (req, res) => {
@@ -982,7 +1014,7 @@ io.on('connection', (socket) => {
       io.to(code).emit('annee_verrouillee', { annee:room.anneeVerrouillee, joueur:joueurActif.nom });
     }
 
-    io.to(code).emit('pick_effectue', { joueurNom:joueurActif.nom, type:prop.type, item:prop.item, annee:prop.annee });
+    io.to(code).emit('pick_effectue', { joueurNom:joueurActif.nom, type:prop.type, item:{ nom:prop.item.nom }, annee:prop.annee });
     room.tourIndex++;
     const total = room.joueurs.length * 3;
 
@@ -1021,7 +1053,7 @@ io.on('connection', (socket) => {
       setTimeout(() => {
         room.phase = 'resultats';
         room.derniersResultats = simulerRallye(room);
-        io.to(code).emit('resultats_rallye', { resultats:room.derniersResultats, rallye:room.rallyes[room.rallyeActuel], rallyeNum:room.rallyeActuel+1 });
+        io.to(code).emit('resultats_rallye', { resultats:room.derniersResultats, rallye:sansNotes(room.rallyes[room.rallyeActuel]), rallyeNum:room.rallyeActuel+1 });
         io.to(code).emit('room_update', etatPublic(room));
       }, 800);
     }
@@ -1092,10 +1124,15 @@ function lancerTourDraft(room) {
   const joueurActif = room.joueurs[room.tourIndex % room.joueurs.length];
   const props = proposerItems(room, joueurActif.id);
   room.propositionsCourantes = props;
-  io.to(room.code).emit('nouvelles_propositions', { joueurId:joueurActif.id, joueurNom:joueurActif.nom, propositions:props, tourGlobal:room.tourIndex });
+  io.to(room.code).emit('nouvelles_propositions', { joueurId:joueurActif.id, joueurNom:joueurActif.nom, propositions:sansNotes(props), tourGlobal:room.tourIndex });
 }
 
-function etatPublic(room) {
+// Retire les notes (surfaces, météo, profil, fiabilité, côté cassant) de ce qui part au navigateur
+const CHAMPS_SECRETS = new Set(['cas', 'scoresRallyes']);
+['asp', 'ter', 'nei', 'sec', 'plu', 'rap', 'sin', 'fib'].forEach(k => ['', 'c', 'v'].forEach(p => CHAMPS_SECRETS.add(p + k)));
+function sansNotes(x) { return x == null ? x : JSON.parse(JSON.stringify(x, (k, v) => CHAMPS_SECRETS.has(k) ? undefined : v)); }
+function etatPublic(room) { return sansNotes(etatComplet(room)); }
+function etatComplet(room) {
   return {
     code:room.code, phase:room.phase,
     anneeVerrouillee:room.anneeVerrouillee,
