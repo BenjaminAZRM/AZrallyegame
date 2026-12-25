@@ -123,9 +123,9 @@
       <div class="card card-hero card-mini">
         <h2>Course au Titre</h2>
         <p>Choisis un pilote, un copilote et une voiture selon leur performance sur la saison proposée. Lance-toi sur les rallyes et choisis ta stratégie. Arriveras-tu à être champion&nbsp;?</p>
-        <a href="/connexion.html?next=/championnat.html" class="card-link" id="playLink" tabindex="-1" aria-hidden="true"></a>
+        <a href="/championnat.html" class="card-link" id="playLink" tabindex="-1" aria-hidden="true"></a>
         <div class="hero-actions">
-          <a class="play-btn" href="/connexion.html?next=/championnat.html" data-game="/championnat.html" data-nom="Course au Titre" aria-label="Se connecter pour jouer à Course au Titre">Se connecter pour jouer</a>
+          <a class="play-btn" href="/championnat.html" data-game="/championnat.html" data-nom="Course au Titre" aria-label="Jouer à Course au Titre">Jouer</a>
           <a class="rules-link" href="/regles-championnat.html">📖 Règles du jeu</a>
         </div>
       </div>
@@ -133,9 +133,9 @@
       <div class="card card-hero card-mini">
         <h2>Temps Scratch</h2>
         <p>Dispute un rallye composé de plusieurs spéciales. Avant chaque spéciale, choisis ton équipage, ta voiture, tes pneus, ton rythme et tes réglages&nbsp;: chaque équipage et chaque voiture ne servent qu'une seule fois. Signeras-tu des temps scratch&nbsp;?</p>
-        <a href="/connexion.html?next=/record.html" class="card-link" id="recordLink" tabindex="-1" aria-hidden="true"></a>
+        <a href="/record.html" class="card-link" id="recordLink" tabindex="-1" aria-hidden="true"></a>
         <div class="hero-actions">
-          <a class="play-btn" href="/connexion.html?next=/record.html" data-game="/record.html" data-nom="Temps Scratch" aria-label="Se connecter pour jouer à Temps Scratch">Se connecter pour jouer</a>
+          <a class="play-btn" href="/record.html" data-game="/record.html" data-nom="Temps Scratch" aria-label="Jouer à Temps Scratch">Jouer</a>
           <a class="rules-link" href="/regles-temps-scratch.html">📖 Règles du jeu</a>
         </div>
       </div>
@@ -160,9 +160,7 @@
     var recordLink=document.getElementById('recordLink');
     var crrLink=document.getElementById('crrLink');
     if(!u){
-      // Non connecté : jouer passe par la connexion (retour au jeu ensuite)
-      if(playLink) playLink.setAttribute('href','/connexion.html?next=/championnat.html');
-      if(recordLink) recordLink.setAttribute('href','/connexion.html?next=/record.html');
+      // Course au Titre et Temps Scratch se jouent sans compte : la connexion n'est demandée que pour enregistrer
       if(crrLink) crrLink.setAttribute('href','/connexion.html?next=/crr.html');
       return;
     }

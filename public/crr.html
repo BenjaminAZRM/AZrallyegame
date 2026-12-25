@@ -503,6 +503,7 @@ body.en-jeu .menu-lien::before{content:"";position:absolute;inset:-9px -12px} /*
 <div id="pop" class="pop"></div>
 <div id="sstip" class="sstip"></div>
 
+<script src="/verif-email.js"></script>
 <script>
 'use strict';
 var U=null,T=null;
@@ -677,6 +678,14 @@ window.addEventListener('popstate',function(e){
   if(recharge)charger().then(fini,fini); else { rendre(); fini(); }
 });
 
+// Adresse e-mail à vérifier : rappel au-dessus des classements et des jokers (pas sur la composition)
+function rappelVerif(){
+  var v=document.getElementById('vue');
+  if(!v||!VerifEmail.html()||_wiz||_vue==='cal'||(_vue==='rallye'&&etapesActives()&&_etape==='ecurie'))return;
+  var d=document.createElement('div'); d.innerHTML=VerifEmail.html(); v.insertBefore(d.firstChild,v.firstChild);
+}
+VerifEmail.charger(function(){ if(R&&!_wiz)rendre(); });
+
 // ── vue principale ───────────────────────────────────────────────────────────
 var _vue='rallye';   // 'rallye' | 'saison'
 function rendre(){
@@ -712,6 +721,7 @@ function rendre(){
   if(_vue==='champ') rendreChampionnat(document.getElementById('vue'));
   else if(_vue==='cal') rendreCalendrier(document.getElementById('vue'));
   else rendreRallye(document.getElementById('vue'));
+  rappelVerif();
   noter();
 }
 

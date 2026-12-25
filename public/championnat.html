@@ -302,7 +302,7 @@ fieldset.conseil.reduit legend button::after{transform:translateY(-1px) rotate(4
   .barre-fin{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:20px 20px 14px;background:linear-gradient(0deg,rgba(10,12,15,.97) 72%,rgba(10,12,15,0))}
   .barre-fin .ts-go{margin-top:0}
   .bas-page{height:104px!important}
-  .cat-toast{bottom:96px}
+  .cat-toast{bottom:96px!important}
 }
 .menu-lien{display:inline-block;flex-shrink:0;margin-left:auto;padding:8px 11px;border:1px solid var(--line);border-radius:10px;color:#c3c8cf;text-decoration:none;font-family:"Space Mono",monospace;font-weight:400;font-size:10px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .menu-lien:hover{color:var(--accent);border-color:var(--accent)}
@@ -322,10 +322,17 @@ body.en-jeu .menu-lien::before{content:"";position:absolute;inset:-9px -12px} /*
 .sc-encours + .sc-cta{margin-top:14px}
 .sc-card .sc-reroll{width:100%;margin-top:10px;padding:12px 16px}
 .sc-card .sc-reroll .rr-sub{text-transform:none;letter-spacing:0;font-size:11px}
+.cat-toast.ok{border-color:#4ade80}
+.t10-empty{background:rgba(14,16,19,.86);border-radius:9px;padding:11px 14px!important;color:#d5d9de!important;margin-top:7px}
+.vis-box{margin:14px 20px 0;padding:14px 16px;border:1px solid var(--accent);border-radius:12px;background:rgba(14,16,19,.92);font-size:14px;line-height:1.5;color:#d5d9de}
+.vis-box b{display:block;color:#fff;font-size:15px}
+.vis-box button{margin-top:12px;border:0;border-radius:8px;padding:12px 18px;background:var(--accent);color:#141414;font-family:var(--font-titre);font-weight:600;font-size:14px;cursor:pointer}
+.vis-box .lien{background:none;color:#fdba74;padding:12px 8px;margin-left:6px}
 .cat-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;max-width:min(92vw,420px);background:rgba(18,21,26,.95);border:1px solid #dc2626;border-radius:10px;padding:11px 16px;font-size:13px;color:#eceef1;box-shadow:0 12px 32px -10px rgba(0,0,0,.7)}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0e1013"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="ChronoRallye"></head><body>
 <div id="app"></div>
 <script src="solo-data.js"></script>
+<script src="/verif-email.js"></script>
 <script>
 const RALLYES=window.SOLO_RALLYES;
 const DATA=window.SOLO_DATA;
@@ -353,7 +360,7 @@ function scolBg(s){
 function vCol(v){return v>=90?"#f59e0b":v>=85?"#60a5fa":"#9ca3af";}
 function coS(d){if(!d)return{asp:80,ter:80,nei:80,sec:80,plu:80,rap:80,sin:80,fib:0.85,nom:""};return{asp:d.casp||80,ter:d.cter||80,nei:d.cnei||80,sec:d.csec||80,plu:d.cplu||80,rap:d.crap||80,sin:d.csin||80,fib:d.cfib||0.85,nom:d.cop||""};}
 
-let ST={phase:"rules",draftRound:0,draftOffers:[],rerollUsed:false,riskLevel:null,sel:{},drawn:[],results:[],cur:0,champ:{},showNotes:false,revealed:0,revealing:false,maxReached:0,launching:false,playerName:"",aEmail:false,emailVerifie:true,verrou:false,busy:false,fin:null,classement:null,draftHist:[],partieId:null,reprise:undefined};
+let ST={phase:"rules",draftRound:0,draftOffers:[],rerollUsed:false,riskLevel:null,sel:{},drawn:[],results:[],cur:0,champ:{},showNotes:false,revealed:0,revealing:false,maxReached:0,launching:false,playerName:"",busy:false,fin:null,classement:null,draftHist:[],partieId:null,reprise:undefined};
 function statEvent(type){
   try{
     var tok='';try{tok=localStorage.getItem('azr_token')||'';}catch(e){}
@@ -374,29 +381,51 @@ function stopReveal(){revealSeq++;if(revealTimer){clearTimeout(revealTimer);clea
 function init(){
   var _u,_t;
   try{_u=localStorage.getItem('azr_user');_t=localStorage.getItem('azr_token')||'';}catch(e){}
-  if(!_u){location.replace('/connexion.html?next=/championnat.html');return;}
-  ST.playerName=_u;ST.phase="rules";ST.draftRound=0;ST.draftOffers=[];ST.rerollUsed=false;ST.riskLevel=null;ST.sel={};
+  // On joue sans compte : la connexion n'est demandée que pour enregistrer la saison
+  ST.visiteur=!(_u&&_t);
+  ST.playerName=ST.visiteur?"Toi":_u;ST.phase="rules";ST.draftRound=0;ST.draftOffers=[];ST.rerollUsed=false;ST.riskLevel=null;ST.sel={};
   render();
-  chargerPalmares();
-  chargerReprise().catch(()=>{});
-  // Un compte dont l'e-mail n'est pas vérifié ne peut pas lancer de partie
-  try{
-    fetch('/api/me',{headers:{'Authorization':_t?('Bearer '+_t):''}})
-      .then(function(r){return r.json();})
-      .then(function(d){
-        if(d&&d.ok){
-          ST.aEmail=!!d.aEmail; ST.emailVerifie=!!d.email_verifie;
-          ST.verrou = ST.aEmail && !ST.emailVerifie;
-          if(ST.verrou && ST.phase==="rules") render();
-        }
-      }).catch(function(){});
-  }catch(e){}
+  if(ST.visiteur){
+    if(!lireVisiteur())ST.reprise=null;
+    chargerReprise().catch(()=>{});
+    return;
+  }
+  // Le visiteur vient de se connecter : sa partie passe sur son compte
+  const id=lireVisiteur();
+  if(id)adopterPartie(id);
+  else{chargerPalmares();chargerReprise().catch(()=>{});}
+  // Adresse e-mail pas encore vérifiée : on joue, mais les autres ne nous voient pas dans les classements
+  VerifEmail.charger(()=>{if(ST.phase==="rules"||ST.phase==="results")render();});
 }
+
+// ── Visiteur sans compte ──
+// Le serveur garde sa partie sous un identifiant connu de ce seul navigateur. Une saison terminée n'est
+// retenue que s'il s'inscrit ou se connecte dans la foulée (même onglet).
+function lireVisiteur(){try{return localStorage.getItem('crr_cat_visiteur')||'';}catch(e){return '';}}
+function saisonFinie(v){
+  try{if(v===undefined)return sessionStorage.getItem('crr_cat_finie')==='1';if(v)sessionStorage.setItem('crr_cat_finie','1');else sessionStorage.removeItem('crr_cat_finie');}catch(e){}
+  return false;
+}
+function adopterPartie(id){
+  const btn=document.getElementById("startDraft");if(btn)btn.disabled=true;ST.busy=true;
+  apiCat('/api/cat/adopter',{visiteur:id,finie:saisonFinie()}).then(d=>{
+    try{localStorage.removeItem('crr_cat_visiteur');}catch(e){}
+    saisonFinie(false);ST.busy=false;ST.reprise=undefined;
+    chargerPalmares();
+    return chargerReprise().then(p=>{
+      if(!d.enregistre)return;
+      infoCat("Ta saison est enregistrée");
+      if(d.reprise&&p&&p.fini){reprendrePartie();ouvrirBilan();}
+    });
+  }).catch(e=>{ST.busy=false;const b=document.getElementById("startDraft");if(b)b.disabled=false;chargerPalmares();chargerReprise().catch(()=>{});toastCat(e.message);});
+}
+function infoCat(msg){toastCat(msg);const t=document.getElementById("catToast");if(t)t.classList.add("ok");}
 
 // ── Le serveur tire les propositions et simule les rallyes (anti-triche) ──
 function apiCat(url,body){
   var tok='';try{tok=localStorage.getItem('azr_token')||'';}catch(e){}
   var opt={method:body===undefined?'GET':'POST',headers:{'Authorization':tok?('Bearer '+tok):''}};
+  if(!tok&&lireVisiteur())opt.headers['X-Visiteur']=lireVisiteur();
   if(body!==undefined){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body);}
   return fetch(url,opt).then(function(r){
     return r.json().catch(function(){return null;}).then(function(d){
@@ -410,12 +439,13 @@ let toastTimer=null;
 function toastCat(msg){
   let t=document.getElementById("catToast");
   if(!t){t=document.createElement("div");t.id="catToast";t.className="cat-toast";document.body.appendChild(t);}
-  t.textContent=msg;t.style.display="block";
+  t.classList.remove("ok");t.textContent=msg;t.style.display="block";
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.style.display="none";},4500);
 }
 // Applique l'état du draft renvoyé par le serveur
 function appliquerDraft(d){
   if(d.partieId)ST.partieId=d.partieId;
+  if(d.visiteur){try{localStorage.setItem('crr_cat_visiteur',d.visiteur);}catch(e){}}
   if(d.hist)ST.draftHist=d.hist;
   ST.draftRound=d.round;ST.rerollUsed=!!d.rerollUsed;ST.draftOffers=d.offers||[];
   const s=d.sel||{};ST.sel={};
@@ -434,7 +464,7 @@ function chargerReprise(){
     repriseEnCours=null;
     let p=d.partie||null;
     // Saison terminée dont le bilan a déjà été vu : plus rien à reprendre
-    try{if(p&&p.fini&&localStorage.getItem('crr_cat_bilan')===String(p.resultatId))p=null;}catch(e){}
+    try{if(p&&p.fini&&(ST.visiteur?!saisonFinie():localStorage.getItem('crr_cat_bilan')===String(p.resultatId)))p=null;}catch(e){}
     ST.reprise=p;
     if(p&&ST.phase==="rules")render();
     return p;
@@ -457,7 +487,7 @@ function reprendrePartie(){
 function lancerDraft(btn){
   if(ST.busy)return;ST.busy=true;btn.disabled=true;
   apiCat('/api/cat/draft/debut',{})
-    .then(d=>{ST.busy=false;ST.reprise=null;ST.draftHist=[];appliquerDraft(d);ST.phase="draft";render();})
+    .then(d=>{ST.busy=false;saisonFinie(false);ST.reprise=null;ST.draftHist=[];appliquerDraft(d);ST.phase="draft";render();})
     .catch(e=>{ST.busy=false;btn.disabled=false;toastCat(e.message);});
 }
 
@@ -473,6 +503,7 @@ function chargerClassement(){
 // Charge le palmarès du joueur (accueil + écran final)
 let palmaresEnCours=false;
 function chargerPalmares(){
+  if(ST.visiteur)return;
   if(ST.palmares||palmaresEnCours)return;
   palmaresEnCours=true;
   apiCat('/api/cat/palmares')
@@ -743,12 +774,8 @@ function rRules(){
     <section class="sc-card">
       <h1>Arriveras-tu à être <em>Champion du Monde&nbsp;?</em></h1>
       <p class="sc-lead">Constitue ton équipage, choisis ta voiture et adapte ta stratégie à chaque rallye pour monter sur la plus haute marche du podium.</p>
-      ${ST.verrou ? `<div style="border:1px solid #f97316;background:rgba(249,115,22,.12);border-radius:12px;padding:14px 16px;margin:0 auto 14px;max-width:520px;text-align:left;color:#ffd7a8;font-size:13px;line-height:1.55">
-        <b style="color:#fff">Vérifie ton adresse e-mail pour jouer.</b> Un lien t'a été envoyé. Clique dessus, puis reviens ici.
-        <div style="margin-top:10px"><button id="resendVerif" type="button" style="background:#f97316;border:none;border-radius:8px;padding:9px 14px;color:#141414;font-weight:700;font-size:12px;cursor:pointer">Renvoyer le lien</button> <span id="resendMsg" style="margin-left:8px;color:#8b929c;font-size:12px"></span></div>
-      </div>
-      <button class="sc-cta" id="startDraft" disabled style="opacity:.5;cursor:not-allowed">Démarrer la draft <span class="arw">→</span></button>`
-      : ST.reprise ? rReprise()
+      ${VerifEmail.html()}
+      ${ST.reprise ? rReprise()
       : `<button class="sc-cta" id="startDraft">Démarrer la draft <span class="arw">→</span></button>`}
       <div class="sc-path" aria-hidden="true">
         <div class="st active"><span class="n">01</span><span class="l">Draft</span></div>
@@ -776,19 +803,6 @@ function rReprise(){
 }
 
 function attachRulesEv(){
-  if(ST.verrou){
-    const rb=document.getElementById("resendVerif");
-    if(rb) rb.addEventListener("click",async()=>{
-      const msg=document.getElementById("resendMsg"); rb.disabled=true; if(msg) msg.textContent="Envoi…";
-      try{
-        var tok='';try{tok=localStorage.getItem('azr_token')||'';}catch(e){}
-        const r=await fetch('/api/verify/resend',{method:'POST',headers:{'Authorization':tok?('Bearer '+tok):''}});
-        const d=await r.json();
-        if(msg) msg.textContent=(r.ok&&d.ok)?"Lien renvoyé. Vérifie ta boîte (et les spams).":((d&&d.error)||"Réessaie plus tard.");
-      }catch(e){ const m=document.getElementById("resendMsg"); if(m) m.textContent="Serveur injoignable."; }
-    });
-    return;
-  }
   const rep=document.getElementById("reprendre");
   if(rep)rep.addEventListener("click",reprendrePartie);
   const btn=document.getElementById("startDraft");
@@ -1079,7 +1093,7 @@ function attachLaunchEv(){
           ST.busy=false;
           ST.results[num].sorted=d.sorted.map(e=>({...e,gap:e.gap===null?Infinity:e.gap}));
           ST.champ=d.champ||{};
-          if(d.resultatId){ST.fin={id:d.resultatId};ST.classement=null;ST.palmares=null;}
+          if(d.fini||d.resultatId){ST.fin={id:d.resultatId||null};ST.classement=null;ST.palmares=null;if(ST.visiteur)saisonFinie(true);}
           ST.phase="sim";render();startReveal();
         })
         .catch(e=>{ST.busy=false;render();toastCat(e.message);});
@@ -1187,7 +1201,17 @@ function attachChampEv(){
   const next=document.getElementById("toNext");
   if(next)next.addEventListener("click",()=>goToRally(ST.cur+1));
   const fin=document.getElementById("toResults");
-  if(fin)fin.addEventListener("click",()=>{if(!ST._finEnvoye){ST._finEnvoye=true;statEvent('fin');}try{if(ST.fin)localStorage.setItem('crr_cat_bilan',String(ST.fin.id));}catch(e){}ST.phase="results";render();chargerClassement();chargerPalmares();});
+  if(fin)fin.addEventListener("click",()=>{if(!ST._finEnvoye){ST._finEnvoye=true;statEvent('fin');}ouvrirBilan();});
+}
+function ouvrirBilan(){
+  try{if(ST.fin&&ST.fin.id)localStorage.setItem('crr_cat_bilan',String(ST.fin.id));}catch(e){}
+  ST.phase="results";render();chargerClassement();chargerPalmares();
+}
+// Visiteur : il doit créer un compte pour que sa saison compte
+function rVisiteur(){
+  if(!ST.visiteur)return"";
+  const R=ST.classement&&!ST.classement.erreur?ST.classement.partie:null;
+  return`<div class="vis-box"><b>${R?(R.nbParties>1?`Avec ce total, tu entres ${rangTxt(R.rang)} sur ${R.nbParties} parties de la saison ${ST.sel.carYear}`:`Personne n'a encore terminé la saison ${ST.sel.carYear} : ouvre le classement`):"Ta saison n'est pas enregistrée"}</b>Crée ton compte gratuit pour l'enregistrer. Sans compte, elle ne sera pas retenue.<br><button type="button" id="visCreer">Créer mon compte</button><button type="button" class="lien" id="visConnu">J'ai déjà un compte</button></div>`;
 }
 
 // ── Fin de championnat : carte « Ta saison » + top 10 de la saison + palmarès ──
@@ -1249,7 +1273,7 @@ function rTaSaison(){
   const ca=champFinal(),pRank=ca.findIndex(e=>e.id==="JOUEUR")+1,pPts=ST.champ["JOUEUR"]||0,saison=ST.sel.carYear;
   const C=ST.classement,ok=C&&!C.erreur,P=ok?C.perso:null,R=ok?C.partie:null,nouveau=!!(P&&P.nouveau);
   const titre=pRank===1?"Champion du monde":(pRank+"ème au championnat");
-  const rec=R&&R.rang&&R.nbParties?`<div class="ts-rec">Cette partie : <b>${rangTxt(R.rang)}</b> sur ${R.nbParties} partie${R.nbParties>1?"s":""} jouée${R.nbParties>1?"s":""} sur cette saison</div>`:"";
+  const rec=!ST.visiteur&&R&&R.rang&&R.nbParties?`<div class="ts-rec">Cette partie : <b>${rangTxt(R.rang)}</b> sur ${R.nbParties} partie${R.nbParties>1?"s":""} jouée${R.nbParties>1?"s":""} sur cette saison</div>`:"";
   return`<div class="cl-sec"><div class="cl-lbl">Ta saison <b>${saison}</b></div>
   <div class="ts-card${nouveau?" new":""}">
     <div class="ts-main">
@@ -1289,16 +1313,20 @@ function rResults(){
       <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a><a href="/" class="menu-lien">← Menu</a>
     </div>
   </div>
+  ${rVisiteur()}
   ${rTaSaison()}
+  <div style="padding:0 20px">${VerifEmail.html()}</div>
   ${rTop10()}
   ${ST.palmares&&ST.palmares.saisons?`<div class="cl-sec">${rPalmares(ST.sel.carYear)}</div>`:""}
   <div class="bas-page" style="height:32px"></div>`;
 }
 
 function attachEv(){
+  const vc=document.getElementById("visCreer");if(vc)vc.addEventListener("click",()=>{location.href='/connexion.html?creer=1&next=/championnat.html';});
+  const vd=document.getElementById("visConnu");if(vd)vd.addEventListener("click",()=>{location.href='/connexion.html?next=/championnat.html';});
   const tb=document.getElementById("tirageBtn");if(tb)tb.addEventListener("click",()=>{ST.tirageState="spinning";render();setTimeout(()=>{ST.tirageState="revealed";render();},800);});
-  const cb=document.getElementById("chooseBtn");if(cb)cb.addEventListener("click",()=>{if(ST.verrou){render();return;}ST.phase="draft";render();});
-  const res=document.getElementById("restart");if(res)res.addEventListener("click",()=>{stopReveal();ST={phase:"rules",draftRound:0,draftOffers:[],rerollUsed:false,riskLevel:null,sel:{},drawn:[],results:[],cur:0,champ:{},showNotes:false,revealed:0,revealing:false,maxReached:0,launching:false,playerName:ST.playerName||"",aEmail:ST.aEmail,emailVerifie:ST.emailVerifie,verrou:ST.verrou,busy:false,fin:null,classement:null,palmares:ST.palmares,draftHist:[],partieId:null,reprise:null};render();chargerPalmares();});
+  const cb=document.getElementById("chooseBtn");if(cb)cb.addEventListener("click",()=>{ST.phase="draft";render();});
+  const res=document.getElementById("restart");if(res)res.addEventListener("click",()=>{stopReveal();if(ST.visiteur)saisonFinie(false);ST={phase:"rules",visiteur:ST.visiteur,draftRound:0,draftOffers:[],rerollUsed:false,riskLevel:null,sel:{},drawn:[],results:[],cur:0,champ:{},showNotes:false,revealed:0,revealing:false,maxReached:0,launching:false,playerName:ST.playerName||"",busy:false,fin:null,classement:null,palmares:ST.palmares,draftHist:[],partieId:null,reprise:null};render();chargerPalmares();});
 }
 init();
 </script>

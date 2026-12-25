@@ -231,6 +231,8 @@
   $('ident').addEventListener('keydown',function(e){ if(e.key==='Enter') $('code').focus(); });
 
   setMode('login');
+  // Venu d'un jeu pour enregistrer son résultat : on ouvre directement l'inscription
+  try{ if(new URLSearchParams(location.search).get('creer')) setMode('register'); }catch(e){}
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body>
