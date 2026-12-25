@@ -34,8 +34,10 @@
     border-left:1px solid var(--line);padding-left:14px}
   .usr{margin-left:auto;font-size:11px;color:var(--fog);letter-spacing:.06em;text-transform:uppercase}
   .usr b{color:var(--amber)}
-  .usr a{color:var(--fog);text-decoration:none;margin-left:12px;border-bottom:1px solid var(--line)}
-  .usr a:hover{color:var(--amber)}
+  .menu-lien{display:inline-block;flex-shrink:0;margin-left:auto;padding:8px 11px;border:1px solid var(--line);border-radius:10px;color:#c3c8cf;text-decoration:none;font-family:"Space Mono",monospace;font-weight:400;font-size:10px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  .usr .menu-lien{margin-left:14px}
+  .menu-lien:hover{color:var(--amber);border-color:var(--amber)}
+@media(max-width:400px){.brand-txt{font-size:14px!important;letter-spacing:.06em}.brand-logo{height:30px!important}.mark,.brand{gap:8px!important}}
 
   .retour{padding:11px 16px;background:#1b1f25;border:1px solid var(--line);color:var(--amber);
     font-size:12px;cursor:pointer;margin-bottom:14px;transition:.14s}
@@ -394,7 +396,7 @@
     header{padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
     header .brand-logo{height:30px}
     header .brand-txt{font-size:14px}
-    header .usr a{margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:10px}
+    .usr .menu-lien{margin:0}
 
     /* rubriques du site en haut ; en bas, les boutons du rallye en cours (écurie, jokers, classement) */
     .onglets{margin:0 -16px;padding:0 6px}
@@ -467,9 +469,9 @@
 <body>
 
 <header><div class="in">
-  <a href="/menu.html" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a>
+  <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a>
   <div class="tag">Chrono Rallye Race</div>
-  <div class="usr"><span id="who"></span><a href="/menu.html">← Menu</a></div>
+  <div class="usr"><span id="who"></span><a href="/" class="menu-lien">← Menu</a></div>
 </div></header>
 
 <div class="wrap">
@@ -622,6 +624,38 @@ function jour(iso){
 }
 function courues(){return R.speciales.filter(function(s){return s.courue;});}
 
+// ── bouton retour (téléphone, navigateur) ─────────────────────────────────────
+// Chaque changement d'écran fait par le joueur devient une étape de l'historique :
+// le retour ramène à l'écran précédent du jeu au lieu de quitter le site.
+var _nav=false;       // première étape déjà notée
+var _restaure=false;  // on est en train de revenir en arrière
+var _wizFinis={};     // jokers déjà posés : leurs écrans sont sautés au retour
+function ici(){
+  return {crr:1,vue:_vue,etape:_vue==='rallye'?_etape:null,vu:_rallyeVu,live:_liveId,wiz:_wiz?JSON.parse(JSON.stringify(_wiz)):null};
+}
+function cleNav(s){ return s&&s.crr?JSON.stringify([s.vue,s.etape,s.vu,s.live,s.wiz&&[s.wiz.id,s.wiz.step]]):''; }
+function noter(){
+  var s=ici();
+  try{
+    if(!_nav||_restaure)history.replaceState(s,'');
+    else if(cleNav(s)!==cleNav(history.state))history.pushState(s,'');
+  }catch(e){}
+  _nav=true;
+}
+window.addEventListener('popstate',function(e){
+  var s=e.state;
+  if(!s||!s.crr||!R)return;
+  // joker déjà posé, ou même écran qu'à l'instant : on recule d'une étape de plus
+  if((s.wiz&&_wizFinis[s.wiz.id])||cleNav(s)===cleNav(ici())){ history.back(); return; }
+  var recharge=s.vu!==_rallyeVu||s.live!==_liveId;
+  if(s.live!==_liveId){ S={crews:[],car:null}; _tab=null; _edit=false; }
+  if(recharge){ _ssSel=null; _ssAuto=true; _openU=null; _openBm=null; }
+  _vue=s.vue; _etape=s.etape||_etape; _rallyeVu=s.vu; _liveId=s.live; _wiz=s.wiz;
+  _restaure=true;
+  function fini(){ _restaure=false; window.scrollTo(0,0); }
+  if(recharge)charger().then(fini,fini); else { rendre(); fini(); }
+});
+
 // ── vue principale ───────────────────────────────────────────────────────────
 var _vue='rallye';   // 'rallye' | 'saison'
 function rendre(){
@@ -656,6 +690,7 @@ function rendre(){
   if(_vue==='champ') rendreChampionnat(document.getElementById('vue'));
   else if(_vue==='cal') rendreCalendrier(document.getElementById('vue'));
   else rendreRallye(document.getElementById('vue'));
+  noter();
 }
 
 // ── ONGLET RALLYE ────────────────────────────────────────────────────────────
@@ -960,7 +995,29 @@ function cout(){var s=0;S.crews.forEach(function(c){s+=c.cout;});if(S.car)s+=S.c
 function prises(){return S.crews.map(function(c){return c.classe;});}
 function nomCourt(p){var t=String(p||'').split(' ');return t[t.length-1];}
 
+// Écurie pas encore validée : gardée sur l'appareil, pour la retrouver si on quitte la page
+var _brouillonLu=null;
+function cleBrouillon(){ return 'crr_brouillon:'+String(U).toLowerCase()+':'+R.id; }
+function garderBrouillon(){
+  if(MOI.ecurie)return;
+  try{
+    if(S.crews.length||S.car)localStorage.setItem(cleBrouillon(),JSON.stringify({c:S.crews.map(function(c){return c.id;}),v:S.car?S.car.modele:null}));
+    else localStorage.removeItem(cleBrouillon());
+  }catch(e){}
+}
+function lireBrouillon(){
+  if(MOI.ecurie||_brouillonLu===R.id||S.crews.length||S.car)return;
+  _brouillonLu=R.id;
+  var d=null; try{d=JSON.parse(localStorage.getItem(cleBrouillon())||'null');}catch(e){}
+  if(!d||!Array.isArray(d.c))return;
+  // la liste des engagés ou les prix ont pu changer : on ne reprend que ce qui reste permis
+  d.c.slice(0,3).map(eng).forEach(function(c){ if(c&&prises().indexOf(c.classe)<0&&cout()+c.cout<=R.budget)S.crews.push(c); });
+  var v=R.voitures.filter(function(x){return x.modele===d.v;})[0];
+  if(v&&cout()+v.cout<=R.budget)S.car=v;
+}
+
 function vueCompo(b){
+  lireBrouillon();
   var CLS=Object.keys(R.classes);
   if(!_tab)_tab=CLS[0];
   var tabs=CLS.concat(['Voiture']);
@@ -1047,6 +1104,7 @@ function choisirVoiture(m,b){
   S.car=v; vueCompo(b);
 }
 function barreEcurie(b){
+  garderBrouillon();
   var s=cout(), ready=S.crews.length===3&&!!S.car;
   var modif=!!MOI.ecurie, change=!modif||ecurieModifiee();
   var perte=modif&&ready&&change?jokersPerdus():'';
@@ -1084,6 +1142,7 @@ function valider(){
   .then(function(d){
     if(!d.ok){document.getElementById('err').innerHTML='<div class="msg err">'+esc(d.error)+'</div>';btn.disabled=false;return;}
     var modif=!!MOI.ecurie;
+    try{localStorage.removeItem(cleBrouillon());}catch(e){}
     S={crews:[],car:null}; _tab=null; _edit=false;
     if(modif){
       var n=d.jokersRetires||0, msg='Écurie modifiée.';
@@ -1177,6 +1236,7 @@ function ssAVenir(){return R.speciales.filter(function(s){return !s.partie&&!s.c
 
 function vueStrategie(b){
   if(_wiz)return assistant(b);
+  if(_nav)noter();
   var jr=MOI.ecurie.jokerRallye, max=R.maxJokers;
   var h='<div class="ask">Choix des <em>jokers</em></div>'
     +'<div class="asks">1 joker rallye + '+max+' jokers spéciale. Tous facultatifs.'
@@ -1227,6 +1287,8 @@ function vueStrategie(b){
 // Assistant : une seule question à la fois, puis un récapitulatif
 function assistant(b){
   var W=_wiz, isJr=W.type==='jr', n=isJr?2:3;
+  if(!W.id)W.id=Date.now();
+  noter();
   var h='<div class="wz-top"><span class="back2" id="wback">‹ '+(W.step>1?'Retour':'Annuler')+'</span>'
     +'<span class="wz-t">'+(isJr?'Joker rallye':'Joker spéciale')+'</span>'
     +'<span class="dots">'+[1,2,3,4].slice(0,n+1).map(function(k){return '<i class="'+(k<=W.step?'on':'')+'"></i>';}).join('')+'</span></div>';
@@ -1268,7 +1330,9 @@ function assistant(b){
   b.innerHTML=h;
 
   function suite(){W.step++;assistant(b);window.scrollTo(0,0);}
-  document.getElementById('wback').onclick=function(){if(W.step>1)W.step--;else _wiz=null;vueStrategie(b);};
+  document.getElementById('wback').onclick=function(){
+    if(history.state&&history.state.wiz){history.back();return;}   // même effet que le bouton retour
+    if(W.step>1)W.step--;else _wiz=null;vueStrategie(b);};
   Array.prototype.forEach.call(b.querySelectorAll('[data-j]'),function(el){
     el.onclick=function(){if(el.classList.contains('used'))return;W.joker=el.getAttribute('data-j');suite();};
   });
@@ -1290,7 +1354,7 @@ function assistant(b){
                 :H('/api/crr/joker',{method:'POST',body:{rallye:R.id,joker:W.joker,ss:W.ss,equipage:W.cible}});
     req.then(function(d){
       if(!d.ok){document.getElementById('werr').innerHTML='<div class="msg err">'+esc(d.error)+'</div>';ok.disabled=false;return;}
-      _wiz=null; window.scrollTo(0,0); return charger();
+      _wizFinis[W.id]=1; _wiz=null; window.scrollTo(0,0); return charger();
     }).catch(function(){document.getElementById('werr').innerHTML='<div class="msg err">Serveur injoignable.</div>';ok.disabled=false;});
   };
 }

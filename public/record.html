@@ -206,6 +206,9 @@ fieldset.conseil legend button:focus-visible{outline:2px solid #fff;outline-offs
   }
   @media(prefers-reduced-motion:reduce){.th-slide{transition:none}}
   /* ── Téléphone : bouton d'action toujours visible en bas de l'écran ── */
+  .menu-lien{display:inline-block;flex-shrink:0;margin-left:auto;padding:8px 11px;border:1px solid var(--line);border-radius:10px;color:#c3c8cf;text-decoration:none;font-family:"Space Mono",monospace;font-weight:400;font-size:10px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  .menu-lien:hover{color:var(--accent);border-color:var(--accent)}
+@media(max-width:400px){.site-header{padding-left:16px;padding-right:16px;flex-wrap:nowrap}.brand-txt{font-size:14px!important;letter-spacing:.06em}.brand-logo{height:30px!important}.mark,.brand{gap:8px!important}}
   .foot.tel{display:none}
   @media(max-width:760px){
     .foot.tel{display:block}.foot.pc{display:none}
@@ -270,7 +273,7 @@ fieldset.conseil legend button:focus-visible{outline:2px solid #fff;outline-offs
 </style>
 </head>
 <body>
-<header class="site-header"><a href="/menu.html" class="brand"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a></header>
+<header class="site-header"><a href="/" class="brand"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a><a href="/" class="menu-lien">← Menu</a></header>
 <div id="app"></div>
 
 <script>
@@ -504,8 +507,25 @@ function cumEntries(idx,myCum){
   arr.push({name:G.name,value:myCum,me:true});arr.sort((a,b)=>a.value-b.value);return arr;
 }
 
+/* ---------- BOUTON RETOUR (téléphone, navigateur) ---------- */
+// Pendant une partie, une entrée d'historique « tampon » intercepte le retour : on revient à l'accueil
+// du jeu (où la partie peut être reprise) au lieu de quitter le site.
+let ecran='accueil';
+function dansLeJeu(nom){
+  ecran=nom;
+  try{if(!(history.state&&history.state.crrJeu))history.pushState({crrJeu:1},'');}catch(e){}
+}
+window.addEventListener('popstate',e=>{
+  if(e.state&&e.state.crrJeu)return;                 // bouton « suivant » : rien à faire
+  if(ecran==='accueil'){history.back();return;}      // pas de partie à l'écran : retour normal
+  const d=document.getElementById('choix');
+  if(d&&d.open){d.close();dansLeJeu(ecran);return;}  // la liste des équipages est ouverte : on la ferme
+  if(ecran==='final')Store.load().then(screenHome);else screenHome();
+});
+
 /* ---------- ÉCRAN ACCUEIL ---------- */
 function screenHome(){
+  ecran='accueil';
   hautDePage();
   const N=DATA.stages.length, km=DATA.stages.reduce((a,st)=>a+st.km,0);
   // Répartition des surfaces (surface dominante de chaque spéciale)
@@ -577,6 +597,7 @@ function diaporamaAccueil(){
 
 /* ---------- ÉCRAN SPÉCIALE ---------- */
 function screenRoadbook(){
+  dansLeJeu('roadbook');
   hautDePage();
   const rows=DATA.stages.map((st,i)=>{
     const su=surfaceOf(st), w=weatherOf(st);
@@ -611,6 +632,7 @@ function screenRoadbook(){
 }
 
 function screenStage(){
+  dansLeJeu('speciale');
   hautDePage();
   const st=DATA.stages[G.idx];const surf=surfaceOf(st);const weather=weatherOf(st);
   let prog='';for(let i=0;i<DATA.stages.length;i++)prog+=`<span class="${i<G.idx?'done':i===G.idx?'cur':''}"></span>`;
@@ -819,6 +841,7 @@ function provisionalRank(stageIdx,cum){
 }
 
 function screenResult(r){
+  dansLeJeu('resultat');
   hautDePage();
   const last=G.idx===DATA.stages.length-1;
   const sEnt=stageEntries(G.idx,r.stageTime);
@@ -893,6 +916,7 @@ function envoyerTemps(){
 // La connexion revient : nouvel essai automatique
 window.addEventListener('online',envoyerTemps);
 function screenFinal(){
+  dansLeJeu('final');
   hautDePage();
   const ent=Store.runs().map(x=>({name:x.name,value:x.total,me:x.name===G.name})).sort((a,b)=>a.value-b.value);
   const pos=ent.findIndex(e=>e.me)+1,n=ent.length,record=ent[pos-1].value,avant=G.recordAvant;

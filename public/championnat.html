@@ -271,6 +271,9 @@ fieldset.conseil.reduit legend button::after{transform:translateY(-1px) rotate(4
   .bas-page{height:104px!important}
   .cat-toast{bottom:96px}
 }
+.menu-lien{display:inline-block;flex-shrink:0;margin-left:auto;padding:8px 11px;border:1px solid var(--line);border-radius:10px;color:#c3c8cf;text-decoration:none;font-family:"Space Mono",monospace;font-weight:400;font-size:10px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.menu-lien:hover{color:var(--accent);border-color:var(--accent)}
+@media(max-width:400px){.brand-txt{font-size:14px!important;letter-spacing:.06em}.brand-logo{height:30px!important}.mark,.brand{gap:8px!important}}
 .redessin .sc-card{animation:none!important}
 .sc-encours{margin-top:22px;padding:13px 16px;border:1px solid var(--accent);border-radius:var(--radius);background:rgba(249,115,22,.1);font-size:13px;line-height:1.55;color:#d5d9de}
 .sc-encours b{display:block;font-family:var(--font-titre);font-size:15px;color:#fff;margin-bottom:2px}
@@ -708,7 +711,7 @@ window.addEventListener("popstate",e=>{
 function rRules(){
   return`<div class="hdr">
     <div style="display:flex;align-items:center;justify-content:space-between">
-      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a>
+      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a><a href="/" class="menu-lien">← Menu</a>
     </div>
   </div>
   <div class="sc-stage">
@@ -826,7 +829,7 @@ function rDraft(ro){
 
   return`<div class="hdr" style="position:sticky;top:0;z-index:10">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a>
+      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a><a href="/" class="menu-lien">← Menu</a>
     </div>
     <div style="display:flex;gap:5px">${bars}</div>
     ${tags.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${tags.join("")}</div>`:""}
@@ -926,7 +929,7 @@ function rRecap(){
 
   return`<div class="hdr">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a>
+      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a><a href="/" class="menu-lien">← Menu</a>
     </div>
     <div style="display:flex;gap:5px">${[0,1,2].map(()=>`<div class="pbar" style="background:#dc2626"></div>`).join("")}</div>
   </div>
@@ -1000,7 +1003,7 @@ function rLaunch(){
 
   return`<div class="hdr">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a>
+      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a><a href="/" class="menu-lien">← Menu</a>
     </div>
     <div style="display:flex;gap:5px">${bars}</div>
   </div>
@@ -1079,7 +1082,7 @@ function rSim(){
 
   return`<div class="hdr">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a>
+      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a><a href="/" class="menu-lien">← Menu</a>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div><div style="color:#6b7280;font-size:10px;text-transform:uppercase;letter-spacing:.1em">Rallye ${ST.cur+1}/10</div><div style="font-weight:900;font-size:19px;color:#fff">${r.name}</div></div>
@@ -1120,7 +1123,7 @@ function rChamp(){
     :`<button class="cbtn-next" id="toNext">Rallye suivant →</button>`;
   return`<div class="hdr">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a>
+      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a><a href="/" class="menu-lien">← Menu</a>
     </div>
     <div style="display:flex;gap:5px">${bars}</div>
   </div>
@@ -1243,7 +1246,7 @@ function rTop10(){
 function rResults(){
   return`<div class="hdr">
     <div style="display:flex;align-items:center;justify-content:space-between">
-      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a>
+      <a href="/" class="mark"><img src="/logo.svg" alt="" class="brand-logo"><span class="brand-txt"><span class="c1">CHRONO</span><span class="c2">RALLYE</span><span class="c3">RACE</span></span></a><a href="/" class="menu-lien">← Menu</a>
     </div>
   </div>
   ${rTaSaison()}
