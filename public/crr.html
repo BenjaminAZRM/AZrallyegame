@@ -247,7 +247,7 @@ body.en-jeu .menu-lien::before{content:"";position:absolute;inset:-9px -12px} /*
   .bbar>i{display:block;height:100%;background:var(--amber);transition:width .25s}
   .pbar .msg{margin:0 0 8px}
   .enj b{font-weight:700;white-space:nowrap}
-  @media(max-width:600px){.enj{font-size:11px;line-height:1.5}.enj>span{display:inline-block}}
+  @media(max-width:600px){.enj{font-size:11px;line-height:1.5}}
   .pitch{margin-top:14px;padding:11px 14px;border-left:3px solid var(--amber);border-radius:0 10px 10px 0;background:rgba(249,115,22,.08);font-size:13px;line-height:1.5;color:var(--paper)}
   .pitch b{color:var(--amber)}
   @media(max-width:600px){.pitch{margin-top:10px;padding:9px 12px;font-size:12px}}
@@ -594,7 +594,7 @@ function ec(v){
 // Ce que rapporte une classe sur chaque spéciale : bonus maximum pour le 1er, malus maximum pour le dernier (même grille que le serveur)
 function enjeu(n){ return Math.round((Math.min(n,10)-1)*100/9)/10; }
 function gauge(n){ var x=String(enjeu(n)).replace('.',',');
-  return '<span class="enj"><span>Bonus max <b class="gn">−'+x+' s</b> · malus max <b class="rd2">+'+x+' s</b> par spéciale</span> <span>(abandon&nbsp;: <b class="rd2">+15 s</b>)</span></span>'; }
+  return '<span class="enj">Bonus max <b class="gn">−'+x+' s</b> · malus max <b class="rd2">+'+x+' s</b> par spéciale</span>'; }
 // Le jeu en une phrase, tant que le joueur n'a jamais validé d'écurie sur cet appareil
 function dejaJoue(){ try{return !INV&&(localStorage.getItem('crr_deja')==='1'||!!(MOI&&MOI.ecurie));}catch(e){return false;} }
 function pitch(){ return dejaJoue()?'':'<div class="pitch"><b>Comment ça marche ?</b> Choisis 3 équipages de classes différentes et 1 voiture. Leurs résultats au vrai rallye font ton chrono&nbsp;: le plus rapide gagne.'
