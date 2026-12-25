@@ -25,12 +25,18 @@ module.exports = function mountCourseAuTitre(deps) {
   const YEARS = Object.keys(DATA).map(Number);
   const PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
   const NB_RALLYES = 10;
+  // Équilibre (25 déc. 2026, simulé sur des milliers de saisons) : c'est le terrain qui décide.
+  // Rallye roulant → attaquer paie ; rallye cassant → la prudence paie. Aucune stratégie
+  // jouée à chaque rallye ne vaut celle qui s'adapte. À retester par simulation avant tout changement.
   const RISQUES = {
-    tresPrudent:   { perf: 0.98, fib: 1.15 },
-    prudent:       { perf: 0.99, fib: 1.08 },
-    attaque:       { perf: 1.01, fib: 0.92 },
-    grosseAttaque: { perf: 1.02, fib: 0.85 },
+    tresPrudent:   { perf: 0.993, fib: 1.15 },
+    prudent:       { perf: 1.000, fib: 1.05 },   // même rythme que les adversaires
+    attaque:       { perf: 1.010, fib: 0.94 },
+    grosseAttaque: { perf: 1.025, fib: 0.72 },
   };
+  // Poids du terrain sur les incidents, pour tous les équipages : environ ×0,45 en Suède, ×4,4 au Kenya
+  const durete = r => 1.2 * Math.exp(7 * (r.cas - 0.29));
+  const RISQUE_MAX = 0.95;
 
   // ── Moteur (identique à l'ancien calcul fait dans le navigateur) ────────────
   const rnd = a => a[Math.floor(Math.random() * a.length)];
@@ -38,7 +44,7 @@ module.exports = function mountCourseAuTitre(deps) {
   function sc(e, r) { return (e.asp * r.asp + e.ter * r.ter + e.nei * r.nei + e.sec * r.sec + e.plu * r.plu + e.rap * r.rap + e.sin * r.sin) / 3; }
   function basePerf(d, c, v, r) { return ((sc(d, r) + sc(c, r) + sc(v, r)) / 3) * (1 + (Math.random() * .04 - .02)); }
   function teamFib(e) { const v = []; if (e.driver && typeof e.driver.fib === 'number') v.push(e.driver.fib); if (e.codr && typeof e.codr.fib === 'number') v.push(e.codr.fib); if (e.car && typeof e.car.fib === 'number') v.push(e.car.fib); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0.85; }
-  function calcInc(fib, r) { const risk = (1 - fib) * (1 + r.cas), t = Math.random(); if (t > risk) return { type: 'OK', pen: 0 }; if (t > risk * .67) return { type: 'Crevaison', pen: 30 }; if (t > risk * .33) return { type: 'Panne', pen: 60 }; return { type: 'Abandon', pen: Infinity }; }
+  function calcInc(fib, r) { const risk = Math.min(RISQUE_MAX, (1 - fib) * durete(r)), t = Math.random(); if (t > risk) return { type: 'OK', pen: 0 }; if (t > risk * .67) return { type: 'Crevaison', pen: 30 }; if (t > risk * .33) return { type: 'Panne', pen: 60 }; return { type: 'Abandon', pen: Infinity }; }
   function coS(d) { if (!d) return { asp: 80, ter: 80, nei: 80, sec: 80, plu: 80, rap: 80, sin: 80, fib: 0.85, nom: '' }; return { asp: d.casp || 80, ter: d.cter || 80, nei: d.cnei || 80, sec: d.csec || 80, plu: d.cplu || 80, rap: d.crap || 80, sin: d.csin || 80, fib: d.cfib || 0.85, nom: d.cop || '' }; }
 
   // Tour 0 = 3 pilotes, tour 1 = 3 copilotes, tour 2 = 3 voitures (tirées dans toute l'histoire du WRC)
