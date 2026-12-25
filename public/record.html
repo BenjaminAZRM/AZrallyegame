@@ -205,6 +205,19 @@ fieldset.conseil legend button:focus-visible{outline:2px solid #fff;outline-offs
     .th-bas{grid-template-columns:1fr;gap:38px;padding:28px 20px 6px}
   }
   @media(prefers-reduced-motion:reduce){.th-slide{transition:none}}
+  /* ── Partie à reprendre, état de l'enregistrement du temps ── */
+  .ts-box{max-width:46ch;padding:12px 16px;border:1px solid var(--accent);border-radius:10px;background:rgba(10,12,15,.82);color:#d5d9de;font-size:.95rem;line-height:1.5}
+  .ts-box b{display:block;color:#fff}
+  .ts-box.alerte{border-color:#dc2626}
+  .ts-box button{margin-top:10px;background:var(--accent);color:#141414;font-family:var(--font-titre);font-size:.98rem;padding:11px 20px;border-radius:8px}
+  .ts-box button:hover{background:var(--accent-soft)}
+  .ts-box:empty{display:none}
+  .th-in .ts-box{margin-bottom:16px}
+  .rs .ts-box{margin-top:16px}
+  .th-alt{align-self:flex-start;margin-top:12px;background:rgba(10,12,15,.72);border:1px solid var(--line);color:#fff;font-family:var(--font-titre);font-size:1rem;padding:12px 24px;border-radius:10px}
+  .th-alt:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .th-alt small{display:block;font-family:'Exo 2',sans-serif;font-weight:400;font-size:.8rem;color:#b6bcc4;margin-top:2px}
+  @media(max-width:760px){.th-alt{align-self:stretch}.ts-box{max-width:none}}
   /* ── Résultat d'une spéciale (screenResult) ── */
   #app:has(.rs){max-width:none;padding:0}
   .rs-fond{position:fixed;inset:0;z-index:-1;background:#0a0c0f}
@@ -299,6 +312,10 @@ const Store=(()=>{
   let mem={};
   function get(k){try{const v=localStorage.getItem(k);return v;}catch(e){return mem[k]||null;}}
   function set(k,v){try{localStorage.setItem(k,v);}catch(e){mem[k]=v;}}
+  function del(k){delete mem[k];try{localStorage.removeItem(k);}catch(e){}}
+  function lire(k){try{return JSON.parse(get(k)||'null');}catch(e){return null;}}
+  const cle=(quoi,nom)=>'crr_ts_'+quoi+':'+String(nom).toLowerCase(); // une case par joueur
+  let envoiEnCours=null;
   let _runs=[]; // cache des essais du serveur (rempli au chargement)
   return {
     // Un seul temps conservé par joueur : la meilleure partie (total le plus bas).
@@ -316,16 +333,42 @@ const Store=(()=>{
         _runs=Array.isArray(data)?data:[];
       }catch(e){_runs=[];}
     },
-    // Ajoute un essai : affiché tout de suite en local, et envoyé au serveur sous forme
-    // de CHOIX — c'est le serveur qui recalcule le temps officiel (anti-triche).
+    // Partie en cours, gardée sur l'appareil pour survivre à un rechargement de la page
+    lirePartie(nom){return lire(cle('partie',nom));},
+    garderPartie(nom,p){set(cle('partie',nom),JSON.stringify(p));},
+    oublierPartie(nom){del(cle('partie',nom));},
+    // Temps terminé, gardé sur l'appareil tant que le serveur n'a pas confirmé
+    attente(nom){return lire(cle('attente',nom));},
+    // Ajoute un essai : gardé en attente (le meilleur si un autre attend déjà), puis envoyé par
+    // envoyer() sous forme de CHOIX — le serveur recalcule le temps officiel (anti-triche).
     addRun(r,picks){
+      const deja=this.attente(r.name);
+      if(deja)_runs.push(deja.run);
       _runs.push(r);
-      try{
-        var tok=''; try{tok=localStorage.getItem('azr_token')||'';}catch(e){}
-        fetch('/api/records',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({picks:picks})})
-          .then(function(res){ if(res.status===401){ try{localStorage.removeItem('azr_user');localStorage.removeItem('azr_token');}catch(e){} } })
-          .catch(function(){});
-      }catch(e){}
+      if(!deja||r.total<deja.run.total)set(cle('attente',r.name),JSON.stringify({run:r,picks:picks}));
+    },
+    // Envoie le temps en attente. Résultat : 'ok' (confirmé par le serveur), 'rien', 'session'
+    // (à reconnecter), 'refus' (temps invalide, abandonné) ou 'echec' (gardé, à renvoyer).
+    envoyer(nom){
+      if(envoiEnCours)return envoiEnCours;
+      const att=this.attente(nom);
+      if(!att)return Promise.resolve('rien');
+      const tok=get('azr_token')||'';
+      if(!tok)return Promise.resolve('session');
+      const stop=typeof AbortController==='function'?new AbortController():null;
+      const delai=setTimeout(()=>{if(stop)stop.abort();},15000);
+      envoiEnCours=(async()=>{
+        try{
+          const res=await fetch('/api/records',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({picks:att.picks}),signal:stop?stop.signal:undefined});
+          const d=await res.json().catch(()=>null);
+          if(res.ok&&d&&d.ok){const m=this.attente(nom);if(m&&m.run.date===att.run.date)del(cle('attente',nom));return 'ok';}
+          if(res.status===401){del('azr_user');del('azr_token');return 'session';}
+          if(res.status===400&&d&&d.ok===false){del(cle('attente',nom));return 'refus';}
+          return 'echec';
+        }catch(e){return 'echec';}
+        finally{clearTimeout(delai);envoiEnCours=null;}
+      })();
+      return envoiEnCours;
     },
     lastName(){return get('azr_name')||'';},
     saveName(n){set('azr_name',n);}
@@ -337,6 +380,41 @@ let G=null;
 function newGame(name){
   G={name,idx:0,usedCrews:new Set(),usedCars:new Set(),cum:0,counter:0,splits:[],picks:[],results:[],
      sel:{crew:null,car:null,carId:null,tyre:null,rythme:55,setupRap:50,setupBos:50}};
+}
+
+/* ---------- REPRISE D'UNE PARTIE ---------- */
+// Empreinte des données du rallye : si elles changent, une ancienne partie n'est plus valable
+const EMPREINTE=(()=>{const t=JSON.stringify([DATA,ENG]);let h=5381;for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h;})();
+// Enregistre les choix faits (les temps se recalculent à l'identique : le jeu n'a pas de hasard)
+function garderPartie(){
+  const s=G.sel,t=G.touched||{};
+  if(!G.picks.length&&!s.crew&&!s.car&&!Object.values(t).some(Boolean))return; // rien de choisi : rien à reprendre
+  Store.garderPartie(G.name,{empreinte:EMPREINTE,picks:G.picks,idx:G.idx,touched:t,
+    sel:{crewIdx:s.crew?DATA.crews.indexOf(s.crew):null,carId:s.carId,tyre:s.tyre,rythme:s.rythme,setupRap:s.setupRap,setupBos:s.setupBos}});
+}
+// Partie qui peut être reprise, ou null
+function partieAReprendre(){
+  const p=Store.lirePartie(AZUSER);
+  if(!p)return null;
+  const n=DATA.stages.length;
+  const ok=p.empreinte===EMPREINTE&&Array.isArray(p.picks)&&p.sel&&p.idx>=0&&p.idx<n&&(p.picks.length===p.idx||p.picks.length===p.idx+1)
+    &&p.picks.every(k=>DATA.crews[k.crewIdx]&&DATA.cars[k.carIdx]&&ENG.tyres[k.tyre]);
+  if(!ok){Store.oublierPartie(AZUSER);return null;}
+  return p;
+}
+function reprendrePartie(p){
+  newGame(AZUSER);
+  p.picks.forEach((k,i)=>{
+    G.idx=i;
+    G.sel={crew:DATA.crews[k.crewIdx],car:DATA.cars[k.carIdx],carId:k.carIdx,tyre:k.tyre,rythme:k.rythme,setupRap:k.setupRap,setupBos:k.setupBos};
+    courirSpeciale();
+  });
+  G.idx=p.idx;
+  if(p.picks.length>p.idx){screenResult(G.results[p.idx]);return;} // spéciale déjà courue : son résultat
+  const s=p.sel;
+  G.sel={crew:DATA.crews[s.crewIdx]||null,car:DATA.cars[s.carId]||null,carId:DATA.cars[s.carId]?s.carId:null,tyre:ENG.tyres[s.tyre]?s.tyre:null,rythme:s.rythme,setupRap:s.setupRap,setupBos:s.setupBos};
+  G.touched=p.touched;
+  screenStage();
 }
 
 /* ---------- HELPERS ---------- */
@@ -424,6 +502,7 @@ function screenHome(){
     const l=DATA.stages.filter(st=>st[k]===Math.max(st.asph,st.terre,st.neige));
     return{nom,col,n:l.length,km:l.reduce((a,st)=>a+st.km,0)};
   });
+  const enCours=partieAReprendre(),faites=enCours?enCours.picks.length:0;
   app().innerHTML=`
     <section class="th-hero">
       <div class="th-slides" id="thSlides" aria-hidden="true"></div>
@@ -432,7 +511,11 @@ function screenHome(){
         <h1>Temps<br>Scratch</h1>
         <div class="th-rallye">Tour du monde</div>
         <p class="th-txt">Dispute un rallye regroupant <b>${N} spéciales mythiques</b> du championnat du monde des rallyes. Fais les bons choix selon le profil de chaque spéciale et <b>aligne les temps scratch</b>.</p>
-        <button class="th-cta" id="start">Démarrer le rallye</button>
+        <div class="ts-box" id="envoi" role="status"></div>
+        ${enCours?`<div class="ts-box"><b>Rallye en cours</b>${faites?`${faites} spéciale${faites>1?'s':''} courue${faites>1?'s':''} sur ${N}`:`Spéciale 1 sur ${N}`}</div>
+        <button class="th-cta" id="reprendre">Reprendre le rallye</button>
+        <button class="th-alt" id="start">Nouveau rallye<small>Ton rallye en cours sera perdu</small></button>`
+        :`<button class="th-cta" id="start">Démarrer le rallye</button>`}
       </div>
     </section>
     <div class="th-bas">
@@ -445,12 +528,14 @@ function screenHome(){
       </section>
       <section>
         <h2>Classement</h2>
-        ${classementAccueil()}
+        <div id="classementAccueil">${classementAccueil()}</div>
       </section>
     </div>
     <div class="foot">CHRONORALLYERACE — Simulation amateur, non officielle.</div>`;
   document.getElementById('start').onclick=()=>{ newGame(AZUSER); screenRoadbook(); };
+  if(enCours)document.getElementById('reprendre').onclick=()=>reprendrePartie(enCours);
   diaporamaAccueil();
+  envoyerTemps();
 }
 // Top 10 des meilleurs temps, plus la ligne du joueur s'il est au-delà
 function classementAccueil(){
@@ -588,7 +673,7 @@ function screenStage(){
     </button>
     <div class="foot">Temps cumulé : ${fmtTime(G.cum)}</div>`;
 
-  G.touched={tyre:false,rythme:false,trans:false,susp:false};
+  G.touched=G.touched||{tyre:false,rythme:false,trans:false,susp:false};
   renderSlots();renderTyres();
   document.getElementById('slotCrew').onclick=()=>ouvrirChoix('crew');
   document.getElementById('slotCar').onclick=()=>ouvrirChoix('car');
@@ -684,6 +769,7 @@ function updateRisk(){
   hatch.style.width=Math.max(0,pos(hatchEnd)-pos(solidEnd))+'%';
 }
 function updateLaunch(){
+  garderPartie();
   const s=G.sel,t=G.touched||{};
   const states={crew:!!s.crew,car:!!s.car,tyre:!!t.tyre,rythme:!!t.rythme,trans:!!t.trans,susp:!!t.susp};
   document.querySelectorAll('#launch .leds i').forEach(led=>led.classList.toggle('on',!!states[led.dataset.k]));
@@ -695,6 +781,12 @@ function updateLaunch(){
 
 /* ---------- LANCEMENT & RÉSULTAT ---------- */
 function launchStage(){
+  courirSpeciale();
+  garderPartie();
+  screenResult(G.results[G.results.length-1]);
+}
+// Calcule la spéciale en cours avec les choix faits et l'ajoute à la partie
+function courirSpeciale(){
   const st=DATA.stages[G.idx];const s=G.sel;
   const c=computeStage(st,s.crew,s.car,s.tyre,s.rythme,s.setupRap,s.setupBos);
   const tier=tierOf(c.accPts);
@@ -704,7 +796,6 @@ function launchStage(){
   G.picks.push({crewIdx:DATA.crews.indexOf(s.crew),carIdx:s.carId,tyre:s.tyre,rythme:s.rythme,setupRap:s.setupRap,setupBos:s.setupBos});
   G.usedCrews.add(s.crew.nom);G.usedCars.add(s.carId);
   G.results.push({st,crew:s.crew,car:s.car,tyre:s.tyre,c,tier,stageTime});
-  screenResult(G.results[G.results.length-1]);
 }
 
 function provisionalRank(stageIdx,cum){
@@ -742,16 +833,52 @@ function screenResult(r){
   brancherPanneaux([sEnt,cEnt]);
   document.getElementById('next').onclick=()=>{
     if(last){finishGame();}
-    else{G.idx++;G.sel={crew:null,car:null,carId:null,tyre:null,rythme:55,setupRap:50,setupBos:50};screenStage();}
+    else{G.idx++;G.touched=null;G.sel={crew:null,car:null,carId:null,tyre:null,rythme:55,setupRap:50,setupBos:50};screenStage();}
   };
 }
 
 /* ---------- FIN ---------- */
 function finishGame(){
-  const avant=Store.runs().find(x=>x.name===G.name);G.recordAvant=avant?avant.total:null; // record du joueur avant cette partie
+  const avant=Store.runs().find(x=>x.name===G.name);const att=Store.attente(G.name),recs=[avant&&avant.total,att&&att.run.total].filter(Boolean);G.recordAvant=recs.length?Math.min(...recs):null; // record du joueur avant cette partie
   Store.addRun({name:G.name,total:G.cum,splits:G.splits.slice(),date:Date.now()},G.picks.slice());
+  Store.oublierPartie(G.name); // le temps est maintenant en attente d'envoi
   screenFinal();
 }
+// Envoie le temps en attente et dit où on en est (écran final ou accueil).
+// Un temps n'est annoncé enregistré qu'après la confirmation du serveur.
+function envoyerTemps(){
+  const box=document.getElementById('envoi'),att=Store.attente(AZUSER);
+  if(!box||!att)return;
+  const temps=fmtTime(att.run.total),final=!!document.getElementById('verdict');
+  const dire=(titre,txt,alerte,bouton,action)=>{
+    box.classList.toggle('alerte',!!alerte);
+    box.innerHTML=`<b>${titre}</b>${txt}${bouton?`<br><button type="button">${bouton}</button>`:''}`;
+    if(bouton)box.querySelector('button').onclick=action;
+  };
+  dire('Enregistrement en cours',`Envoi de ton temps de ${temps}.`);
+  Store.envoyer(AZUSER).then(etat=>{
+    if(!box.isConnected)return; // le joueur a changé d'écran
+    if(etat==='ok'&&Store.attente(AZUSER)){envoyerTemps();return;} // un meilleur temps s'est ajouté entre-temps
+    if(etat==='ok'||etat==='rien'){
+      if(final){
+        box.innerHTML='';
+        const v=document.getElementById('verdict');v.textContent=v.dataset.ok;if(v.dataset.scratch)v.classList.add('scratch');
+        document.getElementById('titreClassement').textContent='Classement final';
+      }else Store.load().then(()=>{
+        if(!box.isConnected)return;
+        dire('Temps enregistré',`Ton temps de ${temps} est bien arrivé.`);
+        document.getElementById('classementAccueil').innerHTML=classementAccueil();
+      });
+    }else if(etat==='session')dire('Temps pas encore enregistré',`Ta session a expiré. Ton temps de ${temps} est gardé sur cet appareil : reconnecte-toi et il sera envoyé.`,true,'Se reconnecter',()=>{location.href='/connexion.html?next=/record.html';});
+    else if(etat==='refus'){
+      dire('Temps non enregistré',`Le serveur n'a pas pu valider ton temps de ${temps}. Recharge la page avant de rejouer.`,true);
+      if(final)document.getElementById('verdict').textContent='Ce temps ne compte pas au classement';
+    }
+    else dire('Temps pas encore enregistré',`L'envoi a échoué. Ton temps de ${temps} est gardé sur cet appareil.`,true,'Réessayer',envoyerTemps);
+  });
+}
+// La connexion revient : nouvel essai automatique
+window.addEventListener('online',envoyerTemps);
 function screenFinal(){
   hautDePage();
   const ent=Store.runs().map(x=>({name:x.name,value:x.total,me:x.name===G.name})).sort((a,b)=>a.value-b.value);
@@ -773,17 +900,19 @@ function screenFinal(){
       <h1>Tour du monde</h1>
       <div class="rs-lieu">${DATA.stages.length} spéciales, ${DATA.stages.reduce((a,st)=>a+st.km,0).toFixed(0)} km</div>
       <div class="rs-temps">${fmtTime(G.cum)}</div>
-      <div class="rs-verdict ${isPB&&pos===1&&n>1?'scratch':''}">${verdict}</div>
+      <div class="rs-verdict" id="verdict" data-ok="${verdict}" data-scratch="${isPB&&pos===1&&n>1?'1':''}">Rallye bouclé</div>
+      <div class="ts-box" id="envoi" role="status"></div>
       <div class="rs-choix"><span>${rang(pos)} sur ${n}${ecart}</span>${scratchs?`<span>${scratchs} temps scratch</span>`:''}<span>${fautes.length?`${fautes.length} erreur${fautes.length>1?'s':''} de pilotage, ${perdu} s perdues`:'Aucune erreur de pilotage'}</span></div>
       <div class="rs-onglets"><button type="button" class="on" aria-pressed="true">Classement <span>${rang(pos)}</span></button><button type="button" aria-pressed="false">Tes spéciales</button></div>
       <div class="rs-tabs">
-        <section class="actif"><h2>Classement final <span>${rang(pos)} sur ${n}</span></h2>${classement(ent,10)}</section>
+        <section class="actif"><h2><b id="titreClassement" style="font-weight:inherit">Classement provisoire</b> <span>${rang(pos)} sur ${n}</span></h2>${classement(ent,10)}</section>
         <section><h2>Tes spéciales <span>cette partie</span></h2><div class="rs-liste">${speciales}</div></section>
       </div>
       <div class="rs-suite"><button class="th-cta" id="replay">Rejouer</button></div>
     </div>`;
   brancherPanneaux([ent]);
   diaporamaAccueil();
+  envoyerTemps();
   document.getElementById('replay').onclick=()=>Store.load().then(screenHome);
 }
 

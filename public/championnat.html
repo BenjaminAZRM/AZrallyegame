@@ -255,6 +255,12 @@ fieldset.conseil.reduit legend button::after{transform:translateY(-1px) rotate(4
 .ts-go:hover{background:#fdba74;transform:translateY(-1px)}
 @media(max-width:480px){.ts-main{flex-wrap:wrap;gap:10px 14px}.ts-pts{font-size:34px}.ts-mid{flex:1 1 170px}}
 .t10-sep{text-align:center;color:#6b7280;font-size:12px;letter-spacing:.3em;line-height:1;padding:2px 0}
+.redessin .sc-card{animation:none!important}
+.sc-encours{margin-top:22px;padding:13px 16px;border:1px solid var(--accent);border-radius:var(--radius);background:rgba(249,115,22,.1);font-size:13px;line-height:1.55;color:#d5d9de}
+.sc-encours b{display:block;font-family:var(--font-titre);font-size:15px;color:#fff;margin-bottom:2px}
+.sc-encours + .sc-cta{margin-top:14px}
+.sc-card .sc-reroll{width:100%;margin-top:10px;padding:12px 16px}
+.sc-card .sc-reroll .rr-sub{text-transform:none;letter-spacing:0;font-size:11px}
 .cat-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;max-width:min(92vw,420px);background:rgba(18,21,26,.95);border:1px solid #dc2626;border-radius:10px;padding:11px 16px;font-size:13px;color:#eceef1;box-shadow:0 12px 32px -10px rgba(0,0,0,.7)}
 </style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0e1013"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="ChronoRallye"></head><body>
 <div id="app"></div>
@@ -286,7 +292,7 @@ function scolBg(s){
 function vCol(v){return v>=90?"#f59e0b":v>=85?"#60a5fa":"#9ca3af";}
 function coS(d){if(!d)return{asp:80,ter:80,nei:80,sec:80,plu:80,rap:80,sin:80,fib:0.85,nom:""};return{asp:d.casp||80,ter:d.cter||80,nei:d.cnei||80,sec:d.csec||80,plu:d.cplu||80,rap:d.crap||80,sin:d.csin||80,fib:d.cfib||0.85,nom:d.cop||""};}
 
-let ST={phase:"rules",draftRound:0,draftOffers:[],rerollUsed:false,riskLevel:null,sel:{},drawn:[],results:[],cur:0,champ:{},showNotes:false,revealed:0,revealing:false,maxReached:0,launching:false,playerName:"",aEmail:false,emailVerifie:true,verrou:false,busy:false,fin:null,classement:null,draftHist:[]};
+let ST={phase:"rules",draftRound:0,draftOffers:[],rerollUsed:false,riskLevel:null,sel:{},drawn:[],results:[],cur:0,champ:{},showNotes:false,revealed:0,revealing:false,maxReached:0,launching:false,playerName:"",aEmail:false,emailVerifie:true,verrou:false,busy:false,fin:null,classement:null,draftHist:[],partieId:null,reprise:undefined};
 function statEvent(type){
   try{
     var tok='';try{tok=localStorage.getItem('azr_token')||'';}catch(e){}
@@ -311,6 +317,7 @@ function init(){
   ST.playerName=_u;ST.phase="rules";ST.draftRound=0;ST.draftOffers=[];ST.rerollUsed=false;ST.riskLevel=null;ST.sel={};
   render();
   chargerPalmares();
+  chargerReprise().catch(()=>{});
   // Un compte dont l'e-mail n'est pas vérifié ne peut pas lancer de partie
   try{
     fetch('/api/me',{headers:{'Authorization':_t?('Bearer '+_t):''}})
@@ -332,7 +339,7 @@ function apiCat(url,body){
   if(body!==undefined){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body);}
   return fetch(url,opt).then(function(r){
     return r.json().catch(function(){return null;}).then(function(d){
-      if(r.status===401){location.replace('/connexion.html?next=/championnat.html');}
+      if(r.status===401){try{localStorage.removeItem('azr_user');localStorage.removeItem('azr_token');}catch(e){}location.replace('/connexion.html?next=/championnat.html');}
       if(!r.ok||!d||!d.ok)throw new Error((d&&d.error)||"Serveur injoignable. Réessaie.");
       return d;
     });
@@ -347,6 +354,8 @@ function toastCat(msg){
 }
 // Applique l'état du draft renvoyé par le serveur
 function appliquerDraft(d){
+  if(d.partieId)ST.partieId=d.partieId;
+  if(d.hist)ST.draftHist=d.hist;
   ST.draftRound=d.round;ST.rerollUsed=!!d.rerollUsed;ST.draftOffers=d.offers||[];
   const s=d.sel||{};ST.sel={};
   if(s.driver){ST.sel.driver=s.driver;ST.sel.driverYear=s.driverYear;}
@@ -354,6 +363,43 @@ function appliquerDraft(d){
   if(s.car){ST.sel.car=s.car;ST.sel.carYear=s.carYear;}
   if(d.rallyes){ST.drawn=d.rallyes;ST.results=d.rallyes.map(r=>({r,sorted:null}));ST.champ={};}
 }
+// ── Reprise d'une partie après un rechargement (la partie est gardée par le serveur) ──
+// ST.reprise = undefined (pas encore su) | null (aucune partie) | état renvoyé par le serveur
+let repriseEnCours=null;
+function chargerReprise(){
+  if(ST.reprise!==undefined)return Promise.resolve(ST.reprise);
+  if(repriseEnCours)return repriseEnCours;
+  repriseEnCours=apiCat('/api/cat/partie').then(d=>{
+    repriseEnCours=null;
+    let p=d.partie||null;
+    // Saison terminée dont le bilan a déjà été vu : plus rien à reprendre
+    try{if(p&&p.fini&&localStorage.getItem('crr_cat_bilan')===String(p.resultatId))p=null;}catch(e){}
+    ST.reprise=p;
+    if(p&&ST.phase==="rules")render();
+    return p;
+  },e=>{repriseEnCours=null;throw e;});
+  return repriseEnCours;
+}
+function reprendrePartie(){
+  const p=ST.reprise;if(!p||ST.busy)return;
+  ST.reprise=null;ST.draftHist=[];ST.fin=null;ST.classement=null;ST.riskLevel=null;ST.revealed=0;
+  appliquerDraft(p);
+  if(!p.rallyes){ST.phase="draft";render();return;}
+  p.courus.forEach((s,i)=>{ST.results[i].sorted=s.map(e=>({...e,gap:e.gap===null?Infinity:e.gap}));});
+  ST.champ=p.champ||{};
+  const n=p.courus.length;ST.maxReached=n;
+  if(p.fini)ST.fin={id:p.resultatId};
+  // Aucun rallye couru : récapitulatif ; sinon le championnat après le dernier rallye couru
+  if(!n){ST.cur=0;ST.phase="recap";}else{ST.cur=n-1;ST.phase="champ";}
+  render();
+}
+function lancerDraft(btn){
+  if(ST.busy)return;ST.busy=true;btn.disabled=true;
+  apiCat('/api/cat/draft/debut',{})
+    .then(d=>{ST.busy=false;ST.reprise=null;ST.draftHist=[];appliquerDraft(d);ST.phase="draft";render();})
+    .catch(e=>{ST.busy=false;btn.disabled=false;toastCat(e.message);});
+}
+
 // Charge le top 10 de la saison + le record perso (écran final)
 function chargerClassement(){
   if(ST.classement||!ST.fin)return;
@@ -565,9 +611,9 @@ function startReveal(instant){
 function selectDraft(idx){
   if(ST.busy)return;ST.busy=true;
   const tour=ST.draftRound,offres=ST.draftOffers.slice();
-  apiCat('/api/cat/draft/choix',{idx:idx})
+  apiCat('/api/cat/draft/choix',{idx:idx,tour:tour,partieId:ST.partieId})
     .then(d=>{
-      ST.busy=false;ST.draftHist[tour]={offers:offres,idx:idx};appliquerDraft(d);
+      ST.busy=false;if(!d.hist)ST.draftHist[tour]={offers:offres,idx:idx};appliquerDraft(d);
       // Les 3 éléments sont choisis → la saison est tirée par le serveur
       if(d.rallyes){
         ST._finEnvoye=false;statEvent('draft');
@@ -592,6 +638,7 @@ let phaseAffichee=null;
 function render(){
   const app=document.getElementById("app");
   const nouvelEcran=ST.phase!==phaseAffichee;phaseAffichee=ST.phase;
+  app.classList.toggle("redessin",!nouvelEcran); // même écran redessiné : pas de nouvelle animation d'entrée
   if(ST.phase==="rules"){app.innerHTML=rRules();attachRulesEv();}
   else if(ST.phase==="draft"){app.innerHTML=rDraft();attachDraftEv();}
   else if(ST.phase==="draftView"){app.innerHTML=rDraft(true);attachDraftViewEv();}
@@ -654,6 +701,7 @@ function rRules(){
         <div style="margin-top:10px"><button id="resendVerif" type="button" style="background:#f97316;border:none;border-radius:8px;padding:9px 14px;color:#141414;font-weight:700;font-size:12px;cursor:pointer">Renvoyer le lien</button> <span id="resendMsg" style="margin-left:8px;color:#8b929c;font-size:12px"></span></div>
       </div>
       <button class="sc-cta" id="startDraft" disabled style="opacity:.5;cursor:not-allowed">Démarrer la draft <span class="arw">→</span></button>`
+      : ST.reprise ? rReprise()
       : `<button class="sc-cta" id="startDraft">Démarrer la draft <span class="arw">→</span></button>`}
       <div class="sc-path" aria-hidden="true">
         <div class="st active"><span class="n">01</span><span class="l">Draft</span></div>
@@ -665,6 +713,19 @@ function rRules(){
     </section>
     ${rPalmares()}
   </div>`;
+}
+
+// Accueil quand une partie est en cours : la reprendre, ou en commencer une autre
+function rReprise(){
+  const p=ST.reprise,s=p.sel||{},n=p.courus?p.courus.length:0;
+  const titre=p.fini?`Saison ${s.carYear} terminée`:p.rallyes?`Saison ${s.carYear} en cours`:"Draft en cours";
+  const detail=p.fini?"Il te reste à voir ton bilan."
+    :p.rallyes?(n?`${n} rallye${n>1?"s":""} couru${n>1?"s":""} sur ${p.rallyes.length}, avec ${escH(s.driver.nom)}.`:`Ton équipage est prêt, avec ${escH(s.driver.nom)}.`)
+    :`Tour ${p.round+1} sur 3.`;
+  const bouton=p.fini?"Voir le résultat":p.rallyes?"Reprendre la saison":"Reprendre la draft";
+  return `<div class="sc-encours"><b>${titre}</b>${detail}</div>
+      <button class="sc-cta" id="reprendre">${bouton} <span class="arw">→</span></button>
+      <button class="sc-reroll" id="startDraft"><span class="rr-main">Nouvelle partie</span>${p.fini?"":`<span class="rr-sub">Ta partie en cours sera perdue</span>`}</button>`;
 }
 
 function attachRulesEv(){
@@ -681,13 +742,16 @@ function attachRulesEv(){
     });
     return;
   }
+  const rep=document.getElementById("reprendre");
+  if(rep)rep.addEventListener("click",reprendrePartie);
   const btn=document.getElementById("startDraft");
   if(btn){
     btn.addEventListener("click",()=>{
-      if(ST.busy)return;ST.busy=true;btn.disabled=true;
-      apiCat('/api/cat/draft/debut',{})
-        .then(d=>{ST.busy=false;ST.draftHist=[];appliquerDraft(d);ST.phase="draft";render();})
-        .catch(e=>{ST.busy=false;btn.disabled=false;toastCat(e.message);});
+      if(ST.busy)return;
+      if(ST.reprise!==undefined){lancerDraft(btn);return;}
+      // On ne sait pas encore si une partie est en cours : on vérifie avant, pour ne pas l'effacer
+      btn.disabled=true;
+      chargerReprise().then(p=>{if(!p)lancerDraft(btn);}).catch(e=>{btn.disabled=false;toastCat(e.message);});
     });
   }
 }
@@ -782,7 +846,7 @@ function attachDraftEv(){
   if(rerollBtn){
     rerollBtn.addEventListener("click",()=>{
       if(ST.busy)return;ST.busy=true;rerollBtn.disabled=true;
-      apiCat('/api/cat/draft/relance',{})
+      apiCat('/api/cat/draft/relance',{partieId:ST.partieId})
         .then(d=>{ST.busy=false;appliquerDraft(d);render();})
         .catch(e=>{ST.busy=false;rerollBtn.disabled=false;toastCat(e.message);});
     });
@@ -963,7 +1027,7 @@ function attachLaunchEv(){
       if(!ST.riskLevel||ST.busy)return;
       ST.busy=true;btn.disabled=true;btn.textContent="Départ…";
       const num=ST.cur;
-      apiCat('/api/cat/rallye',{num:num,risque:ST.riskLevel})
+      apiCat('/api/cat/rallye',{num:num,risque:ST.riskLevel,partieId:ST.partieId})
         .then(d=>{
           ST.busy=false;
           ST.results[num].sorted=d.sorted.map(e=>({...e,gap:e.gap===null?Infinity:e.gap}));
@@ -1060,7 +1124,7 @@ function attachChampEv(){
   const next=document.getElementById("toNext");
   if(next)next.addEventListener("click",()=>goToRally(ST.cur+1));
   const fin=document.getElementById("toResults");
-  if(fin)fin.addEventListener("click",()=>{if(!ST._finEnvoye){ST._finEnvoye=true;statEvent('fin');}ST.phase="results";render();chargerClassement();chargerPalmares();});
+  if(fin)fin.addEventListener("click",()=>{if(!ST._finEnvoye){ST._finEnvoye=true;statEvent('fin');}try{if(ST.fin)localStorage.setItem('crr_cat_bilan',String(ST.fin.id));}catch(e){}ST.phase="results";render();chargerClassement();chargerPalmares();});
 }
 
 // ── Fin de championnat : carte « Ta saison » + top 10 de la saison + palmarès ──
@@ -1171,7 +1235,7 @@ function rResults(){
 function attachEv(){
   const tb=document.getElementById("tirageBtn");if(tb)tb.addEventListener("click",()=>{ST.tirageState="spinning";render();setTimeout(()=>{ST.tirageState="revealed";render();},800);});
   const cb=document.getElementById("chooseBtn");if(cb)cb.addEventListener("click",()=>{if(ST.verrou){render();return;}ST.phase="draft";render();});
-  const res=document.getElementById("restart");if(res)res.addEventListener("click",()=>{stopReveal();ST={phase:"rules",draftRound:0,draftOffers:[],rerollUsed:false,riskLevel:null,sel:{},drawn:[],results:[],cur:0,champ:{},showNotes:false,revealed:0,revealing:false,maxReached:0,launching:false,playerName:ST.playerName||"",aEmail:ST.aEmail,emailVerifie:ST.emailVerifie,verrou:ST.verrou,busy:false,fin:null,classement:null,palmares:ST.palmares,draftHist:[]};render();chargerPalmares();});
+  const res=document.getElementById("restart");if(res)res.addEventListener("click",()=>{stopReveal();ST={phase:"rules",draftRound:0,draftOffers:[],rerollUsed:false,riskLevel:null,sel:{},drawn:[],results:[],cur:0,champ:{},showNotes:false,revealed:0,revealing:false,maxReached:0,launching:false,playerName:ST.playerName||"",aEmail:ST.aEmail,emailVerifie:ST.emailVerifie,verrou:ST.verrou,busy:false,fin:null,classement:null,palmares:ST.palmares,draftHist:[],partieId:null,reprise:null};render();chargerPalmares();});
 }
 init();
 </script>
